@@ -3,6 +3,7 @@ import {apiFetch} from "./auth-client";
 import {accountSchema,accountEditSchema,type VersionedAccount} from "../shared/normalization";
 import {CURRENCY_EXPONENTS} from "../shared/money";
 import {usePreferences} from "./preferences";
+import {loadAccounts} from "./account-list";
 
 const types=[["bank","Bank account"],["card","Credit card"],["cash","Cash"],["wallet","Wallet"],["gateway","Payment gateway"]] as const;
 const typeLabel=(type:string)=>types.find(([key])=>key===type)?.[1]??type;
@@ -50,14 +51,14 @@ export function CreateAccountDialog({onClose,onCreated}:{onClose:()=>void;onCrea
  </dialog>
 }
 
-function EditAccountDialog({account,onClose,onSaved}:{account:VersionedAccount;onClose:()=>void;onSaved:(a:VersionedAccount,changed:boolean)=>void}){
+function EditAccountDialog({account,lifecycle,onClose,onSaved}:{account:VersionedAccount;lifecycle:boolean;onClose:()=>void;onSaved:(a:VersionedAccount,changed:boolean)=>void}){
  const ref=useRef<HTMLDialogElement>(null),running=useRef(false),alive=useRef(false);
  const [name,setName]=useState(account.name),[institution,setInstitution]=useState(account.institution),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  useEffect(()=>{alive.current=true;const el=ref.current,previous=document.activeElement as HTMLElement|null;if(el&&!el.open)el.showModal();return()=>{alive.current=false;if(el?.open)el.close();if(previous?.isConnected)previous.focus()}},[]);
  const close=()=>{if(!running.current)onClose()};
  async function submit(e:FormEvent){
   e.preventDefault();if(running.current)return;
-  const p=accountEditSchema.safeParse({revision:account.revision,name,institution,reason});
+  const p=accountEditSchema.safeParse({revision:account.revision,name,institution,reason,...(lifecycle?{archived:!account.archived}:{})});
   if(!p.success){setError("Provide a valid name, institution and reason (at least three characters).");return}
   running.current=true;setBusy(true);setError("");
   try{const result=await accountRequest<{account:VersionedAccount;changed:boolean}>("PATCH",p.data,undefined,account.id);if(alive.current)onSaved(result.account,result.changed)}
@@ -65,23 +66,23 @@ function EditAccountDialog({account,onClose,onSaved}:{account:VersionedAccount;o
   finally{running.current=false;if(alive.current)setBusy(false)}
  }
  return <dialog ref={ref} className="quick-dialog account-dialog" aria-labelledby="edit-account-title" onCancel={e=>{e.preventDefault();close()}}>
-  <div className="quick-heading"><h3 id="edit-account-title">Edit account details</h3><button type="button" className="text-action" disabled={busy} onClick={close}>Close</button></div>
-  <p className="muted">Only the display name and institution can change. Currency, type, masked identifier, statements and transactions stay intact. Reports will use the updated name.</p>
+  <div className="quick-heading"><h3 id="edit-account-title">{lifecycle?(account.archived?"Restore account":"Archive account"):"Edit account details"}</h3><button type="button" className="text-action" disabled={busy} onClick={close}>Close</button></div>
+  <p className="muted">{lifecycle?(account.archived?"Restore this account for new statement mappings.":"Archiving prevents new statement mappings. Existing statements, transactions and reports remain intact; in-progress mappings can finish."):"Only the display name and institution can change. Currency, type, masked identifier, statements and transactions stay intact. Reports will use the updated name."}</p>
   {error&&<p className="error" role="alert">{error}</p>}
   <form className="mapping-form" onSubmit={submit}>
-   <div className="mapping-grid"><label>Account name<input autoFocus required maxLength={80} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label><label>Institution<input required maxLength={80} value={institution} onChange={e=>setInstitution(e.target.value)} disabled={busy}/></label></div>
+   {!lifecycle&&<div className="mapping-grid"><label>Account name<input autoFocus required maxLength={80} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label><label>Institution<input required maxLength={80} value={institution} onChange={e=>setInstitution(e.target.value)} disabled={busy}/></label></div>}{lifecycle&&<strong>{account.name}</strong>}
    <p className="muted">{typeLabel(account.type)} · {account.currency}{account.masked_identifier?" · •••• "+account.masked_identifier:""}</p>
    <label>Reason for edit<input required minLength={3} maxLength={300} value={reason} onChange={e=>setReason(e.target.value)} disabled={busy} placeholder="e.g. Correct account display name"/></label>
-   <div className="document-actions"><button type="button" className="secondary" disabled={busy} onClick={close}>Cancel</button><button className="primary" disabled={busy}>{busy?"Saving…":"Save changes"}</button></div>
+   <div className="document-actions"><button type="button" className="secondary" disabled={busy} onClick={close}>Cancel</button><button className="primary" disabled={busy}>{busy?"Saving…":lifecycle?(account.archived?"Restore account":"Archive account"):"Save changes"}</button></div>
   </form>
  </dialog>
 }
 
 export function AccountsScreen({refreshKey,onChanged,sessionMode}:{refreshKey:number;onChanged:()=>void;sessionMode:"local"|"access"|"demo"|"supabase"|null}){
- const [accounts,setAccounts]=useState<VersionedAccount[]>([]),[editing,setEditing]=useState<VersionedAccount|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[open,setOpen]=useState(false),[attempt,setAttempt]=useState(0),[q,setQ]=useState(""),[type,setType]=useState(""),[currency,setCurrency]=useState("");
- useEffect(()=>{const a=new AbortController();setLoading(true);setError("");void accountRequest<{accounts:VersionedAccount[]}>("GET",undefined,a.signal).then(r=>{if(!a.signal.aborted)setAccounts(r.accounts)}).catch(e=>{if(!a.signal.aborted)setError(e.message)}).finally(()=>{if(!a.signal.aborted)setLoading(false)});return()=>a.abort()},[refreshKey,attempt]);
- const query=q.trim().toLocaleLowerCase(),visible=accounts.filter(a=>(!type||a.type===type)&&(!currency||a.currency===currency)&&(!query||[a.name,a.institution,a.masked_identifier].some(v=>v?.toLocaleLowerCase().includes(query))));
- const created=(account:VersionedAccount)=>{setAccounts(old=>[...old.filter(a=>a.id!==account.id),account]);setOpen(false);setQ("");setType("");setCurrency("");setNotice("Account created. You can now select it during document mapping.");setError("");onChanged()};
+ const [accounts,setAccounts]=useState<VersionedAccount[]>([]),[editing,setEditing]=useState<VersionedAccount|null>(null),[lifecycle,setLifecycle]=useState(false),[statusFilter,setStatusFilter]=useState("all"),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[open,setOpen]=useState(false),[attempt,setAttempt]=useState(0),[q,setQ]=useState(""),[type,setType]=useState(""),[currency,setCurrency]=useState("");
+ useEffect(()=>{const a=new AbortController();setLoading(true);setError("");void loadAccounts(a.signal).then(r=>{if(!a.signal.aborted)setAccounts(r)}).catch(e=>{if(!a.signal.aborted)setError(e.message)}).finally(()=>{if(!a.signal.aborted)setLoading(false)});return()=>a.abort()},[refreshKey,attempt]);
+ const query=q.trim().toLocaleLowerCase(),visible=accounts.filter(a=>(statusFilter==="all"||(statusFilter==="archived"?!!a.archived:!a.archived))&&(!type||a.type===type)&&(!currency||a.currency===currency)&&(!query||[a.name,a.institution,a.masked_identifier].some(v=>v?.toLocaleLowerCase().includes(query))));
+ const created=(account:VersionedAccount)=>{setAccounts(old=>[...old.filter(a=>a.id!==account.id),account]);setOpen(false);setQ("");setType("");setCurrency("");setStatusFilter("all");setNotice("Account created. You can now select it during document mapping.");setError("");onChanged()};
  return <section className="report-screen accounts-screen" aria-label="Account overview"><div className="panel">
   <div className="report-heading"><div><h2>Statement accounts</h2><p className="muted">Create and manage the accounts used to map imported statements. Statement coverage does not imply a current balance.</p></div><button className="primary" type="button" onClick={()=>{setNotice("");setOpen(true)}} disabled={loading||!!error||sessionMode==="demo"}>+ Add account</button></div>
   {sessionMode==="demo"&&<p className="muted">Account creation is disabled on this shared evaluator screen. Use the authenticated application or a local copy.</p>}
@@ -91,9 +92,9 @@ export function AccountsScreen({refreshKey,onChanged,sessionMode}:{refreshKey:nu
     <label>Search accounts<input type="search" value={q} onChange={e=>setQ(e.target.value)} maxLength={80} placeholder="Name, institution or last four digits"/></label>
     <label>Filter by type<select value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{types.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     <label>Filter by currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="">All currencies</option>{[...new Set(accounts.map(a=>a.currency))].sort().map(c=><option key={c}>{c}</option>)}</select></label>
-   </div><p className="muted">{visible.length} of {accounts.length} loaded accounts{accounts.length===200?" (list limited to 200)":""}</p></>}
-   {visible.map(a=><div className="document-row" key={a.id}><div className="document-name"><strong>{a.name}</strong><span className="muted">{[a.institution,typeLabel(a.type),a.currency,a.masked_identifier?"•••• "+a.masked_identifier.slice(-4):""].filter(Boolean).join(" · ")}</span></div><div className="document-actions">{sessionMode!=="demo"&&<button className="secondary" type="button" disabled={!Number.isSafeInteger(a.revision)} onClick={()=>{setNotice("");setEditing(a)}} aria-label={"Edit "+a.name}>Edit</button>}<a className="secondary" href="#documents">Import statement</a></div></div>)}
-   {!accounts.length?<div className="rich-empty"><h3>No accounts yet</h3><p className="muted">Add your first statement account, or create one while mapping an imported document.</p><a href="#documents">Import a statement instead</a></div>:!visible.length?<div className="rich-empty"><p>No accounts match these filters.</p><button type="button" className="secondary" onClick={()=>{setQ("");setType("");setCurrency("")}}>Clear filters</button></div>:null}
+   <label>Account status<select aria-label="Account status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All accounts</option><option value="active">Active</option><option value="archived">Archived</option></select></label></div><p className="muted">{visible.length} of {accounts.length} loaded accounts</p></>}
+   {visible.map(a=><div className="document-row" key={a.id}><div className="document-name"><strong>{a.name}{!!a.archived&&<span className="status-badge" data-kind="neutral">Archived</span>}</strong><span className="muted">{[a.institution,typeLabel(a.type),a.currency,a.masked_identifier?"•••• "+a.masked_identifier.slice(-4):""].filter(Boolean).join(" · ")}</span></div><div className="document-actions">{sessionMode!=="demo"&&<button className="secondary" type="button" disabled={!Number.isSafeInteger(a.revision)} onClick={()=>{setNotice("");setLifecycle(false);setEditing(a)}} aria-label={"Edit "+a.name}>Edit</button>}{sessionMode!=="demo"&&<button className="secondary" type="button" disabled={!Number.isSafeInteger(a.revision)} onClick={()=>{setNotice("");setLifecycle(true);setEditing(a)}} aria-label={(a.archived?"Restore ":"Archive ")+a.name}>{a.archived?"Restore":"Archive"}</button>}{!a.archived&&<a className="secondary" href="#documents">Import statement</a>}</div></div>)}
+   {!accounts.length?<div className="rich-empty"><h3>No accounts yet</h3><p className="muted">Add your first statement account, or create one while mapping an imported document.</p><a href="#documents">Import a statement instead</a></div>:!visible.length?<div className="rich-empty"><p>No accounts match these filters.</p><button type="button" className="secondary" onClick={()=>{setQ("");setType("");setCurrency("");setStatusFilter("all")}}>Clear filters</button></div>:null}
   </>}
-  </div>{open&&<CreateAccountDialog onClose={()=>setOpen(false)} onCreated={created}/>}{editing&&<EditAccountDialog account={editing} onClose={()=>{setEditing(null);setAttempt(n=>n+1)}} onSaved={(a,changed)=>{setEditing(null);setAccounts(old=>old.map(v=>v.id===a.id?a:v));setNotice(changed?"Account details saved. Linked financial records are unchanged.":"No account details changed.");onChanged()}}/>}</section>
+  </div>{open&&<CreateAccountDialog onClose={()=>setOpen(false)} onCreated={created}/>}{editing&&<EditAccountDialog account={editing} lifecycle={lifecycle} onClose={()=>{setEditing(null);setAttempt(n=>n+1)}} onSaved={(a,changed)=>{setEditing(null);setAccounts(old=>old.map(v=>v.id===a.id?a:v));setNotice(changed?(lifecycle?(a.archived?"Account archived. Linked records are preserved.":"Account restored."):"Account details saved. Linked financial records are unchanged."):"No account details changed.");onChanged()}}/>}</section>
 }

@@ -10,7 +10,7 @@
   "responseSchemaValidation": "Observed JSON response bodies validated against source-reviewed schema subset; all documented success statuses exercised",
   "routeCoverage": 52,
   "uniquePaths": 47,
-  "requests": 141,
+  "requests": 143,
   "lockedChecks": 52,
   "demoGuardChecks": 6,
   "observedOperations": 52,
@@ -18,7 +18,7 @@
   "successNotObserved": [],
   "statusExamples": 71,
   "gaps": [],
-  "scope": "Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 15 migrations; financial routes verified in demo mode and local loopback for account editing; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.",
+  "scope": "Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 16 migrations; financial routes verified in demo mode and local loopback for account editing; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.",
   "auth": {
     "requests": 118,
     "checks": 118,

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Account archival, restoration and pagination
+Added reversible account lifecycle with required audit reason and revision checking, preserved historical financial records, and blocked new mappings with an additive database trigger. Stable-ID cursor loading covers accounts beyond 200 records with bounded validation and complete selectors. 97 isolated browser checks, 117 units, 13 base schema checks, 12 mocked auth groups, 52 runtime API operations and 63 success response schemas passed. Production migration 0016 applied; frontend/Worker deployment verified separately. Actual two-user acceptance deferred.
+
 ## 2026-12-08 — Safe account metadata editing
 Added account name/institution edit with required reason, expected revision, workspace-scoped authorization, atomic audit and report snapshot invalidation. Financial identity and linked records remain immutable. Updated runtime-reviewed API contract (52 operations, 63 observed success statuses). TypeScript, 117 units, 13 schema checks, 10 mocked auth groups and 96 browser checks passed after fixing an unrelated animation assertion's timing. Archival requires separately reviewed schema deployment.
 

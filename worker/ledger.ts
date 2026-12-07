@@ -25,31 +25,37 @@ async function json(req:Request):Promise<unknown>{
 const mapping=(db:D1Database,W:string,id:string)=>db.prepare("SELECT m.*,a.currency,a.type FROM document_mappings m JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id WHERE m.workspace_id=? AND m.document_id=? ORDER BY m.version DESC LIMIT 1").bind(W,id).first<MappingRecord>();
 const source=(db:D1Database,W:string,id:string,rawId:string)=>db.prepare("SELECT id,locator_json,raw_json FROM raw_transactions WHERE workspace_id=? AND document_id=? AND generation=1 AND id=?").bind(W,id,rawId).first<Source>();
 const decode=(r:Source):RawRow=>({locator:JSON.parse(r.locator_json),...JSON.parse(r.raw_json)});
-app.get("/accounts",async c=>{const W=c.get("workspaceId");return c.json({accounts:(await c.env.DB.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision FROM accounts WHERE workspace_id=? ORDER BY name,id LIMIT 200").bind(W).all<VersionedAccount>()).results})});
+app.get("/accounts",async c=>{
+ const W=c.get("workspaceId"),after=c.req.query("after")??"";
+ if(after&&!z.uuid().safeParse(after).success)return c.json({code:"INVALID_CURSOR"},422);
+ const rows=(await c.env.DB.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision,archived FROM accounts WHERE workspace_id=? AND id>? ORDER BY id LIMIT 201").bind(W,after).all<VersionedAccount>()).results;
+ const accounts=rows.slice(0,200);
+ return c.json({accounts,next:rows.length>200?accounts.at(-1)!.id:null});
+});
 app.post("/accounts",async c=>{const W=c.get("workspaceId");
  let p;try{p=accountSchema.extend({id:z.uuid()}).parse(await json(c.req.raw))}catch{return c.json({code:"INVALID_ACCOUNT"},422)}
  const db=c.env.DB;
  await db.prepare("INSERT INTO accounts(workspace_id,id,institution,name,masked_identifier,type,currency,owner_confirmed) VALUES(?,?,?,?,?,?,?,1) ON CONFLICT(workspace_id,id) DO NOTHING").bind(W,p.id,p.institution,p.name,p.maskedIdentifier??null,p.type,p.currency).run();
- const a=await db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision FROM accounts WHERE workspace_id=? AND id=?").bind(W,p.id).first<VersionedAccount>();
+ const a=await db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision,archived FROM accounts WHERE workspace_id=? AND id=?").bind(W,p.id).first<VersionedAccount>();
  if(!a||a.name!==p.name||a.institution!==p.institution||a.currency!==p.currency||a.type!==p.type||a.masked_identifier!==(p.maskedIdentifier??null))return c.json({code:"ACCOUNT_CONFLICT"},409);
  return c.json({account:a},201);
 });
-// Rename only descriptive fields. Audit, revision and report invalidation commit atomically.
+// Metadata and lifecycle changes preserve identity. Audit, revision and report invalidation commit atomically.
 app.patch("/accounts/:id",async c=>{
  const W=c.get("workspaceId"),id=c.req.param("id"),db=c.env.DB;
  if(c.get("sessionMode")==="demo")return c.json({code:"DEMO_ACCOUNT_EDIT_DISABLED"},403);
  let p;try{if(!z.uuid().safeParse(id).success)throw Error("Invalid ID");p=accountEditSchema.parse(await json(c.req.raw))}catch{return c.json({code:"INVALID_ACCOUNT_EDIT"},422)}
- const event=crypto.randomUUID();
+ const event=crypto.randomUUID(),archived=p.archived===undefined?null:Number(p.archived);
  const [audit,updated,,selected]=await db.batch<VersionedAccount>([
-  db.prepare("INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,before_json,after_json) SELECT workspace_id,?,'local-user','account',id,'account_metadata_edit',?,json_object('name',name,'institution',institution,'revision',revision),json_object('name',?,'institution',?,'revision',revision+1) FROM accounts WHERE workspace_id=? AND id=? AND revision=? AND (name<>? OR institution<>?)").bind(event,p.reason,p.name,p.institution,W,id,p.revision,p.name,p.institution),
-  db.prepare("UPDATE accounts SET name=?,institution=?,revision=revision+1 WHERE workspace_id=? AND id=? AND revision=? AND EXISTS(SELECT 1 FROM audit_events WHERE workspace_id=? AND id=?)").bind(p.name,p.institution,W,id,p.revision,W,event),
+  db.prepare("INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,before_json,after_json) SELECT workspace_id,?,'local-user','account',id,CASE WHEN archived<>coalesce(?,archived) THEN CASE WHEN ?=1 THEN 'account_archive' ELSE 'account_restore' END ELSE 'account_metadata_edit' END,?,json_object('name',name,'institution',institution,'archived',archived,'revision',revision),json_object('name',?,'institution',?,'archived',coalesce(?,archived),'revision',revision+1) FROM accounts WHERE workspace_id=? AND id=? AND revision=? AND (name<>? OR institution<>? OR archived<>coalesce(?,archived))").bind(event,archived,archived,p.reason,p.name,p.institution,archived,W,id,p.revision,p.name,p.institution,archived),
+  db.prepare("UPDATE accounts SET name=?,institution=?,archived=coalesce(?,archived),revision=revision+1 WHERE workspace_id=? AND id=? AND revision=? AND EXISTS(SELECT 1 FROM audit_events WHERE workspace_id=? AND id=?)").bind(p.name,p.institution,archived,W,id,p.revision,W,event),
   db.prepare("UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=? AND EXISTS(SELECT 1 FROM audit_events WHERE workspace_id=? AND id=?)").bind(W,W,event),
-  db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision FROM accounts WHERE workspace_id=? AND id=?").bind(W,id)
+  db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision,archived FROM accounts WHERE workspace_id=? AND id=?").bind(W,id)
  ]);
  const account=selected?.results?.[0];
  if(!account)return c.json({code:"ACCOUNT_NOT_FOUND"},404);
  if(audit?.meta.changes===1&&updated?.meta.changes===1)return c.json({account,changed:true});
- if(account.revision===p.revision&&account.name===p.name&&account.institution===p.institution)return c.json({account,changed:false});
+ if(account.revision===p.revision&&account.name===p.name&&account.institution===p.institution&&(archived===null||account.archived===archived))return c.json({account,changed:false});
  return c.json({code:"ACCOUNT_STALE"},409);
 });
 app.get("/documents/:id/mapping",async c=>{const W=c.get("workspaceId");
@@ -59,7 +65,7 @@ app.get("/documents/:id/mapping",async c=>{const W=c.get("workspaceId");
 app.post("/documents/:id/mapping",async c=>{const W=c.get("workspaceId");
  let p;try{p=z.object({revision:z.number().int().positive(),config:mappingSchema}).strict().parse(await json(c.req.raw))}catch{return c.json({code:"INVALID_MAPPING"},422)}
  const id=c.req.param("id"),db=c.env.DB;
- const [a,h,m]=await Promise.all([db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed FROM accounts WHERE workspace_id=? AND id=?").bind(W,p.config.accountId).first<Account>(),source(db,W,id,p.config.headerId),mapping(db,W,id)]);
+ const [a,h,m]=await Promise.all([db.prepare("SELECT id,name,institution,type,currency,masked_identifier,owner_confirmed,revision,archived FROM accounts WHERE workspace_id=? AND id=?").bind(W,p.config.accountId).first<VersionedAccount>(),source(db,W,id,p.config.headerId),mapping(db,W,id)]);
  if(!a||!a.owner_confirmed||!h)return c.json({code:"ACCOUNT_OR_HEADER_NOT_FOUND"},422);
  const header=decode(h),config=p.config;
  const cols=[config.date,config.description,config.reference,config.balance,...(config.mode==="split"?[config.debit,config.credit]:config.mode==="direction"?[config.amount,config.direction]:[config.amount])];
@@ -67,6 +73,7 @@ app.post("/documents/:id/mapping",async c=>{const W=c.get("workspaceId");
  try{if(config.opening!==undefined){sourceMoney(config.opening,a.currency,config.grouping);sourceMoney(config.closing!,a.currency,config.grouping)}}catch{return c.json({code:"INVALID_BALANCES"},422)}
  const serialized=JSON.stringify(config);
  if(m&&m.config_json===serialized)return c.json({version:m.version,state:m.state,replayed:true});
+ if(a.archived)return c.json({code:"ACCOUNT_ARCHIVED"},409);
  if((m?.version??0)>=5)return c.json({code:"MAPPING_VERSION_LIMIT"},409);
  try{
   await db.prepare("INSERT INTO document_mappings(workspace_id,document_id,version,account_id,header_id,config_json,expected_revision) VALUES(?,?,?,?,?,?,?)").bind(W,id,(m?.version??0)+1,a.id,h.id,serialized,p.revision).run();

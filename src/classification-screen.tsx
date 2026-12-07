@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {loadAccounts} from "./account-list";
 import {useEffect,useMemo,useState} from "react";
 import {normalizeText,type Rule,type Suggestion} from "../shared/classification";
 
@@ -17,7 +18,7 @@ export function ClassificationScreen({refreshKey,onChange}:{refreshKey:number;on
  const [category,setCategory]=useState(""),[merchant,setMerchant]=useState(""),[reason,setReason]=useState(""),[newCategory,setNewCategory]=useState("");
  const [pattern,setPattern]=useState(""),[mode,setMode]=useState<"exact"|"contains">("contains"),[ruleType,setRuleType]=useState("purchase"),[account,setAccount]=useState(""),[priority,setPriority]=useState("50"),[ruleCategory,setRuleCategory]=useState(""),[ruleMerchant,setRuleMerchant]=useState(""),[ruleReason,setRuleReason]=useState("");
 
- async function load(at=offset){const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),apiFetch("/api/v1/ledger/accounts",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Accounts unavailable");return r.json() as Promise<{accounts:{id:string;name:string}[]}>})]);setSettings(s);setPreview(p);setAccounts(a.accounts);setOffset(at);setSelected([])}
+ async function load(at=offset){const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),loadAccounts()]);setSettings(s);setPreview(p);setAccounts(a);setOffset(at);setSelected([])}
  useEffect(()=>{void load().catch(e=>setError(e.message))},[refreshKey]);
 
  const cats=settings?.categories.filter(c=>!c.archived)??[];

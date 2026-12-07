@@ -18,14 +18,20 @@ No schema, endpoint, dependency or production financial data change. Account nam
 
 Added a dedicated Edit dialog and PATCH /api/v1/ledger/accounts/{id}. Only the account display name and institution can change; required reason, expected revision, workspace scope, atomic audit, and ledger version increment protect concurrent reports. No-op updates do not increment revision or produce duplicate audit events; stale edits return 409. The public demo cannot edit account metadata. Currency, type, identifiers, ownership and existing statement/transaction links are immutable. No schema change or new dependencies. Latest: 96/96 isolated browser checks, 117/117 unit tests, 13/13 SQLite schema checks, 10/10 mocked-provider auth/isolation groups, 52/52 runtime-reviewed API operations and 63/63 successful status schemas; 141 synthetic financial requests and 118 mocked authentication checks. Production deployment and live signed-in workflow remain separate.
 
+## Follow-up: archival and account pagination
+
+Account archival and restoration are now implemented through the existing revision-checked PATCH route, with audit reasons and ledger snapshot invalidation. Migration 0016 adds a reversible archived flag (existing accounts default active) and a database trigger that prevents new document mappings against archived accounts even during a race. Existing mappings can finish and their exact replay remains valid. Financial records, amounts and historical reporting are unchanged. The account API uses stable ID cursors, 200 rows per page; the shared loader follows pages with duplicate and cursor checks, a 10,000-account safety bound, and alphabetical display sorting. Accounts, mapping, classification and large analytics selectors use the complete list. Archived accounts remain available to historical reports and are excluded from new mapping choices, except the currently mapped account. No new dependencies or destructive account deletion.
+
+Verification: 97/97 isolated browser checks, 117/117 unit tests, 13/13 original schema checks, 12/12 local mocked-provider auth/isolation groups (82 provider calls, including 205-account pagination and linked-record archive/restore), 52 API operations, 63 observed success statuses, 143 runtime requests, 118 mocked auth contract checks. Production additive migration 0016 applied successfully after verifying the exact dedicated D1 binding and recovery bookmark. Migration listing confirmed no outstanding migrations. No production financial rows were edited or deleted. Public evaluator is unchanged; actual signed-in acceptance deferred by owner. Native deployment of the new frontend/Worker is verified separately.
+
 ## Remaining work and priority
 
 | Priority | Item | Status / next action |
 |---|---|---|
 | P1 | Account metadata editing | Implemented; revision-checked PATCH, audit and ledger snapshot invalidation; isolated tests passed. |
-| P1 | Account archival | Pending; separately reviewed schema migration required. Preserve currency/type and linked evidence. No destructive deletion by default. |
-| P1 | Account-list completeness | GET ledger/accounts and analytics/options cap results at 200; design bounded pagination and matching selector behavior. |
-| P1 | Actual authenticated two-user workflow | Preflight and isolated checks pass, but two disposable confirmed test users and actual import-to-export/isolation remain pending. |
+| P1 | Account archival | Implemented; reversible lifecycle, audited reasons and database mapping guard. Production schema applied; release verification separate. |
+| P1 | Account-list completeness | Implemented; stable ID cursor (200/page) and shared bounded loader used across account selectors. Verified 205 accounts locally. |
+| P1 | Actual authenticated two-user workflow | Deferred at owner's request; first login succeeded, second failed before any financial test checkpoint. Actual full workflow not accepted. |
 | P1 | Assignment handoff | Public repo and demo ready at documented synthetic scope; external submission remains unverified. Refresh supplementary archive after the final code revision. |
 | P2 | Real provider acceptance | Actual Google/email/recovery delivery, consent audience, session expiration/revocation; default SMTP limits remain. |
 | P2 | Optional financial bonuses | Recurring and unusual spending suggestions, monthly CSV and manual FX implemented; focused hosted acceptance pending. Automated FX consolidation not implemented. |

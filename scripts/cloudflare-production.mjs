@@ -11,7 +11,7 @@ const DB_NAME='smartspend-auth-production-261207-db';
 const AUTH='https://hwiwfeeuvbogkvvdzfrg.supabase.co';
 const PLACEHOLDER='00000000-0000-0000-0000-000000000000';
 // Changing migrations requires explicit, separately reviewed schema deployment and updating this gate.
-const MIGRATION_TREE='172a367bec52001de51d9c24569f33f4f8326f80';
+const MIGRATION_TREE='a276c24c29551bece904709ad1af57f246efe86b';
 const mode=process.argv[2];
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 function checkRoot(c){

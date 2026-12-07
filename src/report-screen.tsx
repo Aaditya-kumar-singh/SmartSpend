@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {loadAccounts} from "./account-list";
 import {SpendInsights} from "./spend-insights";
 import {FxPreview} from "./fx-preview";
 import {monthlySpendCsv} from "../shared/spend-insights";
@@ -103,7 +104,7 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
 
  useLayoutEffect(()=>()=>{pageRequest.current?.abort();abort.current?.abort()},[filter,refresh,refreshKey,view]);
  useEffect(()=>{const a=new AbortController();setLoading(true);setError("");setSummary(null);setPage(null);setOffset(0);
-  void (async()=>{try{const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);setOptions(o);setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
+  void (async()=>{try{const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);const accounts=o.accounts.length===200?await loadAccounts(a.signal):o.accounts;if(a.signal.aborted)return;setOptions({...o,accounts});setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
  },[filter,refresh,refreshKey,view]);
 
  const change=(k:keyof ReportFilter,v:string)=>setDraft(old=>({...old,[k]:v,...(k==="currency"?{account:""}:{})}));

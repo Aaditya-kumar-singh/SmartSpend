@@ -1,8 +1,9 @@
 import {apiFetch} from "./auth-client";
 import {useEffect,useMemo,useState} from "react";
 import {findHeader,suggestMapping} from "../shared/mapping";
-import {approvalTypeSchema,normalizeRow,type Account,type MappingConfig} from "../shared/normalization";
+import {approvalTypeSchema,normalizeRow,type VersionedAccount,type MappingConfig} from "../shared/normalization";
 import {CreateAccountDialog} from "./account-management";
+import {loadAccounts} from "./account-list";
 import type {Preview} from "./import-client";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
 
@@ -39,12 +40,12 @@ function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprov
 
 export function NormalizationScreen({source,onChange}:{source:Preview;onChange:()=>Promise<void>}){
  const path="/documents/"+source.document.id;
- const [accounts,setAccounts]=useState<Account[]>([]),[config,setConfig]=useState<MappingConfig>(()=>initial(source)),[saved,setSaved]=useState<Saved|null>(null),[result,setResult]=useState<Result|null>(null),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[editing,setEditing]=useState(false);
+ const [accounts,setAccounts]=useState<VersionedAccount[]>([]),[config,setConfig]=useState<MappingConfig>(()=>initial(source)),[saved,setSaved]=useState<Saved|null>(null),[result,setResult]=useState<Result|null>(null),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[editing,setEditing]=useState(false);
  const [accountModalOpen,setAccountModalOpen]=useState(false);
 
  async function loadRows(at=0){const r=await api<Result>(path+"/normalized?offset="+at);setResult(r);setOffset(at)}
  async function load(){
-  const [a,m]=await Promise.all([api<{accounts:Account[]}>("/accounts"),api<{mapping:Saved|null}>(path+"/mapping")]);setAccounts(a.accounts);setSaved(m.mapping);
+  const [a,m]=await Promise.all([loadAccounts(),api<{mapping:Saved|null}>(path+"/mapping")]);setAccounts(a);setSaved(m.mapping);
   if(m.mapping){setConfig(m.mapping.config);await loadRows()}
  }
 
@@ -100,7 +101,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
     <div className="report-heading"><h3>Statement columns</h3><button type="button" className="secondary" onClick={()=>setAccountModalOpen(true)}>+ New account</button></div>
     <div className="mapping-grid">
-     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}</select></label>
+     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>!a.archived||a.id===saved?.config.accountId).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
      <label>Header row<select required value={config.headerId} onChange={e=>{const r=source.rows.find(r=>r.id===e.target.value);if(r){const m=suggestMapping(r.cells);setConfig(old=>({...old,headerId:r.id,date:m?.date??-1,description:m?.description??-1,mode:m?.debit!==undefined?"split":m?.direction!==undefined?"direction":"signed",debit:m?.debit,credit:m?.credit,amount:m?.amount,direction:m?.direction,reference:m?.reference,balance:m?.balance}))}}}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}</option>)}</select></label>
      {selectColumn("date","Date column")}{selectColumn("description","Description column")}
      <label>Amount layout<select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>

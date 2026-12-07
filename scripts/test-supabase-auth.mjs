@@ -87,6 +87,27 @@ try{
  const saved=await req(editPath,{method:'PATCH',data:edit});assert.equal(saved.account.revision,2);assert.equal(saved.account.name,edit.name);assert.equal(saved.account.currency,'INR');assert.equal(saved.changed,true);
  await req(editPath,{method:'PATCH',data:edit,status:409});const noChange=await req(editPath,{method:'PATCH',data:{...edit,revision:2}});assert.equal(noChange.changed,false);
  assert.equal((await req('/ledger/accounts',{jwt:B})).accounts[0].name,'Private B');const afterEdit=await req('/analytics/summary');assert.equal(afterEdit.summary.netExpense,beforeEdit.summary.netExpense);assert.equal(afterEdit.version,beforeEdit.version+1);assert.equal((await req('/analytics/transactions')).rows[0].account_name,edit.name);assert.equal(db.prepare("SELECT count(*) n FROM audit_events WHERE workspace_id=? AND entity_id=? AND action='account_metadata_edit'").get(wsA,accountId).n,1);assert.equal(db.prepare("SELECT actor FROM audit_events WHERE workspace_id=? AND entity_id=? AND action='account_metadata_edit'").get(wsA,accountId).actor,wsA);assert.equal(db.prepare('SELECT account_id FROM transactions WHERE workspace_id=? AND id=?').get(wsA,tid).account_id,accountId);mark('account edit audit, immutable identity, stale rejection and report invalidation');
+ const archive={...edit,revision:2,archived:true,reason:'Close synthetic account'};
+ await req(editPath,{method:'PATCH',data:archive,jwt:B,status:409});
+ const archived=await req(editPath,{method:'PATCH',data:archive});assert.equal(archived.account.archived,1);assert.equal(archived.account.revision,3);
+ assert.equal((await req('/analytics/summary')).summary.netExpense,'120.00');
+ assert.equal((await req('/ledger/accounts',{jwt:B})).accounts[0].archived,0);
+ const cfg=(await req('/ledger'+path+'/mapping')).mapping.config;
+ await req('/ledger'+path+'/mapping',{data:{revision:preview.document.revision,config:cfg}}); // exact historical replay
+ await req('/ledger'+path+'/mapping',{data:{revision:preview.document.revision,config:{...cfg,order:'newest-first'}},status:409});
+ assert.throws(()=>db.prepare('INSERT INTO document_mappings(workspace_id,document_id,version,account_id,header_id,config_json,expected_revision) VALUES(?,?,?,?,?,?,?)').run(wsA,doc,2,accountId,preview.rows[0].id,JSON.stringify(cfg),preview.document.revision),/archived account/);
+ const restored=await req(editPath,{method:'PATCH',data:{...archive,revision:3,archived:false,reason:'Reopen synthetic account'}});assert.equal(restored.account.archived,0);assert.equal(restored.account.revision,4);
+ assert.equal(db.prepare("SELECT count(*) n FROM audit_events WHERE workspace_id=? AND entity_id=? AND action IN('account_archive','account_restore')").get(wsA,accountId).n,2);
+ assert.equal((await req('/analytics/summary')).summary.netExpense,'120.00');
+ mark('archival and restoration preserve linked evidence and block new mappings');
+ const insertAccount=db.prepare("INSERT INTO accounts(workspace_id,id,institution,name,type,currency,owner_confirmed) VALUES(?,?,'Fixture','Pagination fixture','bank','INR',1)");
+ for(let i=0;i<204;i++)insertAccount.run(wsA,randomUUID());
+ const first=await req('/ledger/accounts');assert.equal(first.accounts.length,200);assert.ok(first.next);
+ const second=await req('/ledger/accounts?after='+first.next);assert.equal(second.accounts.length,5);assert.equal(second.next,null);
+ assert.equal(new Set([...first.accounts,...second.accounts].map(x=>x.id)).size,205);
+ assert.equal((await req('/ledger/accounts',{jwt:B})).accounts.length,1);
+ await req('/ledger/accounts?after=bad',{status:422});
+ mark('205 accounts across two pages without duplicates or workspace leakage');
  const local=await req('/analytics/summary',{jwt:'',origin:'',url:'http://localhost',bindings:{DB:env.DB,APP_MODE:'local'}});assert.equal(local.summary.count,0);
  mark('document/chunk/preview/normalized/transaction/evidence/classification/analytics/review isolation');
  const cat=randomUUID();await req('/classification/categories',{data:{id:cat,name:'Private Category'},status:201});
