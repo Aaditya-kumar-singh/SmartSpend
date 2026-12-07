@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Sidebar fluid navigation
+Moved the GooeyNav-style interaction from the duplicate horizontal shortcut strip to the nine existing sidebar links. A single decorative SVG layer uses 15 bounded gooey particles and a theme-colored active pill; real links, section headings, icons, keyboard focus, rail and mobile menu remain unchanged. Reduced-motion mode uses a static active highlight. The original registry source is retained for reference but no longer rendered in the workspace. Typecheck, 117/117 unit tests and 85/85 browser checks passed.
+
 ## 2026-12-07 — Deployment recovery and GooeyNav
 Added the official React Bits JS-CSS GooeyNav as primary-workflow shortcuts with controlled hash routing, theme colors and reduced-motion fallback. No new dependencies; license notice included. Fixed stale lazy module and parser-worker recovery, retained verified originals, disabled further imports until explicit reload, and replaced missing-asset SPA fallback with 404 while preserving the OAuth callback. Native Cloudflare deploy now checks shell/cache, callback and asset status/MIME. Typecheck, 117/117 unit and 85/85 isolated browser checks passed.
 

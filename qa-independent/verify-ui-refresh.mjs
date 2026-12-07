@@ -246,12 +246,23 @@ try{
   await w.goto(url+"#rules");await w.getByText("First record",{exact:false}).first().waitFor();await w.getByLabel("Narration pattern").fill("First record");await w.getByText(/1 matching transaction on current page/).waitFor();await w.getByLabel("Narration pattern").fill("no match");await w.getByText(/0 matching transactions on current page/).waitFor();await layout(w,390);
  });
  await w.close();
- await check("GooeyNav real routes, controlled selection and motion fallback",async()=>{
+ await check("sidebar GooeyNav effect across groups, history and motion fallback",async()=>{
   const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");
-  const nav=p.locator(".workspace-gooey");await nav.locator(".gooey-nav__canvas").waitFor({state:"attached"});
+  const nav=p.getByRole("navigation",{name:"Main navigation"}),layer=nav.locator(".sidebar-gooey-layer");
+  await p.waitForFunction(()=>document.querySelector(".sidebar-gooey")?.dataset.gooeyReady==="true");
+  assert.equal(await p.locator(".app-main nav").count(),0);assert.equal(await nav.getByRole("link").count(),9);
+  const aligned=()=>nav.evaluate(el=>{const a=el.querySelector('a[aria-current="page"]').getBoundingClientRect(),r=el.querySelector(".sidebar-gooey-pill").getBoundingClientRect();return Math.abs(a.x-r.x)<1&&Math.abs(a.y-r.y)<1&&Math.abs(a.width-r.width)<1&&Math.abs(a.height-r.height)<1});
+  assert.ok(await aligned());
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();assert.equal(await nav.getByRole("link",{name:"Analytics",exact:true}).getAttribute("aria-current"),"page");
-  await p.waitForTimeout(800);await p.screenshot({path:out+"/gooey-nav.png"});await p.goBack();await p.getByRole("heading",{name:"Overview",level:1}).waitFor();assert.equal(await nav.getByRole("link",{name:"Overview",exact:true}).getAttribute("aria-current"),"page");
-  await layout(p,320);await p.emulateMedia({reducedMotion:"reduce"});await nav.locator(".workspace-gooey-static").waitFor();assert.equal(await nav.locator("canvas").count(),0);await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();await p.goto(url+"#settings");assert.equal(await nav.locator('[aria-current="page"]').count(),0);await p.close();
+  await p.waitForFunction(()=>document.querySelector(".sidebar-gooey-layer")?.dataset.animating==="true");assert.equal(await layer.locator("circle").count(),15);
+  await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();
+  await p.waitForFunction(()=>!document.querySelector(".sidebar-gooey-layer")?.dataset.animating);assert.ok(await aligned());
+  await p.screenshot({path:out+"/sidebar-gooey.png"});await p.goBack();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();
+  await nav.getByRole("link",{name:"Settings",exact:true}).click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  await p.getByRole("radio",{name:"Icon rail",exact:true}).check();await p.waitForFunction(()=>!document.querySelector(".sidebar-gooey-layer")?.dataset.animating);assert.ok(await aligned());
+  await p.getByRole("radio",{name:"Reduce motion",exact:true}).check();assert.equal(await layer.isVisible(),false);
+  await nav.getByRole("link",{name:"Overview",exact:true}).click();await p.getByRole("heading",{name:"Overview",level:1}).waitFor();assert.equal(await layer.getAttribute("data-animating"),null);
+  await layout(p,320);await p.getByRole("button",{name:"Toggle navigation"}).click();await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();assert.equal(await p.getByRole("button",{name:"Toggle navigation"}).getAttribute("aria-expanded"),"false");await p.close();
  });
  await check("real CSV and Excel browser extraction workers",async()=>{
   const p=await pageFor(false,"light");await p.goto(url+"#documents");
