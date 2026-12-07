@@ -1,4 +1,23 @@
-.profile-shortcut.secondary{padding:4px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.profile-menu{position:relative;flex:none}
+.profile-shortcut.secondary{padding:4px 7px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:24px}
+.profile-chevron{color:var(--muted);transition:transform .18s ease}
+.profile-shortcut[aria-expanded=true] .profile-chevron{transform:rotate(180deg)}
+.profile-dropdown{position:absolute;right:0;top:100%;width:min(280px,calc(100vw - 28px));z-index:60;padding:8px;border-radius:12px;background:var(--surface);border:1px solid var(--control);box-shadow:0 12px 34px #0003;display:grid;gap:3px;animation:workspace-enter .16s ease-out}
+.profile-dropdown[hidden]{display:none}
+.profile-menu-identity{display:flex;align-items:center;gap:10px;padding:10px 8px 14px;border-bottom:1px solid var(--border);margin-bottom:4px;min-width:0}
+.profile-menu-identity>div{min-width:0;overflow-wrap:anywhere}
+.profile-menu-identity strong,.profile-menu-identity small{display:block;font-size:13px}
+.profile-menu-identity small{color:var(--muted);font-size:12px;margin-top:3px}
+.profile-menu-item{display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-height:44px;padding:10px;border:0;border-radius:7px;background:transparent;color:var(--fg);font-size:14px;font-weight:500;text-decoration:none;cursor:pointer}
+.profile-menu-item:hover,.profile-menu-item:focus-visible{background:var(--soft)}
+.profile-menu-item svg{flex:none}
+.profile-menu-logout{color:var(--danger);border-top:1px solid var(--border);margin-top:3px}
+.profile-menu-logout:disabled{opacity:.6;cursor:wait}
+.profile-menu-error{margin:6px 8px;color:var(--danger);font-size:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.profile-chevron{display:none}.profile-menu .profile-shortcut{padding:4px}}
+@media(prefers-reduced-motion:reduce){.profile-dropdown{animation:none}.profile-chevron{transition:none}}
+:root[data-motion=reduce] .profile-dropdown{animation:none}
+:root[data-motion=reduce] .profile-chevron{transition:none}
 .profile-avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:750;border-radius:50%;letter-spacing:-.03em}
 .profile-screen{display:grid;gap:18px;max-width:1050px;min-width:0}
 .profile-hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:26px!important}

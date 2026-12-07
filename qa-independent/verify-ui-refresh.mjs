@@ -272,6 +272,13 @@ try{
   await p.screenshot({path:out+"/ambient-workspace.png"});await p.emulateMedia({reducedMotion:"reduce"});await p.waitForFunction(()=>!document.querySelector(".app-body").style.getPropertyValue("--ambient-x"));await layout(p,320);await p.close();
   const auth=await pageFor(true,"dark");await auth.emulateMedia({reducedMotion:"no-preference"});await auth.goto(url);await auth.getByRole("heading",{name:"Welcome back"}).waitFor();const art=auth.locator(".auth-art");assert.ok((await art.evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).includes("radial-gradient"));const a=await art.boundingBox();await auth.mouse.move(a.x+a.width*.65,a.y+a.height*.3);await auth.waitForFunction(()=>!!document.querySelector(".auth-art").style.getPropertyValue("--scene-x"));await auth.screenshot({path:out+"/ambient-login.png"});await auth.close();
  });
+ await check("account dropdown hover, keyboard and mobile disclosure",async()=>{
+  const p=await pageFor(false,"dark");await p.goto(url+"#overview");const button=p.getByRole("button",{name:"Account menu"}),menu=p.locator("#profile-dropdown");
+  await button.hover();await menu.waitFor();assert.equal(await button.getAttribute("aria-expanded"),"true");assert.equal(await menu.getByRole("button",{name:"Sign out",exact:true}).count(),0);
+  await menu.getByRole("link",{name:"My profile"}).hover();assert.ok(await menu.isVisible());await p.locator(".page-heading").hover();await menu.waitFor({state:"hidden"});
+  await button.focus();await button.press("ArrowDown");await menu.waitFor();await p.waitForFunction(()=>document.activeElement?.textContent==="My profile");await p.keyboard.press("Escape");await menu.waitFor({state:"hidden"});assert.equal(await button.evaluate(el=>document.activeElement===el),true);
+  await layout(p,320);await button.click();await menu.waitFor();const b=await menu.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=321);await menu.getByRole("link",{name:"Settings",exact:true}).click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();await menu.waitFor({state:"hidden"});await p.close();
+ });
  await check("authenticated profile metadata, recovery and sign-out",async()=>{
   const p=await pageFor(false,"dark"),origin="https://abcdefghijklmnopqrst.supabase.co",key="sb_publishable_fixture_fixture_fixture",id="00000000-0000-4000-8000-000000000002";
   let user={id,aud:"authenticated",role:"authenticated",email:"profile@example.test",email_confirmed_at:"2026-12-01T12:00:00Z",created_at:"2026-12-01T12:00:00Z",last_sign_in_at:"2026-12-07T10:00:00Z",app_metadata:{provider:"google",providers:["google"]},user_metadata:{full_name:"Fixture User"},identities:[{id,user_id:id,identity_id:id,provider:"google",identity_data:{},created_at:"2026-12-01T12:00:00Z"}]};
@@ -279,7 +286,7 @@ try{
   const token=[Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url"),Buffer.from(JSON.stringify({sub:id,exp,aud:"authenticated",role:"authenticated",iat:exp-3600})).toString("base64url"),"fixture"].join(".");
   const session={access_token:token,refresh_token:"fixture-refresh",token_type:"bearer",expires_in:3600,expires_at:exp,user};
   await p.addInitScript(({session})=>{if(!sessionStorage.getItem("profile-fixture-initialized")){localStorage.setItem("smartspend-abcdefghijklmnopqrst.supabase.co",JSON.stringify(session));sessionStorage.setItem("profile-fixture-initialized","1")}}, {session});
-  let updates=0,resets=0,logouts=0,rejectUpdate=true;
+  let updates=0,resets=0,logouts=0,rejectUpdate=true,rejectLogout=true;
   await p.route("**/api/v1/health/ready",r=>r.fulfill(r.request().headers().authorization?{json:{status:"ready",mode:"supabase"}}:{status:401,json:{mode:"supabase",auth:{url:origin,key}}}));
   await p.route(origin+"/auth/v1/**",async r=>{
    const req=r.request(),u=new URL(req.url()),method=req.method(),headers={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,PUT,POST,OPTIONS"};
@@ -287,14 +294,19 @@ try{
    if(u.pathname.endsWith("/user")&&method==="GET")return r.fulfill({headers,json:user});
    if(u.pathname.endsWith("/user")&&method==="PUT"){updates++;const data=req.postDataJSON();assert.equal(data.data.display_name,"Updated Fixture");if(rejectUpdate)return r.fulfill({status:422,headers,json:{code:"validation_failed",msg:"Fixture rejection"}});user={...user,user_metadata:{...user.user_metadata,...data.data}};return r.fulfill({headers,json:user})}
    if(u.pathname.endsWith("/recover")&&method==="POST"){resets++;assert.equal(req.postDataJSON().email,user.email);assert.equal(u.searchParams.get("redirect_to"),new URL(url).origin+"/auth/callback?flow=recovery");return r.fulfill({headers,json:{}})}
-   if(u.pathname.endsWith("/logout")&&method==="POST"){logouts++;assert.equal(u.searchParams.get("scope"),"local");return r.fulfill({status:204,headers})}
+   if(u.pathname.endsWith("/logout")&&method==="POST"){logouts++;assert.equal(u.searchParams.get("scope"),"local");if(rejectLogout)return r.fulfill({status:422,headers,json:{code:"validation_failed",msg:"Fixture sign-out rejection"}});return r.fulfill({status:204,headers})}
    unexpected.push("profile-auth:"+method+":"+u.pathname);return r.fulfill({status:404,headers,json:{code:"not_found"}});
   });
-  await p.goto(url+"#overview");await p.getByRole("link",{name:"Open profile"}).click();await p.getByRole("heading",{name:"Personal details"}).waitFor();await p.getByRole("heading",{name:"Fixture User"}).waitFor();assert.equal(await p.getByText("Google",{exact:true}).count(),1);
+  await p.goto(url+"#overview");await p.getByRole("button",{name:"Account menu"}).hover();await p.locator("#profile-dropdown").getByText("profile@example.test",{exact:true}).waitFor();await p.locator("#profile-dropdown").getByRole("link",{name:"My profile"}).click();await p.getByRole("heading",{name:"Personal details"}).waitFor();await p.getByRole("heading",{name:"Fixture User"}).waitFor();assert.equal(await p.getByText("Google",{exact:true}).count(),1);
   await p.getByLabel("Display name").fill("Updated Fixture");await p.getByRole("button",{name:"Save profile"}).click();const rejection=p.locator(".profile-screen").getByRole("alert");await rejection.waitFor();assert.ok((await rejection.innerText()).trim().length>0);assert.equal(updates,1);assert.equal(await p.getByRole("heading",{name:"Fixture User"}).count(),1);rejectUpdate=false;await p.getByRole("button",{name:"Save profile"}).click();await p.getByText("Display name saved to your account.",{exact:true}).waitFor();await p.getByRole("heading",{name:"Updated Fixture"}).waitFor();assert.equal(updates,2);
   await p.getByRole("button",{name:"Send reset email"}).click();await p.getByText(/Password reset requested/).waitFor();assert.ok(await p.getByRole("button",{name:/Retry in/}).isDisabled());assert.equal(resets,1);
   await layout(p,320);await p.screenshot({path:out+"/profile-mobile.png",fullPage:true});await layout(p,1440);await p.screenshot({path:out+"/profile-desktop.png",fullPage:true});
-  await p.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("button",{name:"Cancel",exact:true}).click();assert.equal(logouts,0);await p.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("button",{name:"Confirm sign out"}).click();await p.getByRole("heading",{name:"Welcome back"}).waitFor();assert.equal(logouts,1);await p.close();
+  await p.locator(".profile-session").getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("button",{name:"Cancel",exact:true}).click();assert.equal(logouts,0);
+  await p.getByRole("button",{name:"Account menu"}).hover();const menu=p.locator("#profile-dropdown");await menu.getByText("Updated Fixture",{exact:true}).waitFor();await p.screenshot({path:out+"/profile-dropdown.png"});
+  await menu.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("heading",{name:"Welcome back"}).waitFor();
+  for(let i=0;i<40&&logouts<1;i++)await p.waitForTimeout(25);assert.equal(logouts,1);assert.equal(await p.evaluate(()=>localStorage.getItem("smartspend-abcdefghijklmnopqrst.supabase.co")),null);
+  // Local scope removes the browser session before server-side revocation.
+  rejectLogout=false;await p.evaluate(s=>localStorage.setItem("smartspend-abcdefghijklmnopqrst.supabase.co",JSON.stringify(s)),{...session,user});await p.goto(url+"#overview");await p.reload();await p.getByRole("button",{name:"Account menu"}).hover();await menu.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("heading",{name:"Welcome back"}).waitFor();for(let i=0;i<40&&logouts<2;i++)await p.waitForTimeout(25);assert.equal(logouts,2);assert.equal(await p.evaluate(()=>localStorage.getItem("smartspend-abcdefghijklmnopqrst.supabase.co")),null);await p.close();
  });
  await check("real CSV and Excel browser extraction workers",async()=>{
   const p=await pageFor(false,"light");await p.goto(url+"#documents");
