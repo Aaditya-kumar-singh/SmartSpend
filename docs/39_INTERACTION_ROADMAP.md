@@ -15,9 +15,16 @@ Original React/CSS/SVG implementation, not copied third-party components. No new
 - Documents: drag-and-drop on existing upload panel, native file chooser retained, shared import validation and existing file limits. Dropping more than ten files rejected before network requests. No new financial writes in tests.
 - Verification: typecheck and 110/110 unit tests passed; 68/68 isolated Chrome checks passed, zero page errors, unexpected API routes or writes. New checks cover real pointer tilt/reset and OS reduced-motion fallback, button shine and press feedback, drop feedback and count-limit validation. Existing 65 checks cover responsive layout, five palettes in two modes, preferences and login interactions. Desktop login screenshot reviewed. Actual valid file drop uses the existing import function but was not exercised against a live server. No full GPU/frame-rate or production authentication claims.
 
+## Functional workspace interactions — completed follow-up
+- Quick navigation: Ctrl/Cmd+K, searchable destinations, keyboard selection, Escape dismissal and focus restoration.
+- Report charts: selectable exact-value detail panels and monthly drill-down through existing date-filter requests; advanced filters collapse, applied filters can be removed individually, and draft changes are identified before Apply.
+- PDF preview: page jump and bounded visual zoom (fit width, 100%, 125%, 150%, 200%), preserving verified original file and canvas rendering limits.
+- Shared styling: responsive dialog, chart selection, filter chips, focus feedback and bounded page-heading entrance. Existing reduced-motion rules retained.
+- Verification: 72/72 isolated Chrome checks, zero page errors, unexpected routes or writes; 110/110 unit tests and typecheck passed. Four new browser checks cover navigation keyboard/mobile behavior, real filter query parameters, filter collapse/apply and PDF page jump/zoom with a hash-verified two-page synthetic PDF. Earlier 68 checks retained. No real authenticated production workflow tested.
+
 ## Next phases
-1. Functional analytics: keyboard-accessible chart point details and actual filter drill-down, retaining exact-value tables, negative/refund semantics and currency scope.
-2. Workspace flow: transaction mobile layouts, collapsible filter controls, clearer import/mapping/preview stages and data-aware empty states. Preserve explicit approvals and evidence.
+1. Extend drill-down to other dimensions only where exact backend keys and allocation semantics support it.
+2. Workspace flow: transaction mobile layouts, clearer import/mapping stages and data-aware empty states. Preserve explicit approvals and evidence.
 3. Motion polish: bounded transitions for user-triggered state changes; no animated financial totals, cursor replacement, continuous decorative effects or delayed error displays. Validate touch and reduced-motion behavior.
 4. Performance and release: profile actual low-end/mobile browser rendering, compare bundle size and responsiveness, keyboard/zoom/accessibility review, live deployment smoke checks. No claimed FPS or bundle performance without measurements.
 

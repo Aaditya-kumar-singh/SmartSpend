@@ -5,6 +5,8 @@ import {createServer} from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import {mkdir,writeFile} from "node:fs/promises";
+import {PDFDocument, rgb} from "pdf-lib";
+import {createHash} from "node:crypto";
 const out="release/ui-refresh";await mkdir(out,{recursive:true});
 const server=await createServer({configFile:false,cacheDir:"release/ui-refresh/vite-cache",plugins:[react(),tailwind()],optimizeDeps:{include:["react","react-dom/client","zod","papaparse","xlsx","pdfjs-dist","@supabase/auth-js"]},server:{host:"127.0.0.1",port:54481,strictPort:false,watch:null}});
 let browser;const checks=[],errors=[],unexpected=[];let writes=0;
@@ -105,6 +107,32 @@ try{
   await q.goto(url+"#documents");await q.getByLabel("Choose statement files").waitFor();const zone=q.locator(".upload-panel");
   const transfer=await q.evaluateHandle(()=>{const dt=new DataTransfer();for(let i=0;i<11;i++)dt.items.add(new File(["a,b"],"sample-"+i+".csv",{type:"text/csv"}));return dt});
   await zone.dispatchEvent("dragenter",{dataTransfer:transfer});assert.equal(await zone.getAttribute("data-dragging"),"true");await zone.dispatchEvent("drop",{dataTransfer:transfer});await q.getByText("Select at most 10 files.",{exact:true}).waitFor();assert.equal(await zone.getAttribute("data-dragging"),"false");assert.equal(await q.getByLabel("Choose statement files").isEnabled(),true);await transfer.dispose();
+ });
+ await check("quick navigation keyboard and mobile",async()=>{
+  await q.setViewportSize({width:1440,height:900});await q.keyboard.press("Control+k");const d=q.getByRole("dialog",{name:"Quick navigation"});await d.waitFor();await d.getByLabel("Find a page").fill("reconciliation");await d.getByLabel("Find a page").press("Enter");await q.getByRole("heading",{name:"Reconciliation",level:1}).waitFor();await d.waitFor({state:"hidden"});
+  await layout(q,320);await q.getByRole("button",{name:"Quick navigation",exact:true}).click();await d.getByLabel("Find a page").fill("nothing-matches-this");await d.getByText("No matching pages.").waitFor();await q.keyboard.press("Escape");await d.waitFor({state:"hidden"});await q.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Quick navigation");
+ });
+ await check("chart selection and actual month filter request",async()=>{
+  await q.setViewportSize({width:1440,height:900});await q.goto(url+"#overview");await q.getByRole("button",{name:"Inspect 2026-11",exact:true}).click();const details=q.getByRole("region",{name:"Selected chart details"});await details.getByText("INR 240.00",{exact:true}).waitFor();
+  await q.screenshot({path:out+"/interactive-chart.png",fullPage:true});
+  const requested=q.waitForRequest(r=>{const u=new URL(r.url());return u.pathname.endsWith("/analytics/summary")&&u.searchParams.get("from")==="2026-11-01"&&u.searchParams.get("to")==="2026-11-30"});
+  await details.getByRole("button",{name:"Filter to this month"}).click();await requested;await q.getByRole("button",{name:"Export CSV"}).waitFor();
+  assert.equal(await q.getByLabel("From",{exact:true}).inputValue(),"2026-11-01");assert.equal(await q.getByLabel("To",{exact:true}).inputValue(),"2026-11-30");
+  await q.getByRole("button",{name:"Remove from filter"}).click();assert.equal(await q.getByLabel("From",{exact:true}).inputValue(),"");await q.getByRole("button",{name:"Remove to filter"}).click();
+  await q.getByRole("button",{name:"Inspect Shopping",exact:true}).click();await q.getByRole("region",{name:"Selected chart details"}).getByText("Shopping",{exact:true}).waitFor();await q.getByRole("button",{name:"Clear selection"}).click();assert.equal(await q.getByRole("region",{name:"Selected chart details"}).count(),0);
+ });
+ await check("advanced filter toggle and explicit apply",async()=>{
+  await q.getByRole("button",{name:"Hide advanced filters"}).click();assert.equal(await q.getByLabel("From",{exact:true}).isVisible(),false);await q.getByLabel("Search",{exact:true}).fill("sample");await q.getByText("Unapplied changes",{exact:true}).waitFor();
+  const request=q.waitForRequest(r=>{const u=new URL(r.url());return u.pathname.endsWith("/analytics/summary")&&u.searchParams.get("q")==="sample"});await q.getByRole("button",{name:"Apply filters",exact:true}).click();await request;
+  await q.getByRole("button",{name:"Remove q filter"}).click();assert.equal(await q.getByLabel("Search",{exact:true}).inputValue(),"");await q.getByRole("button",{name:"Show advanced filters"}).click();assert.equal(await q.getByLabel("From",{exact:true}).isVisible(),true);await layout(q,320);
+ });
+ await check("PDF jump and bounded visual zoom",async()=>{
+  const pdf=await PDFDocument.create();for(let i=0;i<2;i++){const page=pdf.addPage([400,500]);page.drawRectangle({x:30,y:30,width:340,height:440,color:rgb(.2,.3,.4)})}
+  const bytes=Buffer.from(await pdf.save()),hash=createHash("sha256").update(bytes).digest("hex"),doc={id:"pdf-fixture",filename:"Two page fixture.pdf",mime:"application/pdf",byte_size:bytes.length,sha256:hash,status:"preview_ready",revision:1};
+  await q.route("**/api/v1/documents",r=>r.fulfill({json:{documents:[doc],next:null}}));await q.route("**/api/v1/documents/pdf-fixture/chunks",r=>r.fulfill({json:{document:doc,chunks:[{ordinal:0,size:bytes.length,sha256:hash}],chunkSize:131072}}));await q.route("**/api/v1/documents/pdf-fixture/chunks/0",r=>r.fulfill({body:bytes,contentType:"application/octet-stream"}));
+  await q.setViewportSize({width:1100,height:800});await q.goto(url+"#documents");await q.getByRole("button",{name:"View PDF",exact:true}).click();await q.getByText("Page 1 of 2",{exact:true}).waitFor();
+  await q.getByLabel("Go to page").fill("2");await q.getByRole("button",{name:"Go",exact:true}).click();await q.getByText("Page 2 of 2",{exact:true}).waitFor();
+  await layout(q,390);const canvas=q.locator(".pdf-canvas-wrap canvas");await q.getByLabel("Zoom",{exact:true}).selectOption("200");assert.ok(await canvas.evaluate(c=>c.getBoundingClientRect().width>c.parentElement.clientWidth));await layout(q,390);await q.getByLabel("Zoom",{exact:true}).selectOption("0");assert.ok(await canvas.evaluate(c=>c.getBoundingClientRect().width<=c.parentElement.clientWidth+1));await q.getByRole("button",{name:"Close original preview"}).click();assert.equal(await q.locator(".original-preview").count(),0);
  });
  await q.close();
 }finally{await browser?.close();await server.close()}

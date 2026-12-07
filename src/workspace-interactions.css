@@ -1,0 +1,35 @@
+/* Functional interaction layer. All financial values stay static and exact. */
+.quick-trigger{gap:7px;white-space:nowrap}.quick-trigger kbd{font-size:10px;color:var(--muted);border:1px solid var(--border);padding:2px 4px;border-radius:4px;font-family:inherit}
+.quick-dialog{position:fixed;inset:0;margin:auto;width:min(540px,calc(100% - 24px));max-height:min(700px,85dvh);overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--control);border-radius:12px;padding:18px;box-shadow:0 24px 80px #0005}
+.quick-dialog::backdrop{background:#111b245c}
+.quick-dialog[open]{animation:workspace-enter .18s ease-out}
+.quick-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.quick-heading h2{margin:0}
+.quick-dialog input{width:100%;min-height:46px;padding:10px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--control);border-radius:7px;margin:10px 0}
+.quick-results{display:grid;gap:3px}.quick-result{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:7px;padding:12px;min-height:48px}
+.quick-result strong,.quick-result small{display:block}.quick-result small{font-size:12px;color:var(--muted);margin-top:3px}.quick-result[data-active=true],.quick-result:hover{background:var(--soft);border-color:var(--border)}.quick-result>span:last-child{color:var(--accent)}.quick-hint{font-size:11px;margin-top:12px}
+.interactive-filter .filter-heading{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.interactive-filter .advanced-report-filters{display:contents}
+.interactive-filter .advanced-report-filters[hidden]{display:none!important}
+.filter-dirty{margin-right:auto;font-size:12px}
+.active-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filter-chip{display:flex;gap:8px;align-items:center;border:1px solid var(--control);background:var(--soft);color:var(--fg);border-radius:6px;font-size:12px;padding:6px 10px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.filter-chip:hover{border-color:var(--accent)}.filter-chip span{font-size:17px;color:var(--accent)}
+.chart-hint{font-size:12px;margin:0 0 10px}
+.chart-select{display:block;width:100%;text-align:left;padding:9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--fg);min-width:0;transition:background-color .16s,border-color .16s}
+.chart-select:hover,.chart-select[aria-pressed=true]{background:var(--hover);border-color:var(--control)}
+.chart-select[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.chart-select .bar-series{display:block;min-width:0}
+.chart-selection{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:7px;animation:workspace-enter .18s ease-out}
+.chart-selection .report-heading{margin-bottom:4px}
+.chart-selection .metric-detail{margin-bottom:8px}
+.chart-selection .text-action{padding:5px}
+@keyframes workspace-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.page-heading{animation:workspace-enter .18s ease-out}
+.document-row:focus-within,.tracker-table tr:focus-within{background:var(--hover)}
+.pdf-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pdf-tools form{margin:0}.pdf-tools input[type=number]{width:76px}.pdf-tools .pdf-zoom-label{display:flex;gap:6px;align-items:center}
+.pdf-canvas-wrap[data-zoomed=true]{justify-content:flex-start}
+.pdf-canvas-wrap[data-zoomed=true] canvas{max-width:none;flex-shrink:0}
+@media(max-width:1100px){.quick-trigger kbd,.quick-trigger span{display:none}.quick-trigger{padding:8px 10px}}
+@media(max-width:760px){.topbar .connection{display:none}.quick-trigger{padding:8px}}
+@media(max-width:600px){.quick-trigger{min-width:44px}.filter-dirty:empty{display:none}.filter-dirty{flex-basis:100%}.interactive-filter .filter-heading strong{font-size:13px}.chart-select{padding:7px}.quick-dialog{padding:12px}.quick-result small{overflow-wrap:anywhere}}

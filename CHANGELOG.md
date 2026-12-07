@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Functional workspace interactions
+Added keyboard-searchable quick navigation, chart detail selection and monthly filter drill-down, collapsible advanced report filters, removable filter chips, unapplied-change feedback, PDF page jump and bounded visual zoom. Typecheck, 110/110 unit tests and 72/72 isolated Chrome checks passed; zero page errors, unexpected API routes or writes. No new dependencies or backend changes. See docs/39_INTERACTION_ROADMAP.md.
+
 ## 2026-12-07 — Interactive depth and tactile UI
 Added original pointer-responsive CSS 3D login layers, orbit and lighting, hover shine/press feedback, busy spinner, subtle navigation/card feedback and working document drop zone. Preserved five palettes, explicit reduced-motion preferences and short-height login fit. Typecheck, 110/110 units and 68/68 isolated Chrome checks passed. No dependencies or financial writes. See docs/39_INTERACTION_ROADMAP.md.
 
