@@ -1,0 +1,3 @@
+*.min.js -text
+*.wasm.js -text
+*.gz -text

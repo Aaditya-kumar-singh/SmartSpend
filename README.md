@@ -2,7 +2,7 @@
 
 **A statement-first personal finance workspace for importing, reviewing, reconciling and understanding financial transactions.**
 
-SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
+SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
 
 [Live application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) · [Explore the sample workspace](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) · [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md) · [Assignment status](docs/33_ASSIGNMENT_STATUS.md)
 
@@ -12,7 +12,7 @@ SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledg
 
 | Area | Capabilities |
 |---|---|
-| Import and verify | CSV, XLS, XLSX and text-PDF extraction; configurable column mapping; resumable source storage; original PDF viewer and raw-row preview |
+| Import and verify | CSV, XLS, XLSX, text-PDF extraction and local English scanned-page OCR; configurable column mapping; resumable source storage; original PDF viewer and raw-row preview |
 | Build a ledger | Direct statement-account creation, audited metadata editing, reversible archival and restoration, paginated account loading and filters, exact currency arithmetic, account-aware normalization, balance checks, explicit approvals and source-level audit history |
 | Reconcile | Duplicate evidence, owned transfers, card repayments, refunds, reversals and gateway settlements; reviewed matching and undo |
 | Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
@@ -49,7 +49,7 @@ See [the walkthrough](qa-independent/FINAL_DEMO.md) and [fixture mapping instruc
 
 ![SmartSpend architecture](qa-independent/diagrams/01-architecture.svg)
 
-- **Frontend:** React, TypeScript, Vite and CSS/Tailwind; PDF.js, Papa Parse and SheetJS perform browser-side extraction.
+- **Frontend:** React, TypeScript, Vite and CSS/Tailwind; PDF.js, Papa Parse and SheetJS perform browser-side extraction; Tesseract.js provides same-origin local OCR for supported scanned pages. See [OCR implementation, test evidence and limitations](docs/OCR_IMPLEMENTATION.md).
 - **Backend:** Hono on Cloudflare Workers; validated HTTP APIs and SQLite-compatible Cloudflare D1 with 16 numbered migrations.
 - **Identity:** Supabase Auth on the main deployment. Financial data resides in D1, scoped by a server-verified identity.
 - **Financial model:** Immutable source evidence, checked integer minor units, explicit economic transaction types, versioned reports and audited changes.

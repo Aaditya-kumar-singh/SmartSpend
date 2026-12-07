@@ -64,7 +64,7 @@ export function normalizeRow(row:RawRow,header:RawRow,m:MappingConfig,currency:s
  if(same||row.cells.every(x=>!x.trim()))return {disposition:"metadata",reason:same?"Repeated header":"Blank row"};
  // Do not silently discard unrecognized summary/footer rows.
  try{
-  if(row.issues.some(i=>!i.includes("date serial")&&!i.startsWith("First source column:")))throw Error("Extraction issue: "+row.issues.join("; "));
+  if(row.issues.some(i=>!i.includes("date serial")&&!i.startsWith("First source column:")&&!(row.locator.kind==="pdf"&&/^OCR source: minimum word confidence (?:9[0-9]\.[0-9]|100\.0)%$/.test(i))))throw Error("Extraction issue: "+row.issues.join("; "));
   if(row.cells.length!==header.cells.length)throw Error("Column count differs from confirmed header");
   if(row.locator.kind==="pdf"&&header.positions&&row.positions){
    if(row.positions.length!==header.positions.length||row.positions.some((x,i)=>Math.abs(x-header.positions![i]!)>24))throw Error("PDF column alignment needs review");

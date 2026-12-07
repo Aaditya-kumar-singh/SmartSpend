@@ -17,11 +17,14 @@
   },
   "dependencies": {
     "@supabase/auth-js": "2.120.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "hono": "4.13.23",
     "papaparse": "5.7.1",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "4.6.7"
   },
