@@ -2,7 +2,7 @@
 Snapshot 2026-12-07. Supersedes Dec6 readiness summary (preserved in Git history). **Assignment demonstration ready at verified synthetic scope; final revision/delivery incomplete; unrestricted production acceptance not established.** Canonical crosswalk: [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md).
 
 ## Current status
-Major mandatory features implemented. Public populated evaluator is live and independent of main Supabase-authenticated application. Main workspaces now initialize for three confirmed accounts; ten-workspace pilot cap and aggregate logical budgets. Current API/ER/architecture refreshed for Supabase and all15 migrations; latest clean setup/archive still need revision alignment. No score or arbitrary completion percentage.
+Major mandatory features implemented. Public populated evaluator is live and independent of main Supabase-authenticated application. Main workspaces now initialize for three confirmed accounts; ten-workspace pilot cap and aggregate logical budgets. Current API/ER/architecture refreshed for Supabase and all15 migrations; current dependency inventory verified and source-only r3 packaging prepared; clean build/test gate remains. No score or arbitrary completion percentage.
 
 | Area | Current evidence | Remaining |
 |---|---|---|
@@ -13,12 +13,12 @@ Major mandatory features implemented. Public populated evaluator is live and ind
 | API/schema | 51 operations,140 financial requests,116 mocked auth checks,62 success statuses;15 migrations,31 tables,45 FKs and8/8 SVGs | Formal standards validation and successful live authenticated workflow |
 | Responsive | Prior90/90 layout,4/4 keyboard; 9/9 hosted auth form with simulated provider | Full current signed-in navigation, screen reader, zoom/contrast |
 | Auth | 3/3 confirmed identities provisioned,9/9 mocked isolation groups,6/6 entry | Real successful signed-in end-to-end and two-identity isolation; email recovery/SMTP outside assignment |
-| Build/distribution | 97/97 units, tsc/build pass; prior dependency repair and clean-copy output; latest app commit4acd135 verified remote; private GitHub | Current clean setup, refreshed license inventory and archive, evaluator access |
+| Build/distribution | 97/97 units, tsc/build pass; prior dependency repair and clean-copy output; latest app commit4acd135 verified remote; private GitHub | Current clean tree and notices verified (198 installed,309 locked, audit0); npm ci exit unconfirmed, fresh clean tests/build blocked by RAM; evaluator access |
 | Resources/recovery | Earlier CPU p99 exceeded nominal10ms, no runtime errors; actual synthetic backup restored locally7/7 | Post-auth hosted CPU/abuse/scale; remote recovery; not mandatory rubric features |
 
 ## Priority
 1. Test current authenticated main with separate synthetic user workspaces and preserve source/financial invariants. No personal data or bypass.
-2. Verify setup/dependencies and regenerate archive from current Git source. Current API/ER/architecture already refreshed and verified at documented scope.
+2. Complete fresh clean-copy tests/build when RAM guard passes; current dependency tree and notices verified and r3 exact-source packaging prepared. Current API/ER/architecture already refreshed.
 3. Share repository with named evaluator and send submission; provide no-login public demo.
 4. Optional recurring subscriptions/payments, anomaly explanations, monthly report, FX; SMTP/video if desired.
 5. Separate operational hardening: session/retention/abuse, CPU/D1 scale, backup and accessibility.

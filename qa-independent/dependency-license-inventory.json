@@ -1,11 +1,11 @@
 {
   "scope": "All locked package metadata and installed Windows package root notice files; no license legal certification, nested bundled code/asset completeness or other-platform installation claim.",
-  "total": 307,
-  "installed": 196,
-  "runtimeInstalled": 10,
+  "total": 309,
+  "installed": 198,
+  "runtimeInstalled": 12,
   "counts": {
     "(MIT AND Zlib)": 1,
-    "0BSD": 3,
+    "0BSD": 4,
     "Apache-2.0": 29,
     "Apache-2.0 AND LGPL-3.0-or-later": 3,
     "Apache-2.0 AND LGPL-3.0-or-later AND MIT": 1,
@@ -16,7 +16,7 @@
     "CC0-1.0": 1,
     "ISC": 6,
     "LGPL-3.0-or-later": 10,
-    "MIT": 230,
+    "MIT": 231,
     "MIT OR Apache-2.0": 5,
     "MPL-2.0": 12
   },
@@ -30,8 +30,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/unenv-preset",
@@ -42,8 +42,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/vite-plugin",
@@ -54,8 +54,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/workers-types",
@@ -66,8 +66,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/workers-utils",
@@ -78,8 +78,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@esbuild/win32-x64",
@@ -90,8 +90,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@napi-rs/canvas-win32-x64-msvc",
@@ -114,8 +114,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@napi-rs/wasm-runtime",
@@ -126,8 +126,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util",
@@ -138,8 +138,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/cloudflare/node_modules/undici-types",
@@ -150,8 +150,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/miniflare",
@@ -162,8 +162,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tr46",
@@ -174,8 +174,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/workerd",
@@ -186,8 +186,8 @@
       "optional": false,
       "license": "Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/workerd/node_modules/@cloudflare/workerd-windows-64",
@@ -210,8 +210,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     }
   ],
   "results": [
@@ -226,8 +226,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/compat-data",
@@ -240,8 +240,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/core",
@@ -254,8 +254,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/generator",
@@ -268,8 +268,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-compilation-targets",
@@ -282,8 +282,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-globals",
@@ -296,8 +296,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-module-imports",
@@ -310,8 +310,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-module-transforms",
@@ -324,8 +324,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-plugin-utils",
@@ -338,8 +338,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-string-parser",
@@ -352,8 +352,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-validator-identifier",
@@ -366,8 +366,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helper-validator-option",
@@ -380,8 +380,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/helpers",
@@ -394,8 +394,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/parser",
@@ -408,8 +408,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/plugin-transform-react-jsx-self",
@@ -422,8 +422,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/plugin-transform-react-jsx-source",
@@ -436,8 +436,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/template",
@@ -450,8 +450,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/traverse",
@@ -464,8 +464,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@babel/types",
@@ -478,8 +478,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/kv-asset-handler",
@@ -490,8 +490,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/unenv-preset",
@@ -502,8 +502,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/vite-plugin",
@@ -514,8 +514,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/workerd-darwin-64",
@@ -574,8 +574,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cloudflare/workers-utils",
@@ -586,8 +586,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cspotcode/source-map-support",
@@ -600,8 +600,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@cspotcode/source-map-support/node_modules/@jridgewell/trace-mapping",
@@ -614,8 +614,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@emnapi/runtime",
@@ -626,8 +626,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@esbuild/aix-ppc64",
@@ -938,8 +938,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@img/colour",
@@ -952,8 +952,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@img/sharp-darwin-arm64",
@@ -1266,8 +1266,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@jridgewell/gen-mapping",
@@ -1280,8 +1280,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@jridgewell/remapping",
@@ -1294,8 +1294,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@jridgewell/resolve-uri",
@@ -1308,8 +1308,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@jridgewell/sourcemap-codec",
@@ -1322,8 +1322,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@jridgewell/trace-mapping",
@@ -1336,8 +1336,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@napi-rs/canvas",
@@ -1539,8 +1539,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@poppinss/dumper",
@@ -1553,8 +1553,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@poppinss/exception",
@@ -1567,8 +1567,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@rolldown/pluginutils",
@@ -1581,8 +1581,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@rollup/rollup-android-arm-eabi",
@@ -1883,8 +1883,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@rollup/rollup-win32-x64-msvc",
@@ -1897,8 +1897,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@sindresorhus/is",
@@ -1911,8 +1911,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@speed-highlight/core",
@@ -1925,8 +1925,36 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/@supabase/auth-js",
+      "version": "2.120.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/@supabase/auth-js/node_modules/tslib",
+      "version": "2.8.1",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "0BSD",
+      "notices": [
+        "LICENSE.txt"
+      ],
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/node",
@@ -1939,8 +1967,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide",
@@ -1953,8 +1981,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-android-arm64",
@@ -2073,8 +2101,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/core",
@@ -2087,8 +2115,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime",
@@ -2101,8 +2129,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/wasi-threads",
@@ -2115,8 +2143,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@napi-rs/wasm-runtime",
@@ -2127,8 +2155,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util",
@@ -2139,8 +2167,8 @@
       "optional": true,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib",
@@ -2153,8 +2181,8 @@
       "notices": [
         "LICENSE.txt"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/oxide-win32-arm64-msvc",
@@ -2179,8 +2207,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@tailwindcss/vite",
@@ -2193,8 +2221,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/babel__core",
@@ -2207,8 +2235,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/babel__generator",
@@ -2221,8 +2249,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/babel__template",
@@ -2235,8 +2263,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/babel__traverse",
@@ -2249,8 +2277,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/chai",
@@ -2263,8 +2291,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/deep-eql",
@@ -2277,8 +2305,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/estree",
@@ -2291,8 +2319,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/node",
@@ -2305,8 +2333,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/node-fetch",
@@ -2319,8 +2347,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/papaparse",
@@ -2347,8 +2375,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/react-dom",
@@ -2361,8 +2389,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/yargs",
@@ -2375,8 +2403,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@types/yargs-parser",
@@ -2389,8 +2417,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@vitejs/plugin-react",
@@ -2403,8 +2431,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@vitest/mocker",
@@ -2417,8 +2445,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/@vitest/spy",
@@ -2431,8 +2459,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/abort-controller",
@@ -2445,8 +2473,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/agentkeepalive",
@@ -2459,8 +2487,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/assertion-error",
@@ -2473,8 +2501,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/asynckit",
@@ -2487,8 +2515,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/baseline-browser-mapping",
@@ -2501,8 +2529,8 @@
       "notices": [
         "LICENSE.txt"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/browserslist",
@@ -2515,8 +2543,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/call-bind-apply-helpers",
@@ -2529,8 +2557,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/caniuse-lite",
@@ -2543,8 +2571,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/chai",
@@ -2557,8 +2585,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/chalk",
@@ -2571,8 +2599,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/cloudflare",
@@ -2585,8 +2613,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/cloudflare/node_modules/@types/node",
@@ -2599,8 +2627,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/cloudflare/node_modules/undici-types",
@@ -2611,8 +2639,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/combined-stream",
@@ -2625,8 +2653,8 @@
       "notices": [
         "License"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/convert-source-map",
@@ -2639,8 +2667,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/cookie",
@@ -2653,8 +2681,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/csstype",
@@ -2667,8 +2695,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/debug",
@@ -2681,8 +2709,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/delayed-stream",
@@ -2695,8 +2723,8 @@
       "notices": [
         "License"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/detect-libc",
@@ -2709,8 +2737,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/devtools-protocol",
@@ -2723,8 +2751,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/dotenv",
@@ -2737,8 +2765,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/dunder-proto",
@@ -2751,8 +2779,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/electron-to-chromium",
@@ -2765,8 +2793,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/enhanced-resolve",
@@ -2779,8 +2807,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/error-stack-parser-es",
@@ -2793,8 +2821,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/es-define-property",
@@ -2807,8 +2835,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/es-errors",
@@ -2821,8 +2849,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/es-module-lexer",
@@ -2835,8 +2863,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/es-object-atoms",
@@ -2849,8 +2877,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/es-set-tostringtag",
@@ -2863,8 +2891,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/esbuild",
@@ -2877,8 +2905,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/escalade",
@@ -2891,8 +2919,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/estree-walker",
@@ -2905,8 +2933,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/event-target-shim",
@@ -2919,8 +2947,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/expect-type",
@@ -2933,8 +2961,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/fast-check",
@@ -2947,8 +2975,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/fdir",
@@ -2961,8 +2989,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/form-data",
@@ -2975,8 +3003,8 @@
       "notices": [
         "License"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/form-data-encoder",
@@ -2989,8 +3017,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/formdata-node",
@@ -3003,8 +3031,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/fsevents",
@@ -3029,8 +3057,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/gensync",
@@ -3043,8 +3071,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/get-intrinsic",
@@ -3057,8 +3085,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/get-proto",
@@ -3071,8 +3099,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/gopd",
@@ -3085,8 +3113,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/graceful-fs",
@@ -3099,8 +3127,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/has-symbols",
@@ -3113,8 +3141,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/has-tostringtag",
@@ -3127,8 +3155,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/hasown",
@@ -3141,8 +3169,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/hono",
@@ -3155,8 +3183,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/humanize-ms",
@@ -3169,8 +3197,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/jiti",
@@ -3183,8 +3211,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/js-tokens",
@@ -3197,8 +3225,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/jsesc",
@@ -3211,8 +3239,8 @@
       "notices": [
         "LICENSE-MIT.txt"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/json5",
@@ -3225,8 +3253,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/kleur",
@@ -3239,8 +3267,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/lightningcss",
@@ -3253,8 +3281,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/lightningcss-android-arm64",
@@ -3387,8 +3415,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/lru-cache",
@@ -3401,8 +3429,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/magic-string",
@@ -3415,8 +3443,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/math-intrinsics",
@@ -3429,8 +3457,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/mime-db",
@@ -3443,8 +3471,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/mime-types",
@@ -3457,8 +3485,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/miniflare",
@@ -3469,8 +3497,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/ms",
@@ -3483,8 +3511,8 @@
       "notices": [
         "license.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/nanoid",
@@ -3497,8 +3525,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/node-domexception",
@@ -3511,8 +3539,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/node-fetch",
@@ -3525,8 +3553,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/node-releases",
@@ -3539,8 +3567,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/obug",
@@ -3553,8 +3581,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/pako",
@@ -3595,8 +3623,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/pathe",
@@ -3609,8 +3637,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/pdf-lib",
@@ -3665,8 +3693,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/picomatch",
@@ -3679,8 +3707,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/playwright",
@@ -3723,8 +3751,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/pure-rand",
@@ -3737,8 +3765,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/react",
@@ -3751,8 +3779,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/react-dom",
@@ -3765,8 +3793,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/react-refresh",
@@ -3779,8 +3807,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/rollup",
@@ -3793,8 +3821,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/scheduler",
@@ -3807,8 +3835,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/semver",
@@ -3821,8 +3849,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/sharp",
@@ -3835,8 +3863,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/sharp/node_modules/semver",
@@ -3849,8 +3877,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/source-map-js",
@@ -3863,8 +3891,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/std-env",
@@ -3877,8 +3905,8 @@
       "notices": [
         "LICENCE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/supports-color",
@@ -3891,8 +3919,8 @@
       "notices": [
         "license"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tailwindcss",
@@ -3905,8 +3933,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tapable",
@@ -3919,8 +3947,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tinybench",
@@ -3933,8 +3961,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tinyexec",
@@ -3947,8 +3975,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tinyglobby",
@@ -3961,8 +3989,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tr46",
@@ -3973,8 +4001,8 @@
       "optional": false,
       "license": "MIT",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/tslib",
@@ -3985,8 +4013,8 @@
       "optional": true,
       "license": "0BSD",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/typescript",
@@ -3999,8 +4027,8 @@
       "notices": [
         "LICENSE.txt"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/undici",
@@ -4013,8 +4041,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/undici-types",
@@ -4027,8 +4055,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/unenv",
@@ -4041,8 +4069,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/update-browserslist-db",
@@ -4055,8 +4083,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/vite",
@@ -4069,8 +4097,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/vitest",
@@ -4083,8 +4111,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/web-streams-polyfill",
@@ -4097,8 +4125,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/webidl-conversions",
@@ -4111,8 +4139,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/whatwg-url",
@@ -4125,8 +4153,8 @@
       "notices": [
         "LICENSE.txt"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/why-is-node-running",
@@ -4139,8 +4167,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/workerd",
@@ -4151,8 +4179,8 @@
       "optional": false,
       "license": "Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/workerd/node_modules/@cloudflare/workerd-windows-64",
@@ -4175,8 +4203,8 @@
       "optional": false,
       "license": "MIT OR Apache-2.0",
       "notices": [],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/ws",
@@ -4189,8 +4217,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/xlsx",
@@ -4217,8 +4245,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/youch",
@@ -4231,8 +4259,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/youch-core",
@@ -4245,8 +4273,8 @@
       "notices": [
         "LICENSE.md"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     },
     {
       "path": "node_modules/zod",
@@ -4259,8 +4287,8 @@
       "notices": [
         "LICENSE"
       ],
-      "resolved": false,
-      "integrity": false
+      "resolved": true,
+      "integrity": true
     }
   ]
 }

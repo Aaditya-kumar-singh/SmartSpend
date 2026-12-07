@@ -3,7 +3,7 @@ Snapshot: 2026-12-07. Evidence-based, not a grade or full production acceptance.
 
 | Gate | Current evidence | Status / outstanding work |
 |---|---|---|
-| Assignment scope | Full nine-page rubric reviewed; R01–R14 core; R15–R17 bonuses; six examples/four layouts10/10 | Core features implemented; R13 current API/schema/diagrams complete at tested scope, clean setup/archive/access pending |
+| Assignment scope | Full nine-page rubric reviewed; R01–R14 core; R15–R17 bonuses; six examples/four layouts10/10 | Core features implemented; R13 current API/schema/diagrams complete at tested scope, current clean dependency tree verified; clean rebuild and evaluator access pending |
 | Financial correctness | 650 local requests, seven files, 218 reviewed approvals/classifications, 5/5; 462 hosted synthetic requests, 4/4 golden; 10 overlaps and one pending; Dec7 15/15 financial retest | Verified synthetic scope; current authenticated full workflow and larger/race workload pending |
 | Ingestion and storage | 24/24 fixture checks, 28/28 parser,14/14 locator/quotas,11/11 discard; seven hosted original hashes and mobile preview,9/9 | Source extraction not independently proven; abuse and maximum-size checks partial |
 | API and schema | Current 51 operations,46 paths,140 financial requests,62 success statuses,116 mocked auth checks;15 migrations,31 tables,45 FKs,72 triggers;8/8 SVG renders | Structural validation and integrity pass; formal OpenAPI validation and actual authenticated workflow pending |

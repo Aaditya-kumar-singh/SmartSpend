@@ -18,7 +18,7 @@ Status key: **Implemented / verified** = demonstrated within stated synthetic or
 | R10 / T10 | Repeated upload/retry and cross-document duplicates | Implemented / verified | 10 overlaps linked, both evidence sources retained; genuine equal purchases remain distinct; retry/hash checks | Latest authenticated full import, concurrent D1 undo/replay |
 | R11 / T11 | Card repayments and internal transfers; preserve both sides, no double-count | Implemented / verified | INR 25,000 card payment excluded from additional expense, transfer and gateway settlement reviewed; exact golden totals | Latest authenticated mutation and competing-match UI tests |
 | R12 / T12 | Refunds, reversals, potential matches, uncertain human review | Implemented / verified | Refund INR 2,000, reversal INR 123; allocation and reconciliation 15/15, uncertain source stays pending | Additional ambiguous/partial match and concurrent undo acceptance |
-| R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — current API/schema/architecture updated; final delivery pending | Private GitHub published; main Supabase Worker and separate evaluator live; 51 operations and 62 success statuses verified, 116 mocked auth checks; 15 migrations, 31 tables, 45 FKs, eight rendered diagrams | Latest clean setup after auth dependency; regenerate archive; evaluator access and signed-in full financial acceptance |
+| R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — current API/schema/architecture updated; final delivery pending | Private GitHub published; main Supabase Worker and separate evaluator live; 51 operations and 62 success statuses verified, 116 mocked auth checks; 15 migrations, 31 tables, 45 FKs, eight rendered diagrams | Current clean-copy dependency tree verified; full clean rebuild blocked by RAM; r3 source packaging and evaluator access; signed-in full financial acceptance |
 | R14 / T14 | Mixed suggested 100–300 transaction dataset and expected output (p.7) | Implemented / verified | 7 synthetic documents, 246 raw incl17 metadata, 229 candidates, 10 overlaps, 219 unique candidates, 218 approved, 1 pending; 24/24 sample integrity checks | Synthetic examples only, not proof of universal bank parser accuracy |
 
 No major mandatory feature is known missing. This does not mean every mandatory edge case is independently tested on the new authenticated main version. R13 remains partial until current artifacts and delivery access are aligned.
@@ -55,7 +55,7 @@ AI optional and disabled; no external AI, FX or paid enrichment APIs required. D
 - Public synthetic evaluator: https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics ; readiness HTTP200; Dec7 fresh read-only financial15/15, browser exports6/6, original/preview9/9, zero export/preview page errors. Full seven-file hosted workflow previously462 requests/4/4 golden. INR178 approved, income60000.00, net expense57210.76, pending432.10; USD40 approved, income20000.00, net expense7985.60. Never combine currencies.
 - Authenticated main: https://smartspend-qa-261206.kumaraaditya324.workers.dev ; HTML200, unauthenticated readiness401 expected. Last recorded Worker4147efa9-2fa5-4720-a246-678831d1a244, separate D1 with15 migrations, three verified identities' workspaces initialized, ten-workspace pilot with aggregate logical storage guards. 97/97 unit tests, 9/9 mocked-provider isolation groups, hosted entry6/6 and form9/9 using simulated provider responses. Google token exchange and verified identities observed previously; full real signed-in dashboard/import-to-export and email recovery not independently accepted. No credentials or private data accessed for this review.
 - Current live auth preflight confirms email and Google enabled, signup enabled; anonymous 401 expected. Hosted entry6/6 repeated. Authenticated runner is prepared but real disposable identity credentials must be configured locally; no live authenticated financial test claimed.
-- Clean installation verified on prior pre-auth package by dependency tree/tests/build; npm ci exit unconfirmed due timeout. Auth dependency added afterward; latest clean reproduction/license inventory refresh remains. Latest reported npm audit after auth dependency: zero known advisories, not certification.
+- Current auth-version clean Git extraction: npm ci printed 192 packages added but connector timeout prevented exit verification. Independent npm ls --all exit0; 24 direct dependencies; all198 installed entries match, 309/309 resolved/integrity/license metadata; npm audit exit0, zero known advisories. Runtime notices refreshed; 16 installed packages lack standalone root notice. Full clean tests/build blocked by RAM. See [current clean release report](../qa-independent/audit-reports/current-clean-release-2026-12-07.md).
 
 ## Submission deliverables (pp.5,9)
 | Deliverable | Current status |
@@ -64,18 +64,18 @@ AI optional and disabled; no external AI, FX or paid enrichment APIs required. D
 | Git repository and clear setup | Published private; evaluator access pending |
 | Schema and migrations | All15 migrations introspected;31 tables,45 FKs,2 views,15 named indexes,72 triggers; integrity ok, zero FK violations |
 | API documentation | Updated Supabase bearer and mode-specific response schemas;51 operations/46 paths,62 observed success statuses,116 additional mocked-auth checks; formal standards validation still pending |
-| README/setup | Current status links updated; latest clean auth setup verification pending |
+| README/setup | Current clean auth dependency tree verified; installer exit and fresh clean build/tests still unconfirmed |
 | Architecture diagram and design decisions | Supabase and separate public evaluator architecture updated; all eight current SVG diagrams rendered and viewport bounds verified |
 | Sample input and normalized output | Verified fixtures/expected JSON |
 | Duplicate/reconciliation/categorization explanation | Documented, deterministic confidence and limitations disclosed |
-| Known limitations / third-party services | Documented; consolidated latest status here, complete license and auth release checks pending |
+| Known limitations / third-party services | Current inventory and runtime notices refreshed; standalone notice exceptions, bundled assets and legal review remain |
 | Screen recording or demo walkthrough if possible | Written walkthrough ready; video optional |
-| Final archive | Earlier r2 archive predates authentication; regenerate from latest reviewed commit |
+| Final archive | r3 source-only candidate generated via scripts/package-current-source.ps1 from reviewed commit; external manifest records exact verification; not full clean-build certification |
 | Send submission | Pending owner action; no external delivery or collaborator invite |
 
 ## Next work in priority order
 1. Full authenticated synthetic import/review/reconcile/classify/report/export and two real identity isolation checks. Dedicated runner and live preflight ready; execution blocked pending two disposable confirmed QA identities. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
-2. Verify latest clean setup and dependency notices; refresh source-only ZIP and manifest. API contract and generated architecture/schema diagrams are updated and verified at isolated/structural/rendered scope.
+2. Complete fresh clean-build/tests when RAM guard passes; installer exit was unconfirmed but current dependency tree, version/license metadata and audit verified. r3 archive is source-only; verify alongside SHA256 manifest. API/schema/diagrams updated.
 3. Grant named evaluator access and submit current repository and public synthetic demo.
 4. Optional bonus features: recurring detection, explainable anomalies, dedicated monthly report, FX. Branded SMTP/email is outside mandatory rubric; configure only if owner chooses.
 5. Separate private-production hardening: post-auth CPU and D1 scale/abuse, session/revocation/retention, remote recovery and accessibility. No claim of unrestricted production acceptance.

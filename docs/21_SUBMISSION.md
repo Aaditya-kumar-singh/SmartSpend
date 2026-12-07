@@ -10,14 +10,15 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 - [x] Current Supabase architecture and ER diagram sources; 15 migrations,31 tables,45 FKs; eight SVGs rendered/verified.
 - [x] Mixed CSV/XLS/XLSX/PDF fixtures and expected normalized output, verified 24/24.
 - [x] Financial logic, duplicate detection, reconciliation, categorization, assumptions and limitations explained.
-- [x] Third-party notices and documented free service choices; auth-specific inventory refresh remains.
+- [x] Third-party notices and documented free service choices; current 309-entry inventory refreshed. Notice exceptions and bundled-asset/legal review disclosed.
 - [x] Written evaluator walkthrough (recording optional).
 
 ## Final revision alignment and delivery
 - [ ] Independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation. Runner and live preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
 - [x] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015. Formal OpenAPI standards validation remains a separate check.
-- [ ] Recheck clean install and notices after Auth dependency addition, without changing pinned versions unnecessarily.
-- [ ] Regenerate final source archive and manifest from latest verified Git commit; previous r2 predates authentication.
+- [x] Current clean-copy dependency tree, exact versions, lock metadata, audit and runtime notice inventory verified; no version changes.
+- [ ] Verify installer clean exit and run fresh clean-copy tests/build once RAM guard passes; prior ci timed out after completion output.
+- [x] r3 source-only packaging workflow and exact Git blob/hash verification; release ZIP and manifest generated outside Git. Full clean-build acceptance remains pending.
 - [ ] Grant named evaluator access to private GitHub repo and send submission.
 - [ ] Optional screen recording.
 
