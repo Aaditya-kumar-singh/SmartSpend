@@ -18,7 +18,7 @@ SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledg
 | Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
 | Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
 | Explore additional insights | Recurring-purchase suggestions, unusual-spending explanations and manually supplied historical FX previews |
-| Personalize | Five palettes, light/dark/system modes, density, collapsible navigation, keyboard shortcuts, pointer interactions and reduced-motion support |
+| Personalize | Five palettes, light/dark/system modes, six font-family presets, four text scales, four font-weight profiles, density, collapsible navigation, keyboard shortcuts and reduced-motion support |
 | Manage your profile | Supabase email/Google sign-in, editable display name, password recovery and account-menu sign-out |
 
 ## Try the project
@@ -80,7 +80,7 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 |---|---:|---|
 | TypeScript | Pass | Current application source |
 | Unit tests | 117/117 | Eleven test files |
-| Browser regression | 91/91 | Isolated Chrome; synthetic fixtures and mocked API/auth responses |
+| Browser regression | 92/92 | Isolated Chrome; typography, synthetic fixtures and mocked API/auth responses |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
@@ -119,7 +119,7 @@ For an independent local production build, run `npm run build`; the hosted proje
 Start with [submission release](docs/43_SUBMISSION_RELEASE.md), [requirements and assignment crosswalk](docs/33_ASSIGNMENT_STATUS.md), and [submission checklist](docs/21_SUBMISSION.md).
 
 - **Engineering:** [architecture](docs/04_ARCHITECTURE.md), [data model](docs/05_DATA_MODEL.md), [ingestion](docs/06_INGESTION.md), [reconciliation](docs/07_RECONCILIATION.md), [categorization](docs/08_CATEGORIZATION_AI.md), [API](docs/09_API.md), [analytics](docs/10_ANALYTICS_EXPORT.md).
-- **Experience:** [design system](docs/11_DESIGN_SYSTEM.md), [UI/UX](docs/12_UI_UX.md), [personalization](docs/38_PERSONALIZATION.md), [workbench](docs/40_WORKBENCH_VERIFICATION.md), [asset recovery](docs/41_ASSET_RECOVERY_AND_GOOEY_NAV.md), [profile](docs/42_ACCOUNT_PROFILE.md).
+- **Experience:** [design system](docs/11_DESIGN_SYSTEM.md), [UI/UX](docs/12_UI_UX.md), [personalization](docs/38_PERSONALIZATION.md), [typography](docs/44_TYPOGRAPHY.md), [workbench](docs/40_WORKBENCH_VERIFICATION.md), [asset recovery](docs/41_ASSET_RECOVERY_AND_GOOEY_NAV.md), [profile](docs/42_ACCOUNT_PROFILE.md).
 - **Operations:** [security](docs/13_SECURITY.md), [tests](docs/15_TESTING.md), [development](docs/17_DEVELOPMENT.md), [deployment](docs/18_DEPLOYMENT.md), [Cloudflare Builds](docs/35_CLOUDFLARE_BUILDS.md), [authenticated acceptance](docs/34_AUTHENTICATED_ACCEPTANCE.md).
 
 The complete numbered specification and historical verification reports are preserved in [docs/](docs) and [qa-independent/](qa-independent). See [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency notices, including the retained React Bits license.

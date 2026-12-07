@@ -9,6 +9,9 @@ Application baseline: [9a0284a](https://github.com/Aaditya-kumar-singh/SmartSpen
 - [Assignment crosswalk](33_ASSIGNMENT_STATUS.md), [evaluator guide](../qa-independent/EVALUATOR_GUIDE.md), [walkthrough](../qa-independent/FINAL_DEMO.md), [submission checklist](21_SUBMISSION.md).
 - [API reference](../qa-independent/openapi.current.json), [technical diagrams](../qa-independent/diagrams/README.md), [sample statements](../samples/input), [expected outputs](../samples/expected), and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
+## Subsequent typography update (2026-12-08)
+See [44_TYPOGRAPHY.md](44_TYPOGRAPHY.md) for global typography controls and the latest 92/92 isolated browser checks and 117/117 units. The application baseline and cloud evidence below refer to the earlier verified release.
+
 ## Current implementation and checks
 
 | Gate | Evidence | Scope |

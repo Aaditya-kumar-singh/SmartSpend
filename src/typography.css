@@ -1,0 +1,26 @@
+/* Device-local type preferences: no remote fonts, preserve default theme. */
+:root{--type-scale:1;--type-weight-offset:0;font-weight:clamp(350,calc(400 + var(--type-weight-offset)),850)}
+:root[data-font-family=system]{--workspace-font:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+:root[data-font-family=arial]{--workspace-font:Arial,Helvetica,sans-serif}
+:root[data-font-family=verdana]{--workspace-font:Verdana,Geneva,sans-serif}
+:root[data-font-family=georgia]{--workspace-font:Georgia,"Times New Roman",serif}
+:root[data-font-family=mono]{--workspace-font:Consolas,"Liberation Mono",monospace}
+:root[data-font-size=compact]{--type-scale:.95}
+:root[data-font-size=large]{--type-scale:1.15}
+:root[data-font-size=extra]{--type-scale:1.25}
+:root[data-font-weight=light]{--type-weight-offset:-50}
+:root[data-font-weight=medium]{--type-weight-offset:50}
+:root[data-font-weight=bold]{--type-weight-offset:100}
+strong,b{font-weight:clamp(400,calc(700 + var(--type-weight-offset)),850)}
+.typography-preview{padding:18px;border:1px solid var(--border);background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.typography-preview small{color:var(--muted);font-size:calc(12px * var(--type-scale))}
+.typography-preview h3{font-size:calc(21px * var(--type-scale));margin:8px 0 4px}
+.typography-preview p{margin:0 0 10px}
+.typography-preview strong{font-size:calc(26px * var(--type-scale));font-variant-numeric:tabular-nums}
+.typography-settings>.secondary{margin-top:12px}
+:root:not([data-font-family=default]) .auth-art-caption h2{letter-spacing:-.035em}
+:root:is([data-font-size=large],[data-font-size=extra]) .auth-art-caption h2{overflow-wrap:anywhere}
+:root:is([data-font-size=large],[data-font-size=extra]) .auth-art{min-width:0}
+:root:is([data-font-size=large],[data-font-size=extra]) .sidebar nav a span{min-width:0;overflow-wrap:anywhere}
+:root:is([data-font-size=large],[data-font-size=extra]) .auth-side{align-self:start}
+@media(max-width:600px){:root:is([data-font-size=large],[data-font-size=extra]) .topbar{height:auto;min-height:60px;flex-wrap:wrap;padding-block:8px}:root:is([data-font-size=large],[data-font-size=extra]) .topbar-right{flex-wrap:wrap;justify-content:flex-end}:root:is([data-font-size=large],[data-font-size=extra]) .topbar-left{min-width:0}}

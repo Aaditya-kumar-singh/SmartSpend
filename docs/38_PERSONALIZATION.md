@@ -10,7 +10,10 @@
 - Browser-local preference object is allowlist-validated, versioned, persisted, and synchronized across tabs. No account identity or financial data stored in the preference object. Storage errors fall back to in-memory settings. Reset preferences restores appearance and report filters, including an explicit currency override. Report search/account filters remain in memory and reset on reload or session change. See 40 for the fix.
 - Original authentication and workspace privacy rules unchanged. Preferences are device/browser-specific, not cloud-synced.
 
-## Evidence (2026-12-07)
+## Typography (2026-12-08)
+Global font family, scale and weight profiles are independent browser-local preferences with a live preview and typography-only reset. Six device-local font stacks, four sizes (95%, 100%, 115%, 125%) and four relative weight profiles preserve heading hierarchy. Defaults retain the existing design. See [44_TYPOGRAPHY.md](44_TYPOGRAPHY.md).
+
+## Historical evidence (2026-12-07)
 - Typecheck exit 0; 110/110 unit tests.
 - 65/65 isolated Chrome checks, zero page errors, unexpected API paths or mutation attempts.
 - All ten palette/mode combinations tested on Settings and Overview, including mobile containment at 320/390px and desktop 1440px; six key text contrast pairs per combination >=4.5:1.

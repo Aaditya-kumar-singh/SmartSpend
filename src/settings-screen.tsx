@@ -1,4 +1,4 @@
-import {palettes,usePreferences,setPreferences,resetPreferences,preferencesSaved,type Preferences} from "./preferences";
+import {palettes,fontFamilies,fontSizes,fontWeights,usePreferences,setPreferences,resetPreferences,preferencesSaved,type Preferences} from "./preferences";
 import {CURRENCY_EXPONENTS,type Currency} from "../shared/money";
 import {resetWorkspaceFilter,syncWorkspaceCurrencyFromPrefs} from "./workspace-state";
 import {useState,useEffect} from "react";
@@ -17,6 +17,12 @@ export function SettingsScreen({sessionMode}:{sessionMode:"local"|"access"|"demo
  <Choices field="navigation" label="Desktop navigation" options={[["full","Full sidebar"],["rail","Icon rail"]]}/>
  <Choices field="motion" label="Motion" options={[["system","Follow system"],["reduce","Reduce motion"]]}/>
  </div>
+ <div className="panel typography-settings"><div className="settings-heading"><div><h2>Typography</h2><p className="muted">Choose how text looks across SmartSpend, including sign-in, navigation, reports and forms.</p></div></div>
+ <div className="typography-preview" aria-label="Typography preview"><small>Preview · Sample data</small><h3>Make sense of your money.</h3><p>Review your statements and understand every total.</p><strong>₹12,345.67</strong></div>
+ <label className="setting-row"><span><strong>Font family</strong><small>Uses fonts installed on your device, with suitable fallbacks.</small></span><select value={p.fontFamily} onChange={e=>setPreferences({fontFamily:e.target.value as Preferences["fontFamily"]})}>{fontFamilies.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+ <label className="setting-row"><span><strong>Font size</strong><small>Scales interface text while keeping the heading hierarchy.</small></span><select value={p.fontSize} onChange={e=>setPreferences({fontSize:e.target.value as Preferences["fontSize"]})}>{fontSizes.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+ <label className="setting-row"><span><strong>Font weight</strong><small>Adjusts the strength of text without removing emphasis.</small></span><select value={p.fontWeight} onChange={e=>setPreferences({fontWeight:e.target.value as Preferences["fontWeight"]})}>{fontWeights.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+ <button className="secondary" onClick={()=>setPreferences({fontFamily:"default",fontSize:"standard",fontWeight:"standard"})}>Reset typography</button></div>
  <div className="panel"><div className="settings-heading"><div><h2>Workspace preferences</h2><p className="muted">Defaults for new report views and opening SmartSpend.</p></div></div>
  <label className="setting-row"><span><strong>Default reporting currency</strong><small>Changes the active reporting currency and clears the account filter, not transaction currencies or exchange rates.</small></span><select value={p.currency} onChange={e=>{setPreferences({currency:e.target.value as Currency});syncWorkspaceCurrencyFromPrefs()}}>{Object.keys(CURRENCY_EXPONENTS).map(c=><option key={c}>{c}</option>)}</select></label>
  <label className="setting-row"><span><strong>Start page</strong><small>Used when opening the app without an explicit page link.</small></span><select value={p.landing} onChange={e=>setPreferences({landing:e.target.value as Preferences["landing"]})}><option value="overview">Overview</option><option value="transactions">Transactions</option><option value="analytics">Analytics</option><option value="documents">Documents</option></select></label>

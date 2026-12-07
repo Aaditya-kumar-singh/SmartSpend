@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Global typography
+Added six font-family presets, four text scales and four weight profiles, a live preview and typography-only reset in Workspace Settings. Interface typography uses shared CSS tokens and validated browser-local preferences; existing default hierarchy, responsive layout, cross-tab sync and auth entry are retained. TypeScript, 117 unit tests and 92 isolated Chrome checks passed. No new dependencies or remote fonts.
+
 ## 2026-12-07/08 — Submission documentation
 Rewrote README as an evaluator-first product and engineering guide; aligned current requirements, design, security, deployment, acceptance and handoff documentation with application revision 9a0284a. Verified 117 unit, 13 schema, 24 fixture checks and prior 91 isolated browser checks; successful native cloud build and live HTTP smoke. Historical reports preserved. No feature, database or dependency changes.
 
