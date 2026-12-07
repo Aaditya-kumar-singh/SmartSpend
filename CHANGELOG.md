@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Default ambient background
+Added an original Aurora Blur-inspired, theme-aware CSS background with cursor-responsive light inspired by Gradient Blob. Stronger decorative login lighting and restrained workspace gradients are enabled by default. Reuses existing pointer listener, respects reduced motion, and adds no dependencies or external assets. The Pro source was not installed because the license is unavailable. Typecheck, 117/117 unit tests and 86/86 isolated browser checks passed.
+
 ## 2026-12-07 — Sidebar fluid navigation
 Moved the GooeyNav-style interaction from the duplicate horizontal shortcut strip to the nine existing sidebar links. A single decorative SVG layer uses 15 bounded gooey particles and a theme-colored active pill; real links, section headings, icons, keyboard focus, rail and mobile menu remain unchanged. Reduced-motion mode uses a static active highlight. The original registry source is retained for reference but no longer rendered in the workspace. Typecheck, 117/117 unit tests and 85/85 browser checks passed.
 

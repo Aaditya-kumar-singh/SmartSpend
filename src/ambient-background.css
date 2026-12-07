@@ -1,0 +1,31 @@
+/* Original SmartSpend ambient background. No licensed shader source or external assets.
+   Soft aurora ribbons and cursor-following light, drawn as CSS gradients. */
+:root[data-mode] .auth-art{
+ --ambient-a:color-mix(in srgb,var(--art-bg) 48%,#a4c9ad);
+ --ambient-b:color-mix(in srgb,var(--art-bg) 58%,#8aaad0);
+ --ambient-c:color-mix(in srgb,var(--art-bg) 67%,#d4c69c);
+ background-color:var(--art-bg);
+}
+.auth-art::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:
+ radial-gradient(ellipse 76% 38% at var(--scene-x,35%) var(--scene-y,24%),var(--ambient-a),transparent 78%),
+ radial-gradient(ellipse 52% 68% at 97% 50%,var(--ambient-b),transparent 77%),
+ radial-gradient(ellipse 86% 25% at 25% 93%,var(--ambient-c),transparent 78%);
+ opacity:.75;
+}
+.auth-art::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(150deg,transparent 15%,color-mix(in srgb,var(--ambient-a) 42%,transparent) 35%,transparent 56%,color-mix(in srgb,var(--ambient-b) 28%,transparent) 78%,transparent);
+}
+:root[data-mode] .auth-side{
+ background-image:radial-gradient(ellipse at var(--scene-x,75%) var(--scene-y,10%),color-mix(in srgb,var(--accent) 7%,transparent),transparent 60%),radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 58%);
+}
+.app-body{
+ background-image:radial-gradient(ellipse 58% 42% at var(--ambient-x,84%) var(--ambient-y,12%),color-mix(in srgb,var(--accent) 11%,transparent),transparent 82%),radial-gradient(ellipse 50% 30% at 10% 80%,color-mix(in srgb,var(--primary) 6%,transparent),transparent 85%);
+ background-repeat:no-repeat;
+ background-size:100% min(960px,100dvh);
+}
+:root[data-mode=light] .app-body{background-image:radial-gradient(ellipse 58% 42% at var(--ambient-x,84%) var(--ambient-y,12%),color-mix(in srgb,var(--accent) 7%,transparent),transparent 82%),radial-gradient(ellipse 50% 30% at 10% 80%,color-mix(in srgb,var(--primary) 4%,transparent),transparent 85%)}
+@media(prefers-reduced-motion:reduce){.auth-art::before,.auth-side,.app-body{--scene-x:35%!important;--scene-y:24%!important;--ambient-x:84%!important;--ambient-y:12%!important}}
+:root[data-motion=reduce] :is(.auth-art,.auth-side,.app-body){--scene-x:35%!important;--scene-y:24%!important;--ambient-x:84%!important;--ambient-y:12%!important}

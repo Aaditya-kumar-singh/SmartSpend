@@ -264,6 +264,14 @@ try{
   await nav.getByRole("link",{name:"Overview",exact:true}).click();await p.getByRole("heading",{name:"Overview",level:1}).waitFor();assert.equal(await layer.getAttribute("data-animating"),null);
   await layout(p,320);await p.getByRole("button",{name:"Toggle navigation"}).click();await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();assert.equal(await p.getByRole("button",{name:"Toggle navigation"}).getAttribute("aria-expanded"),"false");await p.close();
  });
+ await check("default ambient background follows pointer and respects motion settings",async()=>{
+  const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");await p.getByRole("button",{name:"Export CSV"}).waitFor();
+  const body=p.locator(".app-body");assert.ok((await body.evaluate(el=>getComputedStyle(el).backgroundImage)).includes("radial-gradient"));const b=await body.boundingBox();
+  await p.mouse.move(b.x+b.width*.25,150);await p.waitForFunction(()=>parseFloat(document.querySelector(".app-body").style.getPropertyValue("--ambient-x"))<35);
+  await p.mouse.move(b.x+b.width*.8,180);await p.waitForFunction(()=>parseFloat(document.querySelector(".app-body").style.getPropertyValue("--ambient-x"))>70);
+  await p.screenshot({path:out+"/ambient-workspace.png"});await p.emulateMedia({reducedMotion:"reduce"});await p.waitForFunction(()=>!document.querySelector(".app-body").style.getPropertyValue("--ambient-x"));await layout(p,320);await p.close();
+  const auth=await pageFor(true,"dark");await auth.emulateMedia({reducedMotion:"no-preference"});await auth.goto(url);await auth.getByRole("heading",{name:"Welcome back"}).waitFor();const art=auth.locator(".auth-art");assert.ok((await art.evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).includes("radial-gradient"));const a=await art.boundingBox();await auth.mouse.move(a.x+a.width*.65,a.y+a.height*.3);await auth.waitForFunction(()=>!!document.querySelector(".auth-art").style.getPropertyValue("--scene-x"));await auth.screenshot({path:out+"/ambient-login.png"});await auth.close();
+ });
  await check("real CSV and Excel browser extraction workers",async()=>{
   const p=await pageFor(false,"light");await p.goto(url+"#documents");
   const XLSX=await import("xlsx");const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([["Date","Description","Amount"],["2026-11-03","Fixture",-240]]),"Statement");

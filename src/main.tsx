@@ -6,6 +6,7 @@ import "./themes.css";
 import "./interaction.css";
 import "./workspace-interactions.css";
 import "./pointer-effects.css";
+import "./ambient-background.css";
 import {usePointerEffects} from "./pointer-effects";
 import {QuickNavigation} from "./quick-navigation";
 import {WorkspaceGooeyNav} from "./workspace-gooey-nav";

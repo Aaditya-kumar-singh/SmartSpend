@@ -12,14 +12,15 @@ export function usePointerEffects(){
  useEffect(()=>{
   const fine=matchMedia("(hover:hover) and (pointer:fine)"),reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const root=document.documentElement;
-  let frame:number|null=null,point:{x:number;y:number}|null=null,active=new Set<HTMLElement>(),scene:HTMLElement|null=null,art:HTMLElement|null=null,side:HTMLElement|null=null;
+  let frame:number|null=null,point:{x:number;y:number}|null=null,active=new Set<HTMLElement>(),scene:HTMLElement|null=null,art:HTMLElement|null=null,side:HTMLElement|null=null,ambient:HTMLElement|null=null;
   const enabled=()=>fine.matches&&!reduce.matches&&root.dataset.motion!=="reduce"&&!document.hidden;
   function clearSurface(el:HTMLElement){delete el.dataset.pointerActive;el.style.removeProperty("--cursor-x");el.style.removeProperty("--cursor-y");el.style.removeProperty("--cursor-dx");el.style.removeProperty("--cursor-dy")}
   function clearArt(){
    for(const el of [scene,art,side])if(el){for(const key of ["--rx","--ry","--px","--py","--shift-x","--shift-y","--scene-x","--scene-y"])el.style.removeProperty(key);delete el.dataset.pointerActive}
    scene=null;art=null;side=null;
   }
-  function clear(){if(frame!==null)cancelAnimationFrame(frame);frame=null;point=null;active.forEach(clearSurface);active.clear();clearArt()}
+  function clearAmbient(){if(ambient){ambient.style.removeProperty("--ambient-x");ambient.style.removeProperty("--ambient-y");ambient=null}}
+  function clear(){if(frame!==null)cancelAnimationFrame(frame);frame=null;point=null;active.forEach(clearSurface);active.clear();clearArt();clearAmbient()}
   function paint(){
    frame=null;if(!point||!enabled()){clear();return}
    const {x,y}=point,hit=document.elementFromPoint(x,y);
@@ -35,6 +36,9 @@ export function usePointerEffects(){
     el.style.setProperty("--cursor-dx",((u-.5)*5).toFixed(1)+"px");el.style.setProperty("--cursor-dy",((v-.5)*3).toFixed(1)+"px");
    }
    active=next;
+   const body=hit?.closest<HTMLElement>(".app-body")??null;
+   if(body!==ambient){clearAmbient();ambient=body}
+   if(ambient){const r=ambient.getBoundingClientRect();ambient.style.setProperty("--ambient-x",(clamp((x-r.left)/Math.max(1,r.width))*100).toFixed(1)+"%");ambient.style.setProperty("--ambient-y",(clamp(y/Math.max(1,window.innerHeight))*100).toFixed(1)+"%")}
    const login=hit?.closest<HTMLElement>(".auth-layout");
    const nextScene=login?.querySelector<HTMLElement>(".auth-art-scene")??null;
    if(scene!==nextScene)clearArt();
