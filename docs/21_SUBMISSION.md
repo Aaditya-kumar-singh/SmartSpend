@@ -5,17 +5,17 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 - [x] Working frontend/backend; separate hosted public synthetic evaluator and Supabase-authenticated main application.
 - [x] Git repository published privately; source and prior remote commit verified.
 - [x] Database source schema and migrations through 0015.
-- [x] API reference for 51 financial operations, previously runtime-reviewed.
+- [x] Current API reference for 51 operations, updated Supabase security and response schemas; 140 isolated financial requests and116 mocked-provider auth checks; structural validation passed.
 - [x] README and setup instructions.
-- [x] Architecture and ER diagram sources and eight rendered SVGs for the pre-auth baseline.
+- [x] Current Supabase architecture and ER diagram sources; 15 migrations,31 tables,45 FKs; eight SVGs rendered/verified.
 - [x] Mixed CSV/XLS/XLSX/PDF fixtures and expected normalized output, verified 24/24.
 - [x] Financial logic, duplicate detection, reconciliation, categorization, assumptions and limitations explained.
 - [x] Third-party notices and documented free service choices; auth-specific inventory refresh remains.
 - [x] Written evaluator walkthrough (recording optional).
 
 ## Final revision alignment and delivery
-- [ ] Independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation; retain public evaluator separately.
-- [ ] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015.
+- [ ] Independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation. Runner and live preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
+- [x] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015. Formal OpenAPI standards validation remains a separate check.
 - [ ] Recheck clean install and notices after Auth dependency addition, without changing pinned versions unnecessarily.
 - [ ] Regenerate final source archive and manifest from latest verified Git commit; previous r2 predates authentication.
 - [ ] Grant named evaluator access to private GitHub repo and send submission.

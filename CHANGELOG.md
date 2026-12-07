@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Authenticated acceptance preparation and current contract/diagrams
+Live auth entry6/6 repeated; preflight verified Google/email enabled and anonymous readiness401. Created safe two-disposable-account synthetic workflow runner and local secure prompt wrapper; real credentials/session test not executed. Regenerated OpenAPI with Supabase security and mode-specific responses,140 isolated financial requests,116 mocked-provider auth schema checks,62/62 observed success statuses,51 operations and zero schema gaps. Introspected all15 migrations (31 tables,45 FKs,72 triggers, integrity ok), updated architecture and rendered all eight SVGs with viewport checks. No production changes. See docs/34_AUTHENTICATED_ACCEPTANCE.md. Latest clean setup/archive still pending.
+
 ## 2026-12-07 — Assignment status synchronization
 Reviewed all nine assignment pages and latest project/hosted evidence. Added docs/33_ASSIGNMENT_STATUS.md as canonical R01–R17 trace, required edge cases, deliverables, optional bonuses, current Supabase/evaluator separation, honest scope/limitations and remaining priorities. Synchronized requirements, submission checklist, evaluator guide, readiness and evidence matrix, architecture/schema/API revision labels, README and deployment handoff. Previous hosted retest30/30; latest recorded97/97 units and3/3 initialized identity workspaces. No new runtime tests or feature changes; generated API/diagrams and ZIP remain pending regeneration. Historical reports preserved.
 ## 2026-12-05 — Planning baseline

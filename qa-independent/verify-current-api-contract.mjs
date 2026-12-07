@@ -168,6 +168,57 @@ const successKeys=new Set(calls.filter(c=>c.status>=200&&c.status<300).map(c=>c.
 for(const e of observed.values()){const o=ops.find(x=>x.key===e.operation),response=o.op.responses[e.status];if(!response)continue;if(e.contentType==='application/json'){response.content??={};response.content['application/json']??={schema:{type:'object',description:'Observed JSON object; full response contract not inferred from a single example.',additionalProperties:true}};response.content['application/json'].example=e.example;response['x-qa-observed']=true}else response['x-qa-observed-binary-bytes']=e.bytes}
 spec.info.title='SmartSpend API — current runtime-reviewed contract';spec.info.version='0.5.0-qa-runtime';spec.info.description+=' Synthetic isolated route checks and response examples added. Unobserved status branches and full response schemas remain unverified. Do not use as hosted credentials or production readiness evidence.';
 const evidence={reconciliationChecks:checks,responseSchemaValidation:'Observed JSON response bodies validated against source-reviewed schema subset; all documented success statuses exercised',routeCoverage:ops.length,uniquePaths:Object.keys(spec.paths).length,requests:calls.length,lockedChecks:ops.length,demoGuardChecks:guardCases.length,observedOperations:new Set(calls.map(c=>c.operation)).size,successfulOperations:successKeys.size,successNotObserved:ops.filter(o=>!successKeys.has(o.key)).map(o=>o.key),statusExamples:observed.size,gaps,scope:'Actual Hono app in unauthenticated explicit demo mode, synthetic CSV and in-memory SQLite D1-shaped adapter, 13 migrations. Request and response schema subset validation; not a general OpenAPI validator.'};
+// Mode-specific contract overlay. Keep demo/local examples, distinguish actual hosted authentication.
+const sbOrigin='https://authenticated.example.test',sbUrl='https://abcdefghijklmnopqrst.supabase.co',sbKey='sb_publishable_'+'a'.repeat(30);
+spec.info.title='SmartSpend API — current financial and authentication contract';
+spec.info.version='0.6.0-auth-runtime';
+spec.info.description='51 implemented operations. Main requires a verified Supabase bearer session; separate evaluator is public/shared synthetic only. Local loopback and optional Cloudflare Access are distinct modes. Runtime checks use isolated synthetic SQLite D1-shaped adapter. Supabase provider transport is mocked for auth branches; live signed-in financial acceptance remains pending. Not a full OpenAPI standards validator.';
+spec.servers=[{url:'https://smartspend-qa-261206.kumaraaditya324.workers.dev/api/v1',description:'Authenticated main pilot — Supabase bearer token required except the 401 readiness bootstrap'},{url:'https://smartspend-e2e-261206.kumaraaditya324.workers.dev/api/v1',description:'Public shared synthetic evaluator — no identity isolation'},{url:'http://127.0.0.1:5173/api/v1',description:'Explicit local loopback'}];
+spec.components.securitySchemes.SupabaseBearer={type:'http',scheme:'bearer',bearerFormat:'JWT',description:'Required on authenticated main. Use Supabase Auth access_token from a verified nonanonymous session; publishable key is not a bearer credential. Server validates against configured project /auth/v1/user and derives workspace from verified user ID.'};
+spec.security=[{SupabaseBearer:[]},{CloudflareAccess:[]},{}];
+spec['x-mode-security']={supabase:'SupabaseBearer required for every operation; unauthenticated GET /health/ready responds 401 with public project config',access:'CloudflareAccess required',demo:'No authentication, exact configured HTTPS origin, fixed synthetic workspace',local:'Explicit loopback only',locked:'403'};
+schemas.SupabaseAuthRequired=obj({code:{const:'AUTH_REQUIRED'},mode:{const:'supabase'}});
+schemas.SupabaseBootstrapRequired=obj({code:{const:'AUTH_REQUIRED'},mode:{const:'supabase'},auth:obj({url:{type:'string',pattern:'^https://[a-z0-9]{20}\\.supabase\\.co$'},key:{type:'string',pattern:'^sb_publishable_[A-Za-z0-9_-]{20,100}$'}})});
+schemas.SupabaseUnavailable=obj({code:{enum:['AUTH_PROVIDER_UNAVAILABLE','WORKSPACE_UNAVAILABLE','WORKSPACE_CAPACITY_REACHED']},mode:{const:'supabase'},message:str},['code','mode']);
+for(const {op:o,path} of ops){
+ for(const p of o.parameters??[]){
+  if(p.name==='Origin')p.description='Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it.';
+  if(p.name==='X-SmartSpend-Request'){p.required=false;p.description='Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback.';}
+ }
+ const prior401=o.responses[401]?.content?.['application/json']?.schema??ref('Error');
+ const prior503=o.responses[503]?.content?.['application/json']?.schema??ref('Error');
+ o.responses[401]=response({anyOf:[prior401,ref(path==='/health/ready'?'SupabaseBootstrapRequired':'SupabaseAuthRequired')]},path==='/health/ready'?'AUTH_REQUIRED; Supabase bootstrap returns public auth URL and publishable key, never a secret':'AUTH_REQUIRED in Supabase or Access mode');
+ o.responses[503]=response({anyOf:[prior503,ref('SupabaseUnavailable')]},'Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.');
+}
+readyOp.op.responses[200].content['application/json'].schema.properties.mode.enum=['demo','access','supabase'];
+const authEnv={APP_MODE:'supabase',AUTH_ORIGIN:sbOrigin,SUPABASE_URL:sbUrl,SUPABASE_PUBLISHABLE_KEY:sbKey,DB:D1};
+const oldFetch=globalThis.fetch;let mockMode='valid',subject=randomUUID(),authCalls=0,authChecks=0;
+globalThis.fetch=async(url,opts)=>{assert.equal(url,sbUrl+'/auth/v1/user');assert.equal(opts.redirect,'manual');assert.equal(opts.headers.apikey,sbKey);if(mockMode==='outage')throw Error('synthetic outage');if(mockMode==='invalid')return Response.json({}, {status:401});return Response.json({id:subject,role:'authenticated',email:'synthetic@example.test',email_confirmed_at:'2026-12-07',is_anonymous:false})};
+async function authCheck(op,expectedStatus,code,token='',origin=sbOrigin,headers={}){
+ const h={Origin:origin,'X-SmartSpend-Request':'1',...headers};if(token)h.Authorization='Bearer '+token;
+ const r=await app.request(sbOrigin+'/api/v1'+op.path.replace(/\{[^}]+\}/g,randomUUID()),{method:op.method,headers:h},authEnv);authCalls++;
+ const v=await r.json();assert.equal(r.status,expectedStatus,op.key);if(code)assert.equal(v.code,code,op.key);
+ const errors=validate(v,op.op.responses[expectedStatus].content['application/json'].schema);assert.deepEqual(errors,[],op.key+' auth schema '+expectedStatus);
+ authChecks++;
+ return v;
+}
+try{
+ for(const op of ops)await authCheck(op,401,'AUTH_REQUIRED');
+ mockMode='outage';for(const op of ops)await authCheck(op,503,'AUTH_PROVIDER_UNAVAILABLE','mock.valid.jwt');
+ mockMode='invalid';await authCheck(readyOp,401,'AUTH_REQUIRED','mock.valid.jwt');
+ mockMode='valid';
+ const boot=await authCheck(readyOp,401,'AUTH_REQUIRED');assert.deepEqual(boot.auth,{url:sbUrl,key:sbKey});
+ assert.deepEqual(await authCheck(readyOp,200,null,'mock.valid.jwt'),{status:'ready',mode:'supabase'});
+ const mut=ops.find(o=>o.key==='POST /documents');await authCheck(mut,403,'INVALID_ORIGIN','mock.valid.jwt','https://foreign.example.test');
+ for(let i=0;i<9;i++){subject=randomUUID();await authCheck(readyOp,200,null,'mock.valid.jwt')}
+ subject=randomUUID();await authCheck(readyOp,503,'WORKSPACE_CAPACITY_REACHED','mock.valid.jwt');
+ assert.equal(get("SELECT count(*) AS n FROM workspaces WHERE id GLOB 'supabase-*'").n,10);
+}finally{globalThis.fetch=oldFetch}
+const authEvidence={requests:authCalls,checks:authChecks,allOperationsUnauthorized:ops.length,allOperationsProviderUnavailable:ops.length,successReady:true,capacityReached:true,scope:'Actual Hono middleware with mocked Supabase /auth/v1/user and isolated SQLite; no live user session or financial writes.'};
+spec['x-qa-auth-validation']=authEvidence;
+evidence.auth=authEvidence;
+evidence.scope='Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 15 migrations; financial routes verified in demo mode; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.';
+
 spec['x-qa-runtime-validation']=evidence;
 delete spec['x-qa-validation'];
 writeFileSync('qa-independent/openapi.current.json',JSON.stringify(spec,null,2)+'\n');writeFileSync('qa-independent/api-current-verification.json',JSON.stringify(evidence,null,2)+'\n');

@@ -3,8 +3,8 @@
     {
       "file": "01-architecture.svg",
       "width": 1400,
-      "height": 880,
-      "textNodes": 50,
+      "height": 1010,
+      "textNodes": 60,
       "outside": [],
       "valid": true,
       "pass": true
@@ -20,9 +20,9 @@
     },
     {
       "file": "03-deployment-boundary.svg",
-      "width": 1200,
-      "height": 660,
-      "textNodes": 20,
+      "width": 1400,
+      "height": 830,
+      "textNodes": 37,
       "outside": [],
       "valid": true,
       "pass": true

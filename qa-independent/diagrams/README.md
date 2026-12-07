@@ -1,6 +1,6 @@
 # Rendered technical diagrams
 
-All SVG files open directly in a browser and remain vector-editable. Architecture diagrams reflect the deployed demo and optional private mode; ER sheets are derived from actual migration introspection. Each declared FK appears once, grouped by child entity; repeated endpoints denote the same table.
+All SVG files open directly in a browser and remain vector-editable. Architecture diagrams reflect the deployed Supabase main and separate public evaluator, plus optional Access/local modes. ER sheets are derived from all 15 source migrations; Supabase identity is external, not a D1 table. Each declared FK appears once, grouped by child entity; repeated endpoints denote the same table.
 
 - [01-architecture.svg](01-architecture.svg)
 - [02-financial-lifecycle.svg](02-financial-lifecycle.svg)
@@ -11,4 +11,4 @@ All SVG files open directly in a browser and remain vector-editable. Architectur
 - [07-er-classification-and-corrections.svg](07-er-classification-and-corrections.svg)
 - [08-er-other-schema-tables.svg](08-er-other-schema-tables.svg)
 
-Schema: 31 tables, 45 foreign keys, 13 migrations. Reporting views and trigger constraints are described in ../database-er-draft.md.
+Schema: 31 tables, 45 foreign keys, 15 migrations. Reporting views and trigger constraints are described in ../database-er-draft.md.

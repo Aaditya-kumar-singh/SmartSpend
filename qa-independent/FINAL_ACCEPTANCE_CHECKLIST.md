@@ -3,10 +3,10 @@ Snapshot: 2026-12-07. Evidence-based, not a grade or full production acceptance.
 
 | Gate | Current evidence | Status / outstanding work |
 |---|---|---|
-| Assignment scope | Full nine-page rubric reviewed; R01–R14 core; R15–R17 bonuses; six examples/four layouts10/10 | Core features implemented; R13 final deliverable synchronization partial |
+| Assignment scope | Full nine-page rubric reviewed; R01–R14 core; R15–R17 bonuses; six examples/four layouts10/10 | Core features implemented; R13 current API/schema/diagrams complete at tested scope, clean setup/archive/access pending |
 | Financial correctness | 650 local requests, seven files, 218 reviewed approvals/classifications, 5/5; 462 hosted synthetic requests, 4/4 golden; 10 overlaps and one pending; Dec7 15/15 financial retest | Verified synthetic scope; current authenticated full workflow and larger/race workload pending |
 | Ingestion and storage | 24/24 fixture checks, 28/28 parser,14/14 locator/quotas,11/11 discard; seven hosted original hashes and mobile preview,9/9 | Source extraction not independently proven; abuse and maximum-size checks partial |
-| API and schema | 51 operations, 46 paths,140 requests,62 success statuses, 51 locked and six origin checks; 15 source/production migrations | Previous generated API and ER inventory predate Supabase; formal validation and regenerated assets pending |
+| API and schema | Current 51 operations,46 paths,140 financial requests,62 success statuses,116 mocked auth checks;15 migrations,31 tables,45 FKs,72 triggers;8/8 SVG renders | Structural validation and integrity pass; formal OpenAPI validation and actual authenticated workflow pending |
 | UI and exports | 90/90 earlier layout,4/4 keyboard; fresh6/6 hosted export and four actual downloads;9/9 document/preview;9/9 auth form | Auth provider form responses simulated; complete current signed-in browser workflow, accessibility and edge combinations pending |
 | Auth / isolation | Supabase Google token exchange and confirmed accounts observed; 3/3 initialized workspaces; ten-account cap plus aggregate logical safeguards; mocked-provider9/9, live entry6/6 | Actual two-identity authenticated end-to-end acceptance pending; public evaluator separate |
 | Build and dependencies | Latest recorded tsc/build exit0,97/97 units; prior clean install outcome independently validated,183/183 lock metadata repaired; post-auth audit zero known advisories | Clean installer exit unconfirmed; recheck current auth dependency tree/notices; comprehensive license/bundle review partial |

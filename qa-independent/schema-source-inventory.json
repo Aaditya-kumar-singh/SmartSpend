@@ -12,7 +12,9 @@
     "0010_review_corrections.sql",
     "0011_access_workspaces.sql",
     "0012_document_discard.sql",
-    "0013_staging_budget.sql"
+    "0013_staging_budget.sql",
+    "0014_supabase_workspaces.sql",
+    "0015_supabase_capacity.sql"
   ],
   "objects": [
     {
@@ -650,6 +652,30 @@
       "name": "stage_complete_guard",
       "tbl_name": "import_jobs",
       "sql": "CREATE TRIGGER stage_complete_guard BEFORE UPDATE OF state,expected_rows ON import_jobs WHEN NEW.state='ready' BEGIN\n SELECT CASE WHEN NEW.expected_rows IS NULL OR NEW.expected_rows<1 OR NEW.expected_rows<>(SELECT count(*) FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND generation=NEW.generation) THEN RAISE(ABORT,'row count mismatch') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "supabase_audit_actor",
+      "tbl_name": "audit_events",
+      "sql": "CREATE TRIGGER supabase_audit_actor AFTER INSERT ON audit_events WHEN NEW.workspace_id GLOB 'supabase-*' AND NEW.actor='local-user' BEGIN\n UPDATE audit_events SET actor=NEW.workspace_id WHERE workspace_id=NEW.workspace_id AND id=NEW.id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "supabase_shared_budget",
+      "tbl_name": "workspace_usage",
+      "sql": "CREATE TRIGGER supabase_shared_budget BEFORE UPDATE OF source_bytes,raw_bytes,raw_rows,canonical_rows ON workspace_usage\n WHEN NEW.workspace_id GLOB 'supabase-*' AND (NEW.source_bytes>OLD.source_bytes OR NEW.raw_bytes>OLD.raw_bytes OR NEW.raw_rows>OLD.raw_rows OR NEW.canonical_rows>OLD.canonical_rows) BEGIN\n SELECT CASE WHEN\n (NEW.source_bytes+NEW.raw_bytes>OLD.source_bytes+OLD.raw_bytes AND\n (SELECT coalesce(sum(source_bytes+raw_bytes),0) FROM workspace_usage WHERE workspace_id GLOB 'supabase-*')+NEW.source_bytes+NEW.raw_bytes-OLD.source_bytes-OLD.raw_bytes>209715200)\n OR (NEW.raw_rows>OLD.raw_rows AND (SELECT coalesce(sum(raw_rows),0) FROM workspace_usage WHERE workspace_id GLOB 'supabase-*')+NEW.raw_rows-OLD.raw_rows>100000)\n OR (NEW.canonical_rows>OLD.canonical_rows AND (SELECT coalesce(sum(canonical_rows),0) FROM workspace_usage WHERE workspace_id GLOB 'supabase-*')+NEW.canonical_rows-OLD.canonical_rows>20000)\n THEN RAISE(ABORT,'authenticated shared storage budget exceeded') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "supabase_workspace_cap",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TRIGGER supabase_workspace_cap BEFORE INSERT ON workspaces WHEN NEW.id GLOB 'supabase-*' AND NOT EXISTS(SELECT 1 FROM workspaces WHERE id=NEW.id) BEGIN\n SELECT CASE WHEN length(NEW.id)<>73 OR substr(NEW.id,10) GLOB '*[^0-9a-f]*' THEN RAISE(ABORT,'invalid authenticated workspace id') END;\n SELECT CASE WHEN (SELECT count(*) FROM workspaces WHERE id GLOB 'supabase-*')>=10 THEN RAISE(ABORT,'authenticated workspace capacity reached') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "supabase_workspace_defaults",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TRIGGER supabase_workspace_defaults AFTER INSERT ON workspaces WHEN NEW.id GLOB 'supabase-*' BEGIN\n INSERT INTO classification_settings(workspace_id) VALUES(NEW.id);\n INSERT INTO categories(workspace_id,id,name,normalized_name) VALUES\n (NEW.id,'food','Food & Dining','food dining'),(NEW.id,'travel','Travel & Transportation','travel transportation'),\n (NEW.id,'shopping','Shopping','shopping'),(NEW.id,'entertainment','Entertainment','entertainment'),\n (NEW.id,'utilities','Utilities & Bills','utilities bills'),(NEW.id,'health','Healthcare','healthcare'),\n (NEW.id,'subscriptions','Subscriptions','subscriptions'),(NEW.id,'housing','Rent & Housing','rent housing'),\n (NEW.id,'charges','Financial Charges','financial charges'),(NEW.id,'cash','Cash Withdrawals','cash withdrawals'),\n (NEW.id,'transfers','Transfers','transfers'),(NEW.id,'groceries','Groceries','groceries'),\n (NEW.id,'income','Income','income'),(NEW.id,'others','Others','others'),(NEW.id,'uncategorized','Uncategorized','uncategorized');\nEND"
     },
     {
       "type": "trigger",

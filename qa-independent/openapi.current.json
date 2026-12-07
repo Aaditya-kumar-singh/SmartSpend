@@ -1,18 +1,22 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SmartSpend API — current runtime-reviewed contract",
-    "version": "0.5.0-qa-runtime",
-    "description": "Current implementation contract, based on Hono routes and synthetic runtime checks. Public shared demo is unauthenticated and synthetic-only; local loopback and optional private Access modes are distinct. Never upload sensitive data to public demo. Report rows include masked reference and inclusion reason. Pending review totals are independent of the approved ledger limit. Synthetic isolated route checks and response examples added. Unobserved status branches and full response schemas remain unverified. Do not use as hosted credentials or production readiness evidence."
+    "title": "SmartSpend API — current financial and authentication contract",
+    "version": "0.6.0-auth-runtime",
+    "description": "51 implemented operations. Main requires a verified Supabase bearer session; separate evaluator is public/shared synthetic only. Local loopback and optional Cloudflare Access are distinct modes. Runtime checks use isolated synthetic SQLite D1-shaped adapter. Supabase provider transport is mocked for auth branches; live signed-in financial acceptance remains pending. Not a full OpenAPI standards validator."
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:5173/api/v1",
-      "description": "Explicit local development"
+      "url": "https://smartspend-qa-261206.kumaraaditya324.workers.dev/api/v1",
+      "description": "Authenticated main pilot — Supabase bearer token required except the 401 readiness bootstrap"
     },
     {
-      "url": "https://smartspend-qa-261206.kumaraaditya324.workers.dev/api/v1",
-      "description": "Public shared demo — synthetic only"
+      "url": "https://smartspend-e2e-261206.kumaraaditya324.workers.dev/api/v1",
+      "description": "Public shared synthetic evaluator — no identity isolation"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1",
+      "description": "Explicit local loopback"
     }
   ],
   "components": {
@@ -22,6 +26,12 @@
         "in": "header",
         "name": "Cf-Access-Jwt-Assertion",
         "description": "Signed application assertion required only in separately configured private Access mode; not required in public demo or explicit local loopback."
+      },
+      "SupabaseBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Required on authenticated main. Use Supabase Auth access_token from a verified nonanonymous session; publishable key is not a bearer credential. Server validates against configured project /auth/v1/user and derives workspace from verified user ID."
       }
     },
     "schemas": {
@@ -3061,10 +3071,87 @@
           "id"
         ],
         "additionalProperties": false
+      },
+      "SupabaseAuthRequired": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "const": "AUTH_REQUIRED"
+          },
+          "mode": {
+            "const": "supabase"
+          }
+        },
+        "required": [
+          "code",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "SupabaseBootstrapRequired": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "const": "AUTH_REQUIRED"
+          },
+          "mode": {
+            "const": "supabase"
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https://[a-z0-9]{20}\\.supabase\\.co$"
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^sb_publishable_[A-Za-z0-9_-]{20,100}$"
+              }
+            },
+            "required": [
+              "url",
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "mode",
+          "auth"
+        ],
+        "additionalProperties": false
+      },
+      "SupabaseUnavailable": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "AUTH_PROVIDER_UNAVAILABLE",
+              "WORKSPACE_UNAVAILABLE",
+              "WORKSPACE_CAPACITY_REACHED"
+            ]
+          },
+          "mode": {
+            "const": "supabase"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "mode"
+        ],
+        "additionalProperties": false
       }
     }
   },
   "security": [
+    {
+      "SupabaseBearer": []
+    },
     {
       "CloudflareAccess": []
     },
@@ -3104,11 +3191,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3134,11 +3228,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -3171,7 +3272,8 @@
                     "mode": {
                       "enum": [
                         "demo",
-                        "access"
+                        "access",
+                        "supabase"
                       ]
                     }
                   },
@@ -3186,11 +3288,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED; Supabase bootstrap returns public auth URL and publishable key, never a secret",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseBootstrapRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3216,16 +3325,23 @@
             }
           },
           "503": {
-            "description": "Route error; MIGRATIONS_REQUIRED; WORKSPACE_REQUIRED; DATABASE_UNAVAILABLE",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Error"
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Error"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ReadinessError"
+                        }
+                      ]
                     },
                     {
-                      "$ref": "#/components/schemas/ReadinessError"
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
                     }
                   ]
                 }
@@ -3288,7 +3404,7 @@
                 "example": {
                   "documents": [
                     {
-                      "id": "f07b4f33-1207-4dda-a022-bab37890c54b",
+                      "id": "f54689b0-83df-4946-9f3f-3e4b528ce29b",
                       "filename": "qa-overlap.csv",
                       "mime": "text/csv",
                       "byte_size": 88,
@@ -3297,16 +3413,7 @@
                       "revision": 8
                     },
                     {
-                      "id": "915bac76-810a-4872-953e-a2404820b824",
-                      "filename": "qa-original.csv",
-                      "mime": "text/csv",
-                      "byte_size": 216,
-                      "sha256": "fc0da69586dadff5f836c2c9d83daefbaf2a16e3b9dc76148648b9dcc469014c",
-                      "status": "committed",
-                      "revision": 12
-                    },
-                    {
-                      "id": "3c95c543-af22-4f7b-a7c9-15ce9ac5b95f",
+                      "id": "ddbf0763-ca4b-4c0c-a89e-b39719c0ffec",
                       "filename": "qa-gateway.csv",
                       "mime": "text/csv",
                       "byte_size": 220,
@@ -3315,7 +3422,16 @@
                       "revision": 9
                     },
                     {
-                      "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                      "id": "86cbc27c-a075-49d2-a7d5-a84e852f027f",
+                      "filename": "qa-original.csv",
+                      "mime": "text/csv",
+                      "byte_size": 216,
+                      "sha256": "fc0da69586dadff5f836c2c9d83daefbaf2a16e3b9dc76148648b9dcc469014c",
+                      "status": "committed",
+                      "revision": 12
+                    },
+                    {
+                      "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                       "filename": "qa-contract.csv",
                       "mime": "text/csv",
                       "byte_size": 89,
@@ -3331,11 +3447,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3375,11 +3498,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -3396,10 +3526,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -3408,7 +3539,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -3434,7 +3565,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3471,7 +3602,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3487,11 +3618,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3537,11 +3675,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -3628,7 +3773,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3643,11 +3788,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3687,11 +3839,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -3716,10 +3875,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -3728,7 +3888,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "requestBody": {
@@ -3777,7 +3937,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "83e5c256-9e79-4188-b04c-9ce7be54ff27",
+                  "id": "eec09e2e-dbef-4a8f-8125-0ea0b5a588f0",
                   "discarded": true
                 }
               }
@@ -3785,11 +3945,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in private Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3857,11 +4024,18 @@
             }
           },
           "503": {
-            "description": "Workspace or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -3917,7 +4091,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3934,11 +4108,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -3974,11 +4155,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4015,10 +4203,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -4027,7 +4216,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -4097,11 +4286,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -4167,11 +4363,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4238,11 +4441,18 @@
             "x-qa-observed-binary-bytes": 89
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -4288,11 +4498,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4319,10 +4536,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -4331,7 +4549,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -4363,7 +4581,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -4378,11 +4596,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -4438,11 +4663,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4469,10 +4701,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -4481,7 +4714,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -4510,11 +4743,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -4560,11 +4800,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4720,10 +4967,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -4732,7 +4980,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -4766,11 +5014,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -4816,11 +5071,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -4915,7 +5177,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -4926,7 +5188,7 @@
                   },
                   "rows": [
                     {
-                      "id": "1e829e88-3138-4a0c-b863-8b1d99f9aad6",
+                      "id": "94f53e9c-4a65-4ecf-9947-4c4619243644",
                       "locator": {
                         "kind": "csv",
                         "record": 1,
@@ -4942,7 +5204,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "db511945-16dc-4020-8655-5227a50c6ae8",
+                      "id": "ca69fc2f-4ca6-43ad-82e9-1467f552a196",
                       "locator": {
                         "kind": "csv",
                         "record": 2,
@@ -4958,7 +5220,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "46235c75-7c1d-4b6c-874b-7eef2f152806",
+                      "id": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
                       "locator": {
                         "kind": "csv",
                         "record": 3,
@@ -4974,7 +5236,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "193683fc-5558-4868-ba15-141da9c9cfeb",
+                      "id": "5159aa7b-a8db-4c06-aded-b06f4d97af73",
                       "locator": {
                         "kind": "csv",
                         "record": 4,
@@ -4997,11 +5259,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5047,11 +5316,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -5091,7 +5367,7 @@
                 "example": {
                   "accounts": [
                     {
-                      "id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "name": "QA synthetic account",
                       "institution": "Synthetic",
                       "type": "bank",
@@ -5100,7 +5376,7 @@
                       "owner_confirmed": 1
                     },
                     {
-                      "id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "name": "QA synthetic gateway",
                       "institution": "Synthetic",
                       "type": "gateway",
@@ -5115,11 +5391,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5145,11 +5428,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -5166,10 +5456,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -5178,7 +5469,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -5200,7 +5491,7 @@
                 },
                 "example": {
                   "account": {
-                    "id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                    "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                     "name": "QA synthetic account",
                     "institution": "Synthetic",
                     "type": "bank",
@@ -5214,11 +5505,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5264,11 +5562,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -5393,11 +5698,11 @@
                 "example": {
                   "mapping": {
                     "workspace_id": "local-demo",
-                    "document_id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                    "document_id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                     "version": 1,
-                    "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
-                    "header_id": "1e829e88-3138-4a0c-b863-8b1d99f9aad6",
-                    "config_json": "{\"accountId\":\"cd8c3abf-3bc4-494c-84de-a920e4c4f9fc\",\"headerId\":\"1e829e88-3138-4a0c-b863-8b1d99f9aad6\",\"date\":0,\"description\":1,\"mode\":\"signed\",\"amount\":2,\"dateOrder\":\"ISO\",\"grouping\":\"none\",\"signedConvention\":\"outflow-negative\",\"order\":\"oldest-first\"}",
+                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "header_id": "94f53e9c-4a65-4ecf-9947-4c4619243644",
+                    "config_json": "{\"accountId\":\"2c3b2426-4464-4e56-829f-1029fc5296c3\",\"headerId\":\"94f53e9c-4a65-4ecf-9947-4c4619243644\",\"date\":0,\"description\":1,\"mode\":\"signed\",\"amount\":2,\"dateOrder\":\"ISO\",\"grouping\":\"none\",\"signedConvention\":\"outflow-negative\",\"order\":\"oldest-first\"}",
                     "expected_revision": 3,
                     "state": "ready",
                     "balance_status": "unavailable",
@@ -5405,8 +5710,8 @@
                     "currency": "INR",
                     "type": "bank",
                     "config": {
-                      "accountId": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
-                      "headerId": "1e829e88-3138-4a0c-b863-8b1d99f9aad6",
+                      "accountId": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "headerId": "94f53e9c-4a65-4ecf-9947-4c4619243644",
                       "date": 0,
                       "description": 1,
                       "mode": "signed",
@@ -5436,11 +5741,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5466,11 +5778,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -5495,10 +5814,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -5507,7 +5827,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -5579,11 +5899,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5629,11 +5956,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -5795,10 +6129,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -5807,7 +6142,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -5862,11 +6197,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -5912,11 +6254,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -6069,7 +6418,7 @@
                   },
                   "rows": [
                     {
-                      "rawId": "1e829e88-3138-4a0c-b863-8b1d99f9aad6",
+                      "rawId": "94f53e9c-4a65-4ecf-9947-4c4619243644",
                       "disposition": "metadata",
                       "date": null,
                       "description": null,
@@ -6095,7 +6444,7 @@
                       "approvedType": null
                     },
                     {
-                      "rawId": "db511945-16dc-4020-8655-5227a50c6ae8",
+                      "rawId": "ca69fc2f-4ca6-43ad-82e9-1467f552a196",
                       "disposition": "candidate",
                       "date": "2026-11-01",
                       "description": "NETFLIX",
@@ -6117,11 +6466,11 @@
                         ],
                         "issues": []
                       },
-                      "transactionId": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "approvedType": "purchase"
                     },
                     {
-                      "rawId": "46235c75-7c1d-4b6c-874b-7eef2f152806",
+                      "rawId": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
                       "disposition": "candidate",
                       "date": "2026-11-02",
                       "description": "SHOP",
@@ -6147,7 +6496,7 @@
                       "approvedType": null
                     },
                     {
-                      "rawId": "193683fc-5558-4868-ba15-141da9c9cfeb",
+                      "rawId": "5159aa7b-a8db-4c06-aded-b06f4d97af73",
                       "disposition": "invalid",
                       "date": null,
                       "description": null,
@@ -6169,7 +6518,7 @@
                         ],
                         "issues": []
                       },
-                      "transactionId": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                      "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                       "approvedType": "purchase"
                     }
                   ],
@@ -6180,11 +6529,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -6230,11 +6586,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -6261,10 +6624,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -6273,7 +6637,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -6299,7 +6663,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                  "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                   "replayed": true
                 }
               }
@@ -6328,7 +6692,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                  "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                   "replayed": false
                 }
               }
@@ -6336,11 +6700,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -6386,11 +6757,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -6503,7 +6881,7 @@
                 "example": {
                   "transactions": [
                     {
-                      "id": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                       "transaction_date": "2026-11-03",
                       "description": "Invalid source row (see original evidence)",
                       "currency": "INR",
@@ -6512,7 +6890,7 @@
                       "amount": "-10.00"
                     },
                     {
-                      "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "transaction_date": "2026-11-01",
                       "description": "NETFLIX",
                       "currency": "INR",
@@ -6521,16 +6899,7 @@
                       "amount": "-100.00"
                     },
                     {
-                      "id": "3127b32e-d744-4d02-adcf-8a804b2394f2",
-                      "transaction_date": "2026-10-10",
-                      "description": "Synthetic bank settlement",
-                      "currency": "INR",
-                      "type": "gateway_settlement",
-                      "account_name": "QA synthetic account",
-                      "amount": "880.00"
-                    },
-                    {
-                      "id": "08ed1ab3-656d-4066-8931-3fd1b110d7a4",
+                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic gateway payout",
                       "currency": "INR",
@@ -6539,7 +6908,16 @@
                       "amount": "-880.00"
                     },
                     {
-                      "id": "2af92be6-c7ff-4f8a-88d2-aabfb662238e",
+                      "id": "13e371e6-c0cb-4445-b30b-5f23b3bc8b8f",
+                      "transaction_date": "2026-10-10",
+                      "description": "Synthetic bank settlement",
+                      "currency": "INR",
+                      "type": "gateway_settlement",
+                      "account_name": "QA synthetic account",
+                      "amount": "880.00"
+                    },
+                    {
+                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
                       "transaction_date": "2026-10-09",
                       "description": "Synthetic gateway fee",
                       "currency": "INR",
@@ -6548,16 +6926,7 @@
                       "amount": "-20.00"
                     },
                     {
-                      "id": "ffd90226-9714-4b92-846f-42b78588ea9e",
-                      "transaction_date": "2026-10-08",
-                      "description": "Synthetic merchant refund",
-                      "currency": "INR",
-                      "type": "gateway_refund",
-                      "account_name": "QA synthetic gateway",
-                      "amount": "-100.00"
-                    },
-                    {
-                      "id": "007ce513-68df-42d0-a331-9082581a6695",
+                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic sale",
                       "currency": "INR",
@@ -6566,7 +6935,16 @@
                       "amount": "1000.00"
                     },
                     {
-                      "id": "8c86a652-a0b2-4133-b39a-6bed9a32a4c3",
+                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
+                      "transaction_date": "2026-10-08",
+                      "description": "Synthetic merchant refund",
+                      "currency": "INR",
+                      "type": "gateway_refund",
+                      "account_name": "QA synthetic gateway",
+                      "amount": "-100.00"
+                    },
+                    {
+                      "id": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
                       "transaction_date": "2026-10-05",
                       "description": "Synthetic reversal",
                       "currency": "INR",
@@ -6575,7 +6953,7 @@
                       "amount": "200.00"
                     },
                     {
-                      "id": "71514ff7-e8b0-434e-9b53-435409307756",
+                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
                       "transaction_date": "2026-10-04",
                       "description": "Synthetic refund",
                       "currency": "INR",
@@ -6584,7 +6962,7 @@
                       "amount": "100.00"
                     },
                     {
-                      "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                       "transaction_date": "2026-10-01",
                       "description": "Synthetic purchase",
                       "currency": "INR",
@@ -6600,11 +6978,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -6640,11 +7025,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -6723,9 +7115,9 @@
                   "version": 1,
                   "source": {
                     "workspace_id": "local-demo",
-                    "document_id": "f07b4f33-1207-4dda-a022-bab37890c54b",
+                    "document_id": "f54689b0-83df-4946-9f3f-3e4b528ce29b",
                     "version": 1,
-                    "raw_id": "a42701c1-66f2-47d7-9814-8a52eac1dddc",
+                    "raw_id": "c0952e12-81f9-47fb-a7b7-a5a7a39f1ec6",
                     "disposition": "candidate",
                     "transaction_date": "2026-10-01",
                     "description": "Synthetic purchase overlap",
@@ -6733,15 +7125,15 @@
                     "reference_number": "PURCHASE-A",
                     "balance_minor": null,
                     "reason": null,
-                    "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                     "currency": "INR",
                     "amount": "-1000.00"
                   },
                   "matches": [
                     {
-                      "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                       "revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -6764,11 +7156,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -6804,11 +7203,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -6827,10 +7233,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -6839,7 +7246,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -6872,7 +7279,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "ad4dc0f6-6962-4e49-b706-5882fc65087a",
+                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -6909,7 +7316,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "ad4dc0f6-6962-4e49-b706-5882fc65087a",
+                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
                   "state": "confirmed"
                 }
               }
@@ -6917,11 +7324,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -6967,11 +7381,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7128,11 +7549,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -7158,11 +7586,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7225,9 +7660,9 @@
                 "example": {
                   "transactions": [
                     {
-                      "id": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                       "revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-11-03",
@@ -7241,9 +7676,9 @@
                       "remaining": "10.00"
                     },
                     {
-                      "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "revision": 2,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-11-01",
@@ -7257,9 +7692,9 @@
                       "remaining": "100.00"
                     },
                     {
-                      "id": "08ed1ab3-656d-4066-8931-3fd1b110d7a4",
+                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
                       "revision": 1,
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-10",
@@ -7273,9 +7708,9 @@
                       "remaining": "0.00"
                     },
                     {
-                      "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                       "revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -7296,11 +7731,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -7336,11 +7778,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7400,9 +7849,9 @@
                 },
                 "example": {
                   "anchor": {
-                    "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                    "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                     "revision": 1,
-                    "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                     "account_name": "QA synthetic account",
                     "account_type": "bank",
                     "transaction_date": "2026-10-01",
@@ -7418,9 +7867,9 @@
                   "kind": "purchase_refund",
                   "matches": [
                     {
-                      "id": "71514ff7-e8b0-434e-9b53-435409307756",
+                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
                       "revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-04",
@@ -7441,11 +7890,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -7481,11 +7937,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7504,10 +7967,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -7516,7 +7980,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -7549,7 +8013,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "9961e73c-70a8-47a6-b3f8-ddf4e41cc98c",
+                  "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -7586,7 +8050,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "9961e73c-70a8-47a6-b3f8-ddf4e41cc98c",
+                  "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
                   "state": "confirmed"
                 }
               }
@@ -7594,11 +8058,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -7654,11 +8125,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7772,7 +8250,19 @@
                 "example": {
                   "overlaps": [
                     {
-                      "id": "ad4dc0f6-6962-4e49-b706-5882fc65087a",
+                      "id": "85b39931-1c9e-4106-8b86-c9ab08c88623",
+                      "kind": "duplicate",
+                      "state": "confirmed",
+                      "reason": "Synthetic matching issuer reference reviewed",
+                      "undo_reason": null,
+                      "filename": "qa-overlap.csv",
+                      "description": "Synthetic purchase",
+                      "currency": "INR",
+                      "amount_minor": -100000,
+                      "amount": "-1000.00"
+                    },
+                    {
+                      "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
                       "kind": "duplicate",
                       "state": "reversed",
                       "reason": "Synthetic matching issuer reference reviewed",
@@ -7782,35 +8272,11 @@
                       "currency": "INR",
                       "amount_minor": -100000,
                       "amount": "-1000.00"
-                    },
-                    {
-                      "id": "82960c82-9d8e-4b44-b264-873ffb29d340",
-                      "kind": "duplicate",
-                      "state": "confirmed",
-                      "reason": "Synthetic matching issuer reference reviewed",
-                      "undo_reason": null,
-                      "filename": "qa-overlap.csv",
-                      "description": "Synthetic purchase",
-                      "currency": "INR",
-                      "amount_minor": -100000,
-                      "amount": "-1000.00"
                     }
                   ],
                   "links": [
                     {
-                      "id": "9961e73c-70a8-47a6-b3f8-ddf4e41cc98c",
-                      "kind": "purchase_refund",
-                      "state": "confirmed",
-                      "reason": "Synthetic counterpart explicitly verified",
-                      "undo_reason": null,
-                      "description": "Synthetic purchase",
-                      "counterpart": "Synthetic refund",
-                      "currency": "INR",
-                      "amount_minor": 10000,
-                      "amount": "100.00"
-                    },
-                    {
-                      "id": "8adbe046-cd6d-4c33-a8a5-aa789cb0fdca",
+                      "id": "8848d5c6-e6f8-42e7-9101-b9cb964b76dd",
                       "kind": "gateway_settlement",
                       "state": "reversed",
                       "reason": "Synthetic counterpart explicitly verified",
@@ -7822,7 +8288,19 @@
                       "amount": "880.00"
                     },
                     {
-                      "id": "5215b830-142c-4e9d-a077-d49289bdfb43",
+                      "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
+                      "kind": "purchase_refund",
+                      "state": "confirmed",
+                      "reason": "Synthetic counterpart explicitly verified",
+                      "undo_reason": null,
+                      "description": "Synthetic purchase",
+                      "counterpart": "Synthetic refund",
+                      "currency": "INR",
+                      "amount_minor": 10000,
+                      "amount": "100.00"
+                    },
+                    {
+                      "id": "263afa57-9c4a-46a6-b418-911b6e57e5d7",
                       "kind": "gateway_settlement",
                       "state": "confirmed",
                       "reason": "Synthetic counterpart explicitly verified",
@@ -7841,11 +8319,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -7871,11 +8356,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -7916,10 +8408,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -7928,7 +8421,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -7961,7 +8454,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "ad4dc0f6-6962-4e49-b706-5882fc65087a",
+                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
                   "state": "reversed"
                 }
               }
@@ -7969,11 +8462,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8034,11 +8534,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8118,11 +8625,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8148,11 +8662,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8226,15 +8747,15 @@
                     "transaction_date": "2026-10-05",
                     "description": "Synthetic reversal",
                     "amount_minor": 20000,
-                    "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                     "currency": "INR",
                     "amount": "200.00"
                   },
                   "matches": [
                     {
-                      "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                       "revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -8255,11 +8776,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8295,11 +8823,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8318,10 +8853,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -8330,7 +8866,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -8368,9 +8904,9 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "b2d9a57f-efb1-487d-9d87-6c867a8921e8",
+                  "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
                   "state": "confirmed",
-                  "transactionId": "8c86a652-a0b2-4133-b39a-6bed9a32a4c3",
+                  "transactionId": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
                   "replayed": true
                 }
               }
@@ -8411,20 +8947,27 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "b2d9a57f-efb1-487d-9d87-6c867a8921e8",
+                  "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
                   "state": "confirmed",
-                  "transactionId": "8c86a652-a0b2-4133-b39a-6bed9a32a4c3"
+                  "transactionId": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9"
                 }
               }
             },
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8470,11 +9013,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8569,7 +9119,7 @@
                 "example": {
                   "payouts": [
                     {
-                      "id": "8adbe046-cd6d-4c33-a8a5-aa789cb0fdca",
+                      "id": "8848d5c6-e6f8-42e7-9101-b9cb964b76dd",
                       "description": "Synthetic gateway payout",
                       "reference_number": "PAYOUT-A",
                       "currency": "INR",
@@ -8584,11 +9134,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8614,11 +9171,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8700,25 +9264,9 @@
                   "currency": "INR",
                   "components": [
                     {
-                      "id": "007ce513-68df-42d0-a331-9082581a6695",
+                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
                       "revision": 1,
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
-                      "account_name": "QA synthetic gateway",
-                      "account_type": "gateway",
-                      "transaction_date": "2026-10-08",
-                      "description": "Synthetic sale",
-                      "currency": "INR",
-                      "amount_minor": 100000,
-                      "type": "gateway_sale",
-                      "reference_number": "PAYOUT-A",
-                      "remaining_minor": 100000,
-                      "amount": "1000.00",
-                      "remaining": "1000.00"
-                    },
-                    {
-                      "id": "ffd90226-9714-4b92-846f-42b78588ea9e",
-                      "revision": 1,
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-08",
@@ -8732,9 +9280,25 @@
                       "remaining": "100.00"
                     },
                     {
-                      "id": "2af92be6-c7ff-4f8a-88d2-aabfb662238e",
+                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
                       "revision": 1,
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_name": "QA synthetic gateway",
+                      "account_type": "gateway",
+                      "transaction_date": "2026-10-08",
+                      "description": "Synthetic sale",
+                      "currency": "INR",
+                      "amount_minor": 100000,
+                      "type": "gateway_sale",
+                      "reference_number": "PAYOUT-A",
+                      "remaining_minor": 100000,
+                      "amount": "1000.00",
+                      "remaining": "1000.00"
+                    },
+                    {
+                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
+                      "revision": 1,
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-09",
@@ -8755,11 +9319,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8799,11 +9370,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -8822,10 +9400,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -8834,7 +9413,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -8867,7 +9446,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "fbd4626a-41b9-4458-ba22-3d796ece83e1",
+                  "id": "f8042856-ea27-406e-ba38-656ed05f2219",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -8904,7 +9483,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "fbd4626a-41b9-4458-ba22-3d796ece83e1",
+                  "id": "f8042856-ea27-406e-ba38-656ed05f2219",
                   "state": "confirmed"
                 }
               }
@@ -8912,11 +9491,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -8962,11 +9548,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9059,19 +9652,7 @@
                 "example": {
                   "reversals": [
                     {
-                      "id": "b2d9a57f-efb1-487d-9d87-6c867a8921e8",
-                      "kind": "reversal",
-                      "state": "reversed",
-                      "reason": "Synthetic original reversal reviewed",
-                      "undo_reason": "Synthetic reversal undo",
-                      "description": "Synthetic reversal",
-                      "counterpart": "Synthetic purchase",
-                      "currency": "INR",
-                      "amount_minor": 20000,
-                      "amount": "200.00"
-                    },
-                    {
-                      "id": "2d05cdf0-f789-4832-9604-0f1cc2883cb9",
+                      "id": "a3bb3acc-c6e6-4670-b8c3-ace270de2c44",
                       "kind": "reversal",
                       "state": "confirmed",
                       "reason": "Synthetic original reversal reviewed",
@@ -9081,11 +9662,23 @@
                       "currency": "INR",
                       "amount_minor": 20000,
                       "amount": "200.00"
+                    },
+                    {
+                      "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
+                      "kind": "reversal",
+                      "state": "reversed",
+                      "reason": "Synthetic original reversal reviewed",
+                      "undo_reason": "Synthetic reversal undo",
+                      "description": "Synthetic reversal",
+                      "counterpart": "Synthetic purchase",
+                      "currency": "INR",
+                      "amount_minor": 20000,
+                      "amount": "200.00"
                     }
                   ],
                   "gatewayBatches": [
                     {
-                      "id": "fbd4626a-41b9-4458-ba22-3d796ece83e1",
+                      "id": "f8042856-ea27-406e-ba38-656ed05f2219",
                       "kind": "gateway batch",
                       "state": "reversed",
                       "reason": "Synthetic settlement components reviewed",
@@ -9096,7 +9689,7 @@
                       "amount": "880.00"
                     },
                     {
-                      "id": "4aef71e0-deb5-43cf-ba19-0f56b97d238b",
+                      "id": "90c446b3-3232-4997-8576-3eaec89644d5",
                       "kind": "gateway batch",
                       "state": "confirmed",
                       "reason": "Synthetic settlement components reviewed",
@@ -9114,11 +9707,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9144,11 +9744,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9255,7 +9862,7 @@
                       "archived": 0
                     },
                     {
-                      "id": "4719637b-065c-4264-af4d-b6c2de2f4cca",
+                      "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
                       "name": "Synthetic contract category",
                       "archived": 1
                     },
@@ -9283,17 +9890,17 @@
                   "rules": [
                     {
                       "workspace_id": "local-demo",
-                      "id": "5134dd23-6eb9-413c-8a8f-695077bc6a42",
+                      "id": "2c8eca60-e2a0-48d0-a1c1-d295790e6df3",
                       "pattern": "netflix",
                       "mode": "exact",
                       "account_id": null,
                       "type": "purchase",
                       "priority": 10,
-                      "category_id": "4719637b-065c-4264-af4d-b6c2de2f4cca",
+                      "category_id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
                       "merchant_name": null,
                       "enabled": 0,
                       "reason": "Synthetic contract rule",
-                      "created_at": "2026-12-07 05:17:12"
+                      "created_at": "2026-12-07 08:06:50"
                     }
                   ]
                 }
@@ -9302,11 +9909,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9332,11 +9946,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9355,10 +9976,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -9367,7 +9989,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -9389,18 +10011,25 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "4719637b-065c-4264-af4d-b6c2de2f4cca"
+                  "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f"
                 }
               }
             },
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9446,11 +10075,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9503,10 +10139,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -9515,7 +10152,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -9543,11 +10180,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9583,11 +10227,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9606,10 +10257,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -9618,7 +10270,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -9640,18 +10292,25 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "5134dd23-6eb9-413c-8a8f-695077bc6a42"
+                  "id": "2c8eca60-e2a0-48d0-a1c1-d295790e6df3"
                 }
               }
             },
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9697,11 +10356,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9822,10 +10488,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -9834,7 +10501,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -9862,11 +10529,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -9892,11 +10566,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -9965,9 +10646,9 @@
                   "version": 3,
                   "rows": [
                     {
-                      "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "transaction_revision": 1,
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_type": "bank",
                       "account_name": "QA synthetic account",
                       "description": "NETFLIX",
@@ -9986,11 +10667,11 @@
                       "has_refund_link": 0,
                       "amount": "-100.00",
                       "suggestion": {
-                        "categoryId": "4719637b-065c-4264-af4d-b6c2de2f4cca",
+                        "categoryId": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
                         "merchant": null,
                         "paymentMethod": "unknown",
                         "source": "rule",
-                        "explanation": "Rule 5134dd23-6eb9-413c-8a8f-695077bc6a42 matched: netflix",
+                        "explanation": "Rule 2c8eca60-e2a0-48d0-a1c1-d295790e6df3 matched: netflix",
                         "review": false
                       }
                     }
@@ -10002,11 +10683,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -10042,11 +10730,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -10065,10 +10760,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -10077,7 +10773,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -10104,7 +10800,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "6f2914c4-adf1-45da-88d4-0a25023daa92",
+                  "id": "4698d0b0-2173-444d-9dbf-0246157f2910",
                   "updated": 1
                 }
               }
@@ -10134,7 +10830,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "6f2914c4-adf1-45da-88d4-0a25023daa92",
+                  "id": "4698d0b0-2173-444d-9dbf-0246157f2910",
                   "updated": 1
                 }
               }
@@ -10142,11 +10838,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -10192,11 +10895,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -10361,14 +11071,14 @@
                 "example": {
                   "accounts": [
                     {
-                      "id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "currency": "INR",
                       "type": "bank"
                     },
                     {
-                      "id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "currency": "INR",
@@ -10432,7 +11142,7 @@
                       "archived": 0
                     },
                     {
-                      "id": "4719637b-065c-4264-af4d-b6c2de2f4cca",
+                      "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
                       "name": "Synthetic contract category",
                       "archived": 1
                     },
@@ -10484,11 +11194,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -10514,11 +11231,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -10774,7 +11498,7 @@
                       "surplus": "-710.00"
                     },
                     {
-                      "key": "4719637b-065c-4264-af4d-b6c2de2f4cca",
+                      "key": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
                       "label": "Synthetic contract category",
                       "count": 1,
                       "gross": "100.00",
@@ -10831,11 +11555,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -10881,11 +11612,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -11077,14 +11815,14 @@
                   "version": 63,
                   "rows": [
                     {
-                      "id": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                       "transaction_date": "2026-11-03",
                       "description": "Invalid source row (see original evidence)",
                       "effective_description": "Synthetic corrected source",
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": null,
@@ -11112,14 +11850,14 @@
                       ]
                     },
                     {
-                      "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "transaction_date": "2026-11-01",
                       "description": "NETFLIX",
                       "effective_description": "Synthetic corrected Netflix",
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": null,
@@ -11147,49 +11885,14 @@
                       ]
                     },
                     {
-                      "id": "08ed1ab3-656d-4066-8931-3fd1b110d7a4",
-                      "transaction_date": "2026-10-10",
-                      "description": "Synthetic gateway payout",
-                      "effective_description": null,
-                      "currency": "INR",
-                      "type": "gateway_settlement",
-                      "payment_method": "unknown",
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
-                      "account_name": "QA synthetic gateway",
-                      "masked_identifier": null,
-                      "masked_reference": "•••• UT-A",
-                      "inclusion_reason": "Approved canonical transaction; contributions match report filters",
-                      "categories": "Uncategorized",
-                      "merchants": "Unknown merchant",
-                      "count": 1,
-                      "source_count": 1,
-                      "gross": "0.00",
-                      "refunds": "0.00",
-                      "reversals": "0.00",
-                      "netExpense": "0.00",
-                      "income": "0.00",
-                      "merchantIncome": "0.00",
-                      "merchantFees": "0.00",
-                      "cashOutflow": "0.00",
-                      "surplus": "0.00",
-                      "amount": "-880.00",
-                      "sources": [
-                        {
-                          "filename": "qa-gateway.csv",
-                          "locator": "{\"kind\":\"csv\",\"record\":5,\"offset\":171,\"end\":220}",
-                          "reason": "approved"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "3127b32e-d744-4d02-adcf-8a804b2394f2",
+                      "id": "13e371e6-c0cb-4445-b30b-5f23b3bc8b8f",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic bank settlement",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_settlement",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• UT-A",
@@ -11217,14 +11920,49 @@
                       ]
                     },
                     {
-                      "id": "2af92be6-c7ff-4f8a-88d2-aabfb662238e",
+                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
+                      "transaction_date": "2026-10-10",
+                      "description": "Synthetic gateway payout",
+                      "effective_description": null,
+                      "currency": "INR",
+                      "type": "gateway_settlement",
+                      "payment_method": "unknown",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_name": "QA synthetic gateway",
+                      "masked_identifier": null,
+                      "masked_reference": "•••• UT-A",
+                      "inclusion_reason": "Approved canonical transaction; contributions match report filters",
+                      "categories": "Uncategorized",
+                      "merchants": "Unknown merchant",
+                      "count": 1,
+                      "source_count": 1,
+                      "gross": "0.00",
+                      "refunds": "0.00",
+                      "reversals": "0.00",
+                      "netExpense": "0.00",
+                      "income": "0.00",
+                      "merchantIncome": "0.00",
+                      "merchantFees": "0.00",
+                      "cashOutflow": "0.00",
+                      "surplus": "0.00",
+                      "amount": "-880.00",
+                      "sources": [
+                        {
+                          "filename": "qa-gateway.csv",
+                          "locator": "{\"kind\":\"csv\",\"record\":5,\"offset\":171,\"end\":220}",
+                          "reason": "approved"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
                       "transaction_date": "2026-10-09",
                       "description": "Synthetic gateway fee",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_fee",
                       "payment_method": "unknown",
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -11252,49 +11990,14 @@
                       ]
                     },
                     {
-                      "id": "007ce513-68df-42d0-a331-9082581a6695",
-                      "transaction_date": "2026-10-08",
-                      "description": "Synthetic sale",
-                      "effective_description": null,
-                      "currency": "INR",
-                      "type": "gateway_sale",
-                      "payment_method": "unknown",
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
-                      "account_name": "QA synthetic gateway",
-                      "masked_identifier": null,
-                      "masked_reference": "•••• UT-A",
-                      "inclusion_reason": "Approved canonical transaction; contributions match report filters",
-                      "categories": "Uncategorized",
-                      "merchants": "Unknown merchant",
-                      "count": 1,
-                      "source_count": 1,
-                      "gross": "0.00",
-                      "refunds": "0.00",
-                      "reversals": "0.00",
-                      "netExpense": "0.00",
-                      "income": "0.00",
-                      "merchantIncome": "1000.00",
-                      "merchantFees": "0.00",
-                      "cashOutflow": "0.00",
-                      "surplus": "0.00",
-                      "amount": "1000.00",
-                      "sources": [
-                        {
-                          "filename": "qa-gateway.csv",
-                          "locator": "{\"kind\":\"csv\",\"record\":2,\"offset\":34,\"end\":74}",
-                          "reason": "approved"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "ffd90226-9714-4b92-846f-42b78588ea9e",
+                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic merchant refund",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_refund",
                       "payment_method": "unknown",
-                      "account_id": "2002b78d-42a3-44d2-9b7b-59d1b3aaddfb",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -11322,14 +12025,49 @@
                       ]
                     },
                     {
-                      "id": "8c86a652-a0b2-4133-b39a-6bed9a32a4c3",
+                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
+                      "transaction_date": "2026-10-08",
+                      "description": "Synthetic sale",
+                      "effective_description": null,
+                      "currency": "INR",
+                      "type": "gateway_sale",
+                      "payment_method": "unknown",
+                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_name": "QA synthetic gateway",
+                      "masked_identifier": null,
+                      "masked_reference": "•••• UT-A",
+                      "inclusion_reason": "Approved canonical transaction; contributions match report filters",
+                      "categories": "Uncategorized",
+                      "merchants": "Unknown merchant",
+                      "count": 1,
+                      "source_count": 1,
+                      "gross": "0.00",
+                      "refunds": "0.00",
+                      "reversals": "0.00",
+                      "netExpense": "0.00",
+                      "income": "0.00",
+                      "merchantIncome": "1000.00",
+                      "merchantFees": "0.00",
+                      "cashOutflow": "0.00",
+                      "surplus": "0.00",
+                      "amount": "1000.00",
+                      "sources": [
+                        {
+                          "filename": "qa-gateway.csv",
+                          "locator": "{\"kind\":\"csv\",\"record\":2,\"offset\":34,\"end\":74}",
+                          "reason": "approved"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
                       "transaction_date": "2026-10-05",
                       "description": "Synthetic reversal",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "reversal",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• AL-A",
@@ -11357,14 +12095,14 @@
                       ]
                     },
                     {
-                      "id": "71514ff7-e8b0-434e-9b53-435409307756",
+                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
                       "transaction_date": "2026-10-04",
                       "description": "Synthetic refund",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "purchase_refund",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• ND-A",
@@ -11392,14 +12130,14 @@
                       ]
                     },
                     {
-                      "id": "01acbcd3-c0e9-4ea7-9e03-7f38146683aa",
+                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
                       "transaction_date": "2026-10-01",
                       "description": "Synthetic purchase",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• SE-A",
@@ -11439,11 +12177,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -11489,11 +12234,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -11556,8 +12308,8 @@
                 "example": {
                   "rows": [
                     {
-                      "raw_id": "46235c75-7c1d-4b6c-874b-7eef2f152806",
-                      "document_id": "a2f8ed9d-426a-4fb7-9ae4-a6721f8437f6",
+                      "raw_id": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
+                      "document_id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
                       "version": 1,
                       "disposition": "candidate",
                       "transaction_date": "2026-11-02",
@@ -11591,11 +12343,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -11631,11 +12390,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -11707,8 +12473,8 @@
                 },
                 "example": {
                   "transaction": {
-                    "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
-                    "account_id": "cd8c3abf-3bc4-494c-84de-a920e4c4f9fc",
+                    "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
                     "transaction_date": "2026-11-01",
                     "description": "NETFLIX",
                     "effective_description": null,
@@ -11721,20 +12487,20 @@
                   },
                   "audit": [
                     {
-                      "id": "b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "action": "approve",
                       "reason": "Synthetic confirmed purchase",
                       "before_json": null,
-                      "after_json": "{\"raw_id\":\"db511945-16dc-4020-8655-5227a50c6ae8\",\"version\":1,\"type\":\"purchase\"}",
-                      "created_at": "2026-12-07 05:17:12"
+                      "after_json": "{\"raw_id\":\"ca69fc2f-4ca6-43ad-82e9-1467f552a196\",\"version\":1,\"type\":\"purchase\"}",
+                      "created_at": "2026-12-07 08:06:50"
                     },
                     {
-                      "id": "6f2914c4-adf1-45da-88d4-0a25023daa92:b9df06f3-a0c0-44dd-90bc-b4fa8320be58",
+                      "id": "4698d0b0-2173-444d-9dbf-0246157f2910:f86bed9c-3d16-4e56-821c-f663ae518e37",
                       "action": "classify",
                       "reason": "Synthetic classification reviewed",
                       "before_json": "{\"category_id\":null,\"merchant_id\":null,\"payment_method\":\"unknown\",\"revision\":0}",
-                      "after_json": "{\"id\":\"b9df06f3-a0c0-44dd-90bc-b4fa8320be58\",\"revision\":0,\"transactionRevision\":1,\"categoryId\":\"4719637b-065c-4264-af4d-b6c2de2f4cca\",\"merchant\":null,\"merchantKey\":null,\"paymentMethod\":\"unknown\",\"source\":\"manual\",\"explanation\":\"Synthetic classification reviewed\"}",
-                      "created_at": "2026-12-07 05:17:12"
+                      "after_json": "{\"id\":\"f86bed9c-3d16-4e56-821c-f663ae518e37\",\"revision\":0,\"transactionRevision\":1,\"categoryId\":\"cd6c2adb-cbd2-431f-82d0-ac9facb8312f\",\"merchant\":null,\"merchantKey\":null,\"paymentMethod\":\"unknown\",\"source\":\"manual\",\"explanation\":\"Synthetic classification reviewed\"}",
+                      "created_at": "2026-12-07 08:06:50"
                     }
                   ],
                   "auditNext": null
@@ -11744,11 +12510,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -11798,11 +12571,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -11829,10 +12609,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -11841,7 +12622,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -11867,7 +12648,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "b6eeee31-4883-4391-8d70-18e947478c2a",
+                  "id": "40b1e2ab-0a9c-4235-877e-ca571e664952",
                   "replayed": true
                 }
               }
@@ -11896,7 +12677,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "b6eeee31-4883-4391-8d70-18e947478c2a",
+                  "id": "40b1e2ab-0a9c-4235-877e-ca571e664952",
                   "replayed": false
                 }
               }
@@ -11904,11 +12685,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -11964,11 +12752,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -12060,10 +12855,11 @@
           {
             "name": "X-SmartSpend-Request",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "const": "1"
-            }
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
           },
           {
             "name": "Origin",
@@ -12072,7 +12868,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required exact HTTPS origin in demo/Access mode for mutations; local loopback requires same origin if provided."
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
           }
         ],
         "responses": {
@@ -12098,7 +12894,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                  "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                   "replayed": true
                 }
               }
@@ -12127,7 +12923,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "8e76bff6-0cb9-4e34-8f37-2972ab6a7bdb",
+                  "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
                   "replayed": false
                 }
               }
@@ -12135,11 +12931,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -12195,11 +12998,18 @@
             }
           },
           "503": {
-            "description": "WORKSPACE_UNAVAILABLE or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -12378,11 +13188,18 @@
             "x-qa-observed": true
           },
           "401": {
-            "description": "AUTH_REQUIRED in private Access mode",
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
                 }
               }
             }
@@ -12408,11 +13225,18 @@
             }
           },
           "503": {
-            "description": "Workspace or service unavailable",
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
                 }
               }
             }
@@ -12420,6 +13244,22 @@
         }
       }
     }
+  },
+  "x-mode-security": {
+    "supabase": "SupabaseBearer required for every operation; unauthenticated GET /health/ready responds 401 with public project config",
+    "access": "CloudflareAccess required",
+    "demo": "No authentication, exact configured HTTPS origin, fixed synthetic workspace",
+    "local": "Explicit loopback only",
+    "locked": "403"
+  },
+  "x-qa-auth-validation": {
+    "requests": 116,
+    "checks": 116,
+    "allOperationsUnauthorized": 51,
+    "allOperationsProviderUnavailable": 51,
+    "successReady": true,
+    "capacityReached": true,
+    "scope": "Actual Hono middleware with mocked Supabase /auth/v1/user and isolated SQLite; no live user session or financial writes."
   },
   "x-qa-runtime-validation": {
     "reconciliationChecks": [
@@ -12441,6 +13281,15 @@
     "successNotObserved": [],
     "statusExamples": 70,
     "gaps": [],
-    "scope": "Actual Hono app in unauthenticated explicit demo mode, synthetic CSV and in-memory SQLite D1-shaped adapter, 13 migrations. Request and response schema subset validation; not a general OpenAPI validator."
+    "scope": "Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 15 migrations; financial routes verified in demo mode; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.",
+    "auth": {
+      "requests": 116,
+      "checks": 116,
+      "allOperationsUnauthorized": 51,
+      "allOperationsProviderUnavailable": 51,
+      "successReady": true,
+      "capacityReached": true,
+      "scope": "Actual Hono middleware with mocked Supabase /auth/v1/user and isolated SQLite; no live user session or financial writes."
+    }
   }
 }

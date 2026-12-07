@@ -1,11 +1,13 @@
 # SmartSpend — current architecture draft (independent QA)
 
-Source snapshot: 2026-12-06 (historical pre-Supabase diagrams; update required). Current main uses Supabase Auth and separate D1 with 15 migrations; only the separate synthetic evaluator remains public. See ../docs/32_SUPABASE_AUTH.md and ../docs/33_ASSIGNMENT_STATUS.md.  React/Vite/TypeScript + Tailwind, hash navigation, Hono API, Zod validation, D1 and Wrangler. No React Router, TanStack Table or Recharts package in the inspected manifest. Charts are custom DOM. Source configuration defaults locked; deployed public demos explicitly use APP_MODE=demo with exact HTTPS origin and fixed shared synthetic workspace. See rendered diagrams in diagrams/.
+Source snapshot: 2026-12-07. React/Vite/TypeScript + Tailwind, hash navigation, Hono API, Zod validation, D1 and Wrangler. Main uses Supabase Auth (identity only) and dedicated D1 with 15 migrations. Separate public synthetic evaluator uses 13 migrations and fixed local-demo scope. Cloudflare Access remains optional source mode. No React Router, TanStack Table or Recharts dependency. Charts are custom DOM. Source deployment defaults locked. See rendered diagrams in diagrams/.
 
 ```mermaid
 flowchart TD
  subgraph Browser["Browser — user-controlled input"]
   UI["React workspace and hash navigation"]
+  AuthUI["Supabase Auth SDK — PKCE, email/password or Google"]
+  AuthUI --> UI
   Files["PDF / CSV / XLS / XLSX"]
   Extract["Parser registry and import client"]
   Tab["Tabular worker — Papa Parse / SheetJS"]
@@ -59,7 +61,11 @@ flowchart TD
  Analytics --> Views
  Analytics --> DB
  Analytics -->|"versioned JSON pages"| Reports
- Access["Cloudflare Access JWT and JWKS — hosted mode only"] -.-> Gate
+ Supabase["Supabase Auth — verifies user via /auth/v1/user"]
+ Google["Google OAuth provider"] --> Supabase
+ AuthUI <-->|"PKCE / email and access token"| Supabase
+ Gate -->|"verify bearer token"| Supabase
+ Access["Optional Cloudflare Access JWT and JWKS"] -.-> Gate
 ```
 
 ## Deployment boundary
@@ -70,17 +76,21 @@ flowchart LR
  Hosted["Configured HTTPS origin"] --> Mode
  Mode -->|"local and loopback"| Demo["local-demo workspace"]
  Mode -->|"demo and exact HTTPS origin"| Demo
+ Mode -->|"supabase and exact origin"| SB["Verify bearer with configured Supabase Auth"]
+ SB -->|"confirmed nonanonymous identity"| Scope
+ SB -->|"invalid or provider unavailable"| Reject
  Mode -->|"access and exact origin"| JWT["Verify signed Access assertion"]
  JWT -->|"valid + authorized"| Scope["Provision / resolve identity workspace"]
  JWT -->|"invalid"| Reject["Reject request"]
  Mode -->|"locked or invalid origin"| Reject
- Demo --> API["Scoped API handlers"]
- Scope --> API
- API --> D1[("Dedicated D1 binding")]
+ Demo --> DemoAPI["Scoped API — local or public instance"]
+ Scope --> API["Scoped API — authenticated instance"]
+ API --> D1[("Main dedicated D1 — 15 migrations")]
+ DemoAPI --> DemoD1[("Local or separate public evaluator D1")]
  Assets["Static SPA assets"] -. "Same-origin API requests" .-> Mode
 ```
 
-Checked-in Wrangler config sets APP_MODE=locked, workers_dev=false, preview_urls=false, D1 placeholder identifier and remote=false. Static assets use SPA fallback with /api/* Worker-first. Local Vite binds 127.0.0.1, strict port and remoteBindings=false. Public demo is live without login, synthetic-only. Private Access mode is optional and has not passed hosted acceptance. No paid services or AI/FX/IFSC features required for core. External AI, OCR and FX remain deferred, not runtime nodes.
+Checked-in Wrangler config sets APP_MODE=locked, workers_dev=false, preview_urls=false, D1 placeholder identifier and remote=false. Static assets use SPA fallback with /api/* Worker-first. Local Vite binds 127.0.0.1, strict port and remoteBindings=false. Public evaluator is live without login and synthetic-only. Main uses Supabase verified bearer identity, derived workspace key and ten-workspace cap with aggregate logical budgets. Its D1 binding is separate. Private Access mode is optional; current main full signed-in financial acceptance remains pending. No paid services or AI/FX/IFSC features required for core. External AI, OCR and FX remain deferred, not runtime nodes.
 
 ## Financial lifecycle
 
@@ -112,12 +122,12 @@ Browser extraction is untrusted and is not independently repeated by the server.
 | App navigation, readiness | src/main.tsx |
 | Original bytes, resume, extraction | src/import-client.ts, src/parsers/index.ts, tabular.worker.ts, pdf.ts |
 | Browser report/export | src/report-screen.tsx, src/export.worker.ts, shared/export.ts |
-| Router and access | worker/index.ts, worker/auth.ts |
+| Router and access | worker/index.ts, worker/auth.ts, worker/supabase-auth.ts; src/auth-client.ts and src/auth-screen.tsx |
 | Financial handlers | worker/documents.ts, ledger.ts, reconciliation.ts, classification.ts, review.ts, analytics.ts |
 | Exact values and validation | shared/money.ts, contracts.ts, ingestion.ts, normalization.ts |
-| Storage and trigger behavior | migrations/0001–0013, generated schema-source-inventory.json |
+| Storage and trigger behavior | migrations/0001–0015, generated schema-source-inventory.json |
 | Local/remote configuration | wrangler.jsonc, vite.config.ts, package.json |
 
 ## Verification boundary
 
-Static source review plus in-memory SQLite migration/introspection. Equivalent source-derived SVG diagrams rendered in Chrome 8/8; Mermaid syntax itself was not rendered. Hosted workflow and deployment evidence are recorded separately in STAGING_DEPLOYMENT.md. Use this draft to correct official docs/04 and docs/05 only after main chat reviews changes; regenerate physical ER after new migrations.
+Source review plus all 15 migrations applied in-memory: 31 tables, 45 FKs, 2 views, 15 named indexes, 72 triggers; integrity ok and zero FK violations. Eight source-derived SVG diagrams rendered in Chrome and passed viewport text-bound checks; Mermaid source itself not externally rendered. See STAGING_DEPLOYMENT.md for separately scoped hosted tests.
