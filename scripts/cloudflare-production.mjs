@@ -43,8 +43,8 @@ function productionConfig(c,auth){
  checkRoot(c);
  assert.equal(c.no_bundle,true,'Expected Vite prebuilt Worker');
  assert.equal(c.main,'index.js');assert.equal(c.assets?.directory,'../client');
- assert.deepEqual(c.assets.run_worker_first,['/api/*']);
- assert.equal(c.assets.not_found_handling,'single-page-application');
+ assert.deepEqual(c.assets.run_worker_first,['/api/*','/auth/callback']);
+ assert.equal(c.assets.not_found_handling,'none');assert.equal(c.assets.binding,'ASSETS');
  return {...c,workers_dev:true,preview_urls:false,
  vars:{APP_MODE:'supabase',AI_ENABLED:'false',FX_ENABLED:'false',IFSC_ENABLED:'false',AUTH_ORIGIN:ORIGIN,SUPABASE_URL:auth.url,SUPABASE_PUBLISHABLE_KEY:auth.key},
  d1_databases:[{binding:'DB',database_id:DB,database_name:DB_NAME,migrations_dir:'../../migrations',remote:false}]};
@@ -57,6 +57,26 @@ function checkBinding(version){
 async function bootstrap(){
  const r=await fetch(ORIGIN+'/api/v1/health/ready',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
  return checkBootstrap(r.status,await r.json());
+}
+async function verifyStaticAssets(clientDir){
+ const request=(url,method='GET')=>fetch(url,{method,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+ for(const route of ['/','/auth/callback?flow=recovery']){
+  const r=await request(ORIGIN+route);assert.equal(r.status,200);assert.match(r.headers.get('content-type')??'',/text\/html/);
+  assert.match(r.headers.get('cache-control')??'',/no-cache|no-store|max-age=0/);
+  const html=await r.text();assert.match(html,/<div id="root"/);assert.match(html,/<script[^>]+type="module"/);
+ }
+ const missing=await request(ORIGIN+'/assets/__smartspend_missing_asset_probe__.js');
+ assert.equal(missing.status,404,'Missing JavaScript must not fall back to HTML');
+ assert.doesNotMatch(missing.headers.get('content-type')??'',/text\/html/);
+ const files=readdirSync(path.join(clientDir,'assets')).filter(name=>/\.(?:js|mjs|css)$/.test(name));
+ assert.ok(files.some(name=>/^pdf[-.]/.test(name)),'PDF module absent from build');
+ assert.ok(files.some(name=>/^tabular\.worker[-.]/.test(name)),'Tabular worker absent from build');
+ for(const name of files){
+  const r=await request(ORIGIN+'/assets/'+encodeURIComponent(name),'HEAD');
+  assert.equal(r.status,200,'Missing deployed asset: '+name);
+  assert.match(r.headers.get('content-type')??'',name.endsWith('.css')?/text\/css/:/(?:java|ecma)script/,'Incorrect MIME: '+name);
+ }
+ console.log('Production shell, OAuth callback, missing-asset 404 and '+files.length+' JavaScript/CSS assets verified.');
 }
 const npm=(...args)=>execFileSync('npm',args,{stdio:'inherit',env:{...process.env,CI:'true',WRANGLER_SEND_METRICS:'false'}});
 const wranglerPath=path.resolve('node_modules/wrangler/bin/wrangler.js');
@@ -110,6 +130,6 @@ if(mode==='check'){
  writeFileSync(output,JSON.stringify(c,null,2)+'\n',{flag:'wx'});
  assert.equal(checkLiveBinding(),before,'Production changed during preflight; retry from fresh build');
  execFileSync(process.execPath,[wranglerPath,'deploy','--config',output],{stdio:'inherit',env:{...process.env,CI:'true',WRANGLER_SEND_METRICS:'false'}});
- checkLiveBinding();await bootstrap();
+ checkLiveBinding();await bootstrap();await verifyStaticAssets(path.resolve(dir,c.assets.directory));
  console.log('Production binding and anonymous auth denial verified after deploy');
 }else throw Error('Use check, build, or deploy');

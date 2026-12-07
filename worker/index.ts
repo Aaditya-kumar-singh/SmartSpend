@@ -74,4 +74,14 @@ app.route("/analytics", analytics);
 app.route("/review", review);
 app.notFound(c => c.json({ code: "NOT_FOUND", message: "API route not found." }, 404));
 app.onError((_err,c) => c.json({ code: "INTERNAL_ERROR", message: "Request failed." },500));
-export default app;
+// Static assets are served asset-first. Hash routes need no SPA catch-all.
+const worker=new Hono<ScopedEnv>();
+worker.route("/",app);
+worker.get("/auth/callback",async c=>{
+ if(!c.env.ASSETS)return c.text("Application shell unavailable",503,{"Cache-Control":"no-store"});
+ const response=await c.env.ASSETS.fetch(new Request(new URL("/",c.req.url),{method:"GET"}));
+ const headers=new Headers(response.headers);headers.set("Cache-Control","no-store");
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+});
+worker.notFound(c=>c.text("Not found",404,{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}));
+export default worker;

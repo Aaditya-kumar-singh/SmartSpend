@@ -45,9 +45,9 @@ try{
   await p.close();
   const q=await pageFor(false,theme);await q.goto(url+"#overview",{waitUntil:"domcontentloaded"});await q.getByRole("button",{name:"Export CSV"}).waitFor();
   for(const [id,title] of [["overview","Overview"],["transactions","Transactions"],["analytics","Analytics"],["accounts","Accounts"],["documents","Documents"],["review","Review"],["reconciliation","Reconciliation"],["rules","Rules & categories"],["settings","Settings"]]){
-   await check("screen "+theme+" "+id,async()=>{await q.setViewportSize({width:1440,height:900});await q.locator('nav a[href="#'+id+'"]').click();await q.getByRole("heading",{name:title,level:1,exact:true}).waitFor();await q.waitForTimeout(180);for(const width of [320,390,768,1440])await layout(q,width);if(["overview","analytics","documents"].includes(id)){await q.screenshot({path:out+"/"+id+"-desktop-"+theme+".png",fullPage:true});await layout(q,390);await q.screenshot({path:out+"/"+id+"-mobile-"+theme+".png",fullPage:true})}})
+   await check("screen "+theme+" "+id,async()=>{await q.setViewportSize({width:1440,height:900});await q.locator('#workspace-navigation nav a[href="#'+id+'"]').click();await q.getByRole("heading",{name:title,level:1,exact:true}).waitFor();await q.waitForTimeout(180);for(const width of [320,390,768,1440])await layout(q,width);if(["overview","analytics","documents"].includes(id)){await q.screenshot({path:out+"/"+id+"-desktop-"+theme+".png",fullPage:true});await layout(q,390);await q.screenshot({path:out+"/"+id+"-mobile-"+theme+".png",fullPage:true})}})
   }
-  await check("mobile navigation "+theme,async()=>{await layout(q,390);await q.getByRole("button",{name:"Toggle navigation"}).click();await q.getByRole("link",{name:"Transactions",exact:true}).click();await q.getByRole("region",{name:"Transaction tracker"}).waitFor();assert.equal(await q.getByRole("button",{name:"Toggle navigation"}).getAttribute("aria-expanded"),"false")});
+  await check("mobile navigation "+theme,async()=>{await layout(q,390);await q.getByRole("button",{name:"Toggle navigation"}).click();await q.locator("#workspace-navigation").getByRole("link",{name:"Transactions",exact:true}).click();await q.getByRole("region",{name:"Transaction tracker"}).waitFor();assert.equal(await q.getByRole("button",{name:"Toggle navigation"}).getAttribute("aria-expanded"),"false")});
   await q.close()
  }
  const q=await pageFor(false,"light");await q.goto(url+"#settings");await q.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
@@ -62,8 +62,8 @@ try{
    const lum=c=>{const v=c.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722};
    for(const [a,b] of [["fg","surface"],["muted","surface"],["muted","bg"],["accent","soft"],["primary","on-primary"],["danger","surface"]]){const l=[lum(tokens[a]),lum(tokens[b])].sort((x,y)=>y-x);assert.ok((l[0]+.05)/(l[1]+.05)>=4.5,a+"/"+b)}
    await layout(q,320);await layout(q,1440);await q.screenshot({path:out+"/settings-"+id+"-"+mode+".png",fullPage:true});
-   await q.locator('nav a[href="#overview"]').click();await q.getByRole("button",{name:"Export CSV"}).waitFor();await layout(q,390);await layout(q,1440);await q.screenshot({path:out+"/theme-"+id+"-"+mode+".png",fullPage:true});
-   await q.locator('nav a[href="#settings"]').click();await q.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+   await q.locator('#workspace-navigation nav a[href="#overview"]').click();await q.getByRole("button",{name:"Export CSV"}).waitFor();await layout(q,390);await layout(q,1440);await q.screenshot({path:out+"/theme-"+id+"-"+mode+".png",fullPage:true});
+   await q.locator('#workspace-navigation nav a[href="#settings"]').click();await q.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
   });
  }
  await check("system preference and explicit override",async()=>{
@@ -144,7 +144,7 @@ try{
   await p.mouse.move(b.x+b.width*.8,b.y+b.height*.5);await p.waitForFunction(()=>parseFloat(document.querySelector(".metric").style.getPropertyValue("--cursor-x"))>65);assert.ok((await metric.evaluate(el=>getComputedStyle(el).backgroundImage)).includes("radial-gradient"));
   const after=await metric.boundingBox();assert.equal(after.width,b.width);assert.equal(after.x,b.x);
   const chart=p.getByRole("button",{name:"Inspect 2026-11",exact:true});await chart.scrollIntoViewIfNeeded();await chart.hover();await p.waitForFunction(()=>document.querySelector('[aria-label="Inspect 2026-11"]').dataset.pointerActive==="true");assert.equal(await metric.getAttribute("data-pointer-active"),null);await chart.click();await p.getByRole("region",{name:"Selected chart details"}).waitFor();
-  const nav=p.locator('nav a[href="#settings"]');await nav.hover();await p.waitForFunction(()=>document.querySelector('nav a[href="#settings"]').dataset.pointerActive==="true");await nav.click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  const nav=p.locator('#workspace-navigation nav a[href="#settings"]');await nav.hover();await p.waitForFunction(()=>document.querySelector('#workspace-navigation nav a[href="#settings"]').dataset.pointerActive==="true");await nav.click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
   const theme=p.locator(".theme-option").first();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
   await p.getByRole("radio",{name:"Reduce motion",exact:true}).check();await p.waitForFunction(()=>!document.querySelector("[data-pointer-active]"));await theme.hover();assert.equal(await theme.getAttribute("data-pointer-active"),null);
   await p.getByRole("radio",{name:"Follow system",exact:true}).check();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
@@ -246,6 +246,31 @@ try{
   await w.goto(url+"#rules");await w.getByText("First record",{exact:false}).first().waitFor();await w.getByLabel("Narration pattern").fill("First record");await w.getByText(/1 matching transaction on current page/).waitFor();await w.getByLabel("Narration pattern").fill("no match");await w.getByText(/0 matching transactions on current page/).waitFor();await layout(w,390);
  });
  await w.close();
+ await check("GooeyNav real routes, controlled selection and motion fallback",async()=>{
+  const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");
+  const nav=p.locator(".workspace-gooey");await nav.locator(".gooey-nav__canvas").waitFor({state:"attached"});
+  await nav.getByRole("link",{name:"Analytics",exact:true}).click();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();assert.equal(await nav.getByRole("link",{name:"Analytics",exact:true}).getAttribute("aria-current"),"page");
+  await p.waitForTimeout(800);await p.screenshot({path:out+"/gooey-nav.png"});await p.goBack();await p.getByRole("heading",{name:"Overview",level:1}).waitFor();assert.equal(await nav.getByRole("link",{name:"Overview",exact:true}).getAttribute("aria-current"),"page");
+  await layout(p,320);await p.emulateMedia({reducedMotion:"reduce"});await nav.locator(".workspace-gooey-static").waitFor();assert.equal(await nav.locator("canvas").count(),0);await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();await p.goto(url+"#settings");assert.equal(await nav.locator('[aria-current="page"]').count(),0);await p.close();
+ });
+ await check("real CSV and Excel browser extraction workers",async()=>{
+  const p=await pageFor(false,"light");await p.goto(url+"#documents");
+  const XLSX=await import("xlsx");const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([["Date","Description","Amount"],["2026-11-03","Fixture",-240]]),"Statement");
+  const files=[{name:"fixture.csv",bytes:Array.from(Buffer.from("Date,Description,Amount\n2026-11-03,Fixture,-240.00\n"))},...["xls","xlsx"].map(ext=>({name:"fixture."+ext,bytes:Array.from(XLSX.write(book,{type:"buffer",bookType:ext==="xls"?"biff8":"xlsx"}))}))];
+  const result=await p.evaluate(async(fixtures)=>{
+   const {extractFile}=await import("/src/parsers/index.ts");
+   const rows=[];for(const f of fixtures){const file=new File([new Uint8Array(f.bytes)],f.name);const parsed=await extractFile(file,()=>{},new AbortController().signal);rows.push({name:file.name,count:parsed.length,cells:parsed.flatMap(r=>r.cells)})}return rows;
+  },files);
+  assert.equal(result.length,3);for(const r of result){assert.ok(r.count>=2,r.name);assert.ok(r.cells.includes("Fixture"),r.name)}
+  await p.close();
+ });
+ await check("missing PDF module shows reload and preserves verified source",async()=>{
+  const p=await pageFor(false,"light");const pdf=await PDFDocument.create();const sheet=pdf.addPage();sheet.drawText("Date Description Amount",{x:50,y:700});sheet.drawText("2026-11-03 Fixture -240.00",{x:50,y:670});const bytes=Buffer.from(await pdf.save()),hash=createHash("sha256").update(bytes).digest("hex");const doc={id:"recover-pdf",filename:"Recovery fixture.pdf",mime:"application/pdf",byte_size:bytes.length,sha256:hash,status:"verified",revision:1};
+  await p.route("**/api/v1/documents",r=>r.fulfill({json:{documents:[doc],next:null}}));await p.route("**/api/v1/documents/recover-pdf/chunks",r=>r.fulfill({json:{document:doc,chunks:[{ordinal:0,size:bytes.length,sha256:hash}],chunkSize:131072}}));await p.route("**/api/v1/documents/recover-pdf/chunks/0",r=>r.fulfill({body:bytes,contentType:"application/octet-stream"}));
+  await p.route("**/src/parsers/pdf.ts*",r=>r.fulfill({status:404,body:"Not found",contentType:"text/plain"}));await p.goto(url+"#documents");await p.getByRole("button",{name:"Resume",exact:true}).click();await p.getByRole("button",{name:"Reload application",exact:true}).waitFor();assert.ok(await p.getByRole("button",{name:"Resume",exact:true}).isDisabled());assert.equal(await p.getByText(doc.filename,{exact:true}).count(),1);await p.unroute("**/src/parsers/pdf.ts*");
+  let staged=0;await p.route("**/api/v1/documents/recover-pdf/staging",r=>{assert.equal(r.request().method(),"POST");staged+=r.request().postDataJSON().length;return r.fulfill({json:{}})});await p.route("**/api/v1/documents/recover-pdf/staging/complete",r=>{assert.equal(r.request().postDataJSON().count,staged);doc.status="needs_mapping";return r.fulfill({json:{}})});await p.route("**/api/v1/documents/recover-pdf",r=>r.fulfill({json:{document:doc}}));await p.route("**/api/v1/documents/recover-pdf/preview?*",r=>r.fulfill({json:{document:doc,rows:[],next:null}}));await p.route("**/api/v1/ledger/documents/recover-pdf/mapping",r=>r.fulfill({json:{mapping:null}}));
+  await p.getByRole("button",{name:"Reload application",exact:true}).click();await p.getByRole("button",{name:"Resume",exact:true}).click();await p.getByText("Source rows ready for mapping.",{exact:true}).waitFor();assert.ok(staged>0);await p.close();
+ });
 }finally{await browser?.close();await server.close()}
 const report={passed:checks.filter(x=>x.pass).length,total:checks.length,checks,errors,unexpected,writes,scope:"Actual current source rendered in isolated Chrome; mocked APIs and auth bootstrap, including two intercepted correction POSTs (one rejected and one successful); no actual provider login, remote calls or database writes."};
-await writeFile(out+"/verification.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.passed!==report.total||errors.length||writes)process.exitCode=1;
+await writeFile(out+"/verification.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.passed!==report.total||errors.length||unexpected.length||writes)process.exitCode=1;

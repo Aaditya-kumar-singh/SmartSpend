@@ -6,6 +6,7 @@ import { ReconciliationScreen } from "./reconciliation-screen";
 import { ClassificationScreen } from "./classification-screen";
 import { importFile,listDocuments,preview,resumeDocument,downloadOriginal,discardDocument,storageUsage,type StorageUsage,type DocumentInfo,type Preview } from "./import-client";
 import { DOCUMENT_STAGES,documentStageIndex,formatLocator } from "./workspace-state";
+import {ModuleUnavailableError,recoveryMessage} from "./module-recovery";
 
 function prettyStatus(status:string){
  return status==="needs_mapping"?"Ready for mapping":status==="verified"?"Source verified":status==="uploading"?"Upload incomplete":status.replaceAll("_"," ");
@@ -35,6 +36,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  const [docs,setDocs]=useState<DocumentInfo[]>([]),[active,setActive]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[results,setResults]=useState<string[]>([]);
  const controller=useRef<AbortController|null>(null),previewRequest=useRef<AbortController|null>(null),previewHeading=useRef<HTMLHeadingElement>(null);
  const [dragging,setDragging]=useState(false),dragDepth=useRef(0);
+ const [moduleUnavailable,setModuleUnavailable]=useState(false);
  const [previewBusy,setPreviewBusy]=useState(false),[previewOffset,setPreviewOffset]=useState(0),[previewError,setPreviewError]=useState(""),[original,setOriginal]=useState<DocumentInfo|null>(null),[mappingSource,setMappingSource]=useState<Preview|null>(null),[discardTarget,setDiscardTarget]=useState<DocumentInfo|null>(null);
  const [workbenchTab,setWorkbenchTab]=useState<"raw"|"pdf">("raw");
  const [ledgerRefresh,setLedgerRefresh]=useState(0);
@@ -64,21 +66,21 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  }
 
  async function run(files:File[]){
-  if(!files.length||busy)return;if(files.length>10){setError("Select at most 10 files.");return}
+  if(!files.length||busy||moduleUnavailable)return;if(files.length>10){setError("Select at most 10 files.");return}
   const abort=new AbortController();controller.current=abort;setBusy(true);setError("");setResults([]);
   try{
    for(const file of files){
     if(abort.signal.aborted)break;
     try{const doc=await importFile(file,m=>setMessage(file.name+": "+m),abort.signal);setResults(old=>[...old,file.name+": ready for mapping"]);await show(doc)}
-    catch(e){setResults(old=>[...old,file.name+": "+(e instanceof Error?e.message:"Import failed")])}
+    catch(e){setResults(old=>[...old,file.name+": "+(e instanceof Error?e.message:"Import failed")]);if(e instanceof ModuleUnavailableError){setModuleUnavailable(true);abort.abort();break}}
    }
   }finally{setBusy(false);setMessage(abort.signal.aborted?"Import paused. Reselect a file or resume a verified source.":"Import batch finished.");await refresh().catch(e=>setError(e.message));onUpdate()}
  }
 
  async function resume(doc:DocumentInfo){
-  if(busy)return;const abort=new AbortController();controller.current=abort;setBusy(true);setError("");
+  if(busy||moduleUnavailable)return;const abort=new AbortController();controller.current=abort;setBusy(true);setError("");
   try{const done=await resumeDocument(doc,setMessage,abort.signal);await show(done);setMessage("Source rows ready for mapping.")}
-  catch(e){setError(e instanceof Error?e.message:"Resume failed")}
+  catch(e){if(e instanceof ModuleUnavailableError)setModuleUnavailable(true);setError(e instanceof Error?e.message:"Resume failed");setMessage("Import interrupted. Verified original retained.")}
   finally{setBusy(false);await refresh().catch(e=>setError(e.message));onUpdate()}
  }
 
@@ -109,13 +111,14 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
   <div className="section-heading"><div><h2 id="import-heading">Import statements</h2><p className="muted">CSV, XLS, XLSX or text-based PDF. Up to 5 MiB each. Original files are retained.</p></div></div>
   <div className="panel upload-panel" data-dragging={dragging&&!busy} onDragEnter={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();dragDepth.current++;if(!busy)setDragging(true)}} onDragOver={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();e.dataTransfer.dropEffect=busy?"none":"copy"}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false)}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragging(false);if(!busy)void run(Array.from(e.dataTransfer.files))}}>
    <div className="upload-drop-title"><div className="upload-drop-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg></div><div><label htmlFor="statement-files" className="upload-label">Choose statement files</label><p className="muted">{dragging&&!busy?"Drop files to begin import":"Drag and drop here, or choose files below"}</p></div></div>
-   <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
+   <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy||moduleUnavailable} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
    <p className="muted">Extraction runs in your browser. Review source rows before any ledger approval.</p>
    {usage&&<div className="mapping-note" aria-label="Workspace storage usage"><p>Originals: {(usage.usage.source_bytes/1048576).toFixed(2)} / {usage.limits.source_bytes/1048576} MiB · Extracted evidence: {(usage.usage.raw_bytes/1048576).toFixed(2)} / {usage.limits.raw_bytes/1048576} MiB</p><p>Source rows: {usage.usage.raw_rows.toLocaleString()} / {usage.limits.raw_rows.toLocaleString()} · Approved ledger capacity: {usage.usage.canonical_rows.toLocaleString()} / {usage.limits.canonical_rows.toLocaleString()}</p></div>}
    {busy&&<button type="button" className="secondary" onClick={()=>controller.current?.abort()}>Pause import</button>}
    {message&&<p role="status" className="progress-text">{message}</p>}
    {results.length>0&&<ul className="results">{results.map((r,i)=><li key={i}>{r}</li>)}</ul>}
    {error&&<p role="alert" className="error">{error}</p>}
+   {moduleUnavailable&&<div className="mapping-note" role="alert"><strong>Application update or connection issue</strong><p>{recoveryMessage}</p><button type="button" className="primary" disabled={busy||docsLoading} onClick={()=>location.reload()}>Reload application</button></div>}
   </div>
 
   <h2 className="list-heading">Documents</h2>
@@ -132,7 +135,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
     <div className="document-actions">
      {doc.sha256&&<button className="secondary" disabled={busy} onClick={()=>void download(doc)}>Download original</button>}
      {doc.sha256&&doc.mime==="application/pdf"&&<button className="secondary" disabled={busy} onClick={()=>{setOriginal(doc);if(active?.document.id===doc.id)setWorkbenchTab("pdf")}}>View PDF</button>}
-     {doc.sha256&&doc.status==="verified"&&<button className="secondary" disabled={busy} onClick={()=>void resume(doc)}>Resume</button>}
+     {doc.sha256&&doc.status==="verified"&&<button className="secondary" disabled={busy||moduleUnavailable} onClick={()=>void resume(doc)}>Resume</button>}
      <button className="secondary" disabled={busy||previewBusy||!doc.sha256} onClick={()=>void show(doc,0,true)}>Preview rows</button>
      {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary danger" disabled={busy} onClick={()=>setDiscardTarget(doc)}>Discard</button>}
     </div>

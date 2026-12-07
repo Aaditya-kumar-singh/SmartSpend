@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Deployment recovery and GooeyNav
+Added the official React Bits JS-CSS GooeyNav as primary-workflow shortcuts with controlled hash routing, theme colors and reduced-motion fallback. No new dependencies; license notice included. Fixed stale lazy module and parser-worker recovery, retained verified originals, disabled further imports until explicit reload, and replaced missing-asset SPA fallback with 404 while preserving the OAuth callback. Native Cloudflare deploy now checks shell/cache, callback and asset status/MIME. Typecheck, 117/117 unit and 85/85 isolated browser checks passed.
+
 ## 2026-12-07 — Verification workbench and evidence safety
 Added the document pipeline, split mapping workbench, mobile ledger cards, evidence/correction/audit drawer, review triage, reconciliation comparison and rule preview. Corrected stale transaction and candidate responses, source locator parsing, preference reset and report-filter session privacy. Evidence uses the existing bounded raw-source endpoint; correction requests retain server revision/financial guards. Typecheck, 110/110 unit tests and 82/82 isolated Chrome checks passed, including two mocked correction responses. No new dependencies, migrations or production financial writes. See docs/40_WORKBENCH_VERIFICATION.md.
 
