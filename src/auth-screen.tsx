@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import type {GoTrueClient,Session} from "@supabase/auth-js";
 import {bindSession,initAuth} from "./auth-client";
 import {AuthArt} from "./auth-art";
+import {ProfileIdentity} from "./profile-context";
 import {authError,callbackError,validateAuth,MIN_PASSWORD,type AuthMode,type AuthFields} from "./auth-feedback";
 type Config={url:string;key:string};
 function Eye({open}:{open:boolean}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{open&&<path d="m3 3 18 18"/>}</svg>}
@@ -74,5 +75,5 @@ export function AuthGate({children}:{children:React.ReactNode}){
  if(blocked)return <main className="auth-page"><section className="panel auth-panel"><h1>Session unavailable</h1><p>Sign in again to continue.</p><div className="auth-links"><button className="primary" onClick={()=>location.reload()}>Retry session</button><button className="secondary" onClick={()=>{void client.signOut().finally(()=>location.replace(location.origin+"/"))}}>Sign out</button></div></section></main>;
  if(!session||recovery)return <AuthScreen client={client} recovery={!!session&&recovery} initialError={initialError} onComplete={()=>{setRecovery(false);history.replaceState(null,"",location.origin+"/")}}/>;
  if(location.pathname==="/auth/callback")history.replaceState(null,"",location.origin+"/");
- return <React.Fragment key={session.user.id}>{children}</React.Fragment>;
+ return <ProfileIdentity.Provider key={session.user.id} value={session.user}>{children}</ProfileIdentity.Provider>;
 }

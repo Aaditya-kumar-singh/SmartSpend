@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Account profile
+Added a dedicated Profile route under Manage and a top-bar initials avatar. Authenticated account details are retrieved from Supabase, display names save to user metadata, password recovery targets the verified account email with cooldown, and confirmed local sign-out ends this browser session. Local/demo/Access modes have honest account-access panels. No financial schema changes or additional dependencies. Typecheck, 117 unit tests and 89 isolated browser checks passed.
+
 ## 2026-12-07 — Default ambient background
 Added an original Aurora Blur-inspired, theme-aware CSS background with cursor-responsive light inspired by Gradient Blob. Stronger decorative login lighting and restrained workspace gradients are enabled by default. Reuses existing pointer listener, respects reduced motion, and adds no dependencies or external assets. The Pro source was not installed because the license is unavailable. Typecheck, 117/117 unit tests and 86/86 isolated browser checks passed.
 
