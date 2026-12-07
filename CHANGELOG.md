@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Financial Orbit login artwork
+Integrated the actual 800×900 Unicorn Studio emerald-ring WebP export (145,466 bytes) as self-hosted decorative login artwork. Existing pointer-driven CSS perspective and parallax provide local movement; theme tint and reduced-motion/mobile fallback are retained. Original SVG remains available on image load failure. Unicorn publishing was blocked by the free account quota, so this is an image-based interaction rather than a live rotating WebGL scene. No new dependencies, external SDK or paid service. Typecheck, 117/117 unit tests and 90/90 isolated Chrome checks passed.
+
 ## 2026-12-07 — Account profile
 Added a dedicated Profile route under Manage and a top-bar initials avatar. Authenticated account details are retrieved from Supabase, display names save to user metadata, password recovery targets the verified account email with cooldown, and confirmed local sign-out ends this browser session. Local/demo/Access modes have honest account-access panels. No financial schema changes or additional dependencies. Typecheck, 117 unit tests and 89 isolated browser checks passed.
 

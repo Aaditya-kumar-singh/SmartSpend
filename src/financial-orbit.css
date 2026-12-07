@@ -1,0 +1,21 @@
+/* Financial Orbit: the actual Unicorn Studio export is self-hosted.
+   Transform only the artwork, not the auth form; the original SVG stays as a fallback. */
+.auth-depth .financial-orbit-image{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 49%;
+ pointer-events:none;opacity:0;z-index:2;
+ mask-image:radial-gradient(ellipse 69% 70% at 50% 50%,#000 58%,transparent 100%);
+ transform:translate3d(calc(var(--shift-x)*.35),calc(var(--shift-y)*.35),24px) scale(1.06);
+ transition:transform .27s ease-out,opacity .25s ease-out;
+}
+.auth-art-scene[data-financial-orbit=ready] .financial-orbit-image{opacity:1}
+.auth-art-scene[data-financial-orbit=ready] .auth-illustration,
+.auth-art-scene[data-financial-orbit=ready] .auth-orbit,
+.auth-art-scene[data-financial-orbit=ready] .auth-orbit-secondary,
+.auth-art-scene[data-financial-orbit=ready] .auth-layer-card{visibility:hidden}
+:root[data-palette=ocean] .financial-orbit-image{filter:hue-rotate(44deg)}
+:root[data-palette=graphite] .financial-orbit-image{filter:grayscale(.95)}
+:root[data-palette=sand] .financial-orbit-image{filter:hue-rotate(-86deg) saturate(.7)}
+:root[data-palette=iris] .financial-orbit-image{filter:hue-rotate(118deg)}
+@media(max-width:700px){.auth-depth .financial-orbit-image{object-fit:cover;transform:none;mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 50%,transparent 100%)}}
+@media(prefers-reduced-motion:reduce){.auth-depth .financial-orbit-image{transform:none!important;transition:none!important}}
+:root[data-motion=reduce] .auth-depth .financial-orbit-image{transform:none!important;transition:none!important}
