@@ -1,0 +1,25 @@
+import {palettes,usePreferences,setPreferences,resetPreferences,preferencesSaved,type Preferences} from "./preferences";
+import {CURRENCY_EXPONENTS,type Currency} from "../shared/money";
+import {useState,useEffect} from "react";
+function Choices<K extends "mode"|"density"|"navigation"|"motion">({field,label,options}:{field:K;label:string;options:readonly [Preferences[K],string][]}){
+ const p=usePreferences();return <fieldset><legend>{label}</legend><div className="settings-options">{options.map(([value,name])=><label className="settings-option" key={value}><input type="radio" name={field} checked={p[field]===value} onChange={()=>setPreferences({[field]:value})}/>{name}</label>)}</div></fieldset>
+}
+export function SettingsScreen({sessionMode}:{sessionMode:"local"|"access"|"demo"|"supabase"|null}){
+ const p=usePreferences(),[systemDark,setSystemDark]=useState(()=>matchMedia("(prefers-color-scheme: dark)").matches);
+ useEffect(()=>{const m=matchMedia("(prefers-color-scheme: dark)"),f=()=>setSystemDark(m.matches);m.addEventListener("change",f);return()=>m.removeEventListener("change",f)},[]);
+ const mode=p.mode==="system"?(systemDark?"dark":"light"):p.mode;
+ return <section className="settings-screen" aria-label="Workspace settings">
+ <div className="panel"><div className="settings-heading"><div><h2>Appearance</h2><p className="muted">Make this workspace your own. Changes apply immediately, including the sign-in page.</p></div><span className="settings-status" role="status">{preferencesSaved()?"Saved on this browser":"Storage unavailable — changes last for this tab"}</span></div>
+ <fieldset><legend>Color theme</legend><div className="theme-grid">{palettes.map(t=>{const [bg,surface,primary]=t[mode];return <label key={t.id} className="theme-option"><div className="theme-preview" aria-hidden="true" style={{background:bg}}><div className="theme-preview-sidebar" style={{background:surface}}>{[0,1,2,3,4].map(i=><i key={i} style={{background:primary,opacity:i===1?1:.35}}/>)}</div><div className="theme-preview-main"><b style={{background:primary}}/><div>{[0,1].map(i=><span key={i} style={{background:surface}}/>)}</div><div><span style={{background:primary}}/><span style={{background:surface}}/></div></div></div><span><input type="radio" name="palette" aria-label={t.name} checked={p.palette===t.id} onChange={()=>setPreferences({palette:t.id})}/>{t.name}</span><small>{t.description}</small></label>})}</div></fieldset>
+ <Choices field="mode" label="Color mode" options={[["system","System"],["light","Light"],["dark","Dark"]]}/>
+ <Choices field="density" label="Desktop spacing" options={[["comfortable","Comfortable"],["compact","Compact"],["spacious","Spacious"]]}/>
+ <Choices field="navigation" label="Desktop navigation" options={[["full","Full sidebar"],["rail","Icon rail"]]}/>
+ <Choices field="motion" label="Motion" options={[["system","Follow system"],["reduce","Reduce motion"]]}/>
+ </div>
+ <div className="panel"><div className="settings-heading"><div><h2>Workspace preferences</h2><p className="muted">Defaults for new report views and opening SmartSpend.</p></div></div>
+ <label className="setting-row"><span><strong>Default reporting currency</strong><small>Changes the initial report filter, not transaction currencies or exchange rates.</small></span><select value={p.currency} onChange={e=>setPreferences({currency:e.target.value as Currency})}>{Object.keys(CURRENCY_EXPONENTS).map(c=><option key={c}>{c}</option>)}</select></label>
+ <label className="setting-row"><span><strong>Start page</strong><small>Used when opening the app without an explicit page link.</small></span><select value={p.landing} onChange={e=>setPreferences({landing:e.target.value as Preferences["landing"]})}><option value="overview">Overview</option><option value="transactions">Transactions</option><option value="analytics">Analytics</option><option value="documents">Documents</option></select></label>
+ <div className="setting-row"><span><strong>Restore defaults</strong><small>Resets appearance and browser preferences only. Financial records and sessions are unaffected.</small></span><button className="secondary" onClick={resetPreferences}>Reset preferences</button></div></div>
+ <div className="panel"><h2>Workspace privacy</h2><p>{sessionMode==="demo"?"Public shared demo. No sign-in, user isolation or privacy. Use synthetic statements only.":sessionMode==="supabase"?"Supabase authenticated identity. This is your isolated pilot workspace. Use synthetic statements only.":sessionMode==="access"?"Signed Cloudflare Access identity. This is your isolated evaluator workspace. Use synthetic statements only.":"Local-only development session."}</p>{sessionMode==="access"&&<p><a className="secondary" href="/cdn-cgi/access/logout">Sign out</a></p>}<p className="muted">Preferences are stored on this browser, not synced between devices. No third-party AI or FX service is enabled. Original statements are stored in D1. {sessionMode==="demo"?"All demo visitors can access the stored data.":"The workspace is not publicly shared."}</p></div>
+ </section>
+}

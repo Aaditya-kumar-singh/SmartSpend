@@ -1,4 +1,5 @@
 # 11 — Design system
+Personalization: src/themes.css defines five original palette token sets in both modes; src/preferences.ts validates and applies browser-local preferences, and src/settings-screen.tsx presents live choices. Explicit modes override OS mode. Forest remains the default. Graphite uses sharper corners, Sandstone editorial headings, Iris softer corners; density and desktop navigation are independent. See docs/38_PERSONALIZATION.md.
 Current visual refresh (2026-12-07): original forest-green and neutral design tokens in src/design.css, grouped navigation, consolidated metric strip, restrained borders, explicit primary/secondary/text/destructive actions, and legible native forms/tables. Original isometric SVG artwork is limited to the login/signup/recovery entry layout; no decorative dashboard gradients, glow, emoji navigation, fake financial values, external assets or new dependencies. Historical reference palette below is superseded by the implemented tokens. See docs/37_UI_REFRESH.md.
 | Token | Light | Dark |
 |---|---|---|

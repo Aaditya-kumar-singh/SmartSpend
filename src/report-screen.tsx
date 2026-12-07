@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {getPreferences} from "./preferences";
 import {SpendInsights} from "./spend-insights";
 import {FxPreview} from "./fx-preview";
 import {monthlySpendCsv} from "../shared/spend-insights";
@@ -13,7 +14,7 @@ type Tx=ExportRow&Metrics&{account_id?:string};
 type Page={version:number;rows:Tx[];next:number|null};
 type Options={accounts:{id:string;name:string;masked_identifier:string|null;currency:string;type:string}[];categories:{id:string;name:string;archived:number}[];payments:string[];currencies:string[]};
 type Filter={currency:string;from:string;to:string;account:string;category:string;type:string;payment:string;q:string;dimension:string};
-const defaultFilter:Filter={currency:"INR",from:"",to:"",account:"",category:"",type:"",payment:"",q:"",dimension:"category"};
+const defaultFilter=():Filter=>({currency:getPreferences().currency,from:"",to:"",account:"",category:"",type:"",payment:"",q:"",dimension:"category"});
 const fmt=(currency:string,v:string)=>{const [whole,fraction]=v.split(".");return currency+" "+whole!.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction===undefined?"":"."+fraction)};
 async function api<T>(path:string,signal?:AbortSignal):Promise<T>{const r=await apiFetch("/api/v1/analytics"+path,{signal,cache:"no-store"});if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string};throw Error(e.code==="STALE_SNAPSHOT"?"Ledger changed. Refresh the report before continuing.":e.code??"Report unavailable")}return r.json()}
 function params(f:Filter,extra:Record<string,string>={}){return new URLSearchParams(Object.entries({...f,...extra}).filter(([,v])=>v!=="")).toString()}
@@ -86,14 +87,14 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
  return <section aria-label={view==="transactions"?"Transaction tracker":view==="accounts"?"Account overview":"Financial report"} className="report-screen">
  {view==="accounts"?<div className="panel"><h2>Accounts</h2><p className="muted">Account identity and currency. Statement coverage does not imply a current balance.</p>{options?.accounts.map(a=><div className="document-row" key={a.id}><div className="document-name"><strong>{a.name}</strong><span className="muted">{a.type} · {a.currency}{a.masked_identifier?" · •••• "+a.masked_identifier.slice(-4):""}</span></div><a className="secondary" href="#documents">Import statement</a></div>)}{!options?.accounts.length&&<p className="empty">Create an account during document mapping.</p>}</div>:<>
  <form className="filter-bar" onSubmit={e=>{e.preventDefault();apply()}}>
- <label>Currency<select value={draft.currency} onChange={e=>change("currency",e.target.value)}>{(options?.currencies??["INR"]).map(c=><option key={c}>{c}</option>)}</select></label>
+ <label>Currency<select aria-label="Currency" value={draft.currency} onChange={e=>change("currency",e.target.value)}>{[...new Set([draft.currency,filter.currency,...(options?.currencies??[])])].map(c=><option key={c}>{c}</option>)}</select></label>
  <label>From<input type="date" value={draft.from} onChange={e=>change("from",e.target.value)}/></label><label>To<input type="date" value={draft.to} onChange={e=>change("to",e.target.value)}/></label>
  <label>Account<select value={draft.account} onChange={e=>change("account",e.target.value)}><option value="">All accounts</option>{options?.accounts.filter(a=>a.currency===draft.currency).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
  <label>Category<select value={draft.category} onChange={e=>change("category",e.target.value)}><option value="">All categories</option>{options?.categories.map(c=><option key={c.id} value={c.id}>{c.name}{c.archived?" (archived)":""}</option>)}</select></label>
  <label>Type<select value={draft.type} onChange={e=>change("type",e.target.value)}><option value="">All types</option>{transactionTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
  <label>Payment<select value={draft.payment} onChange={e=>change("payment",e.target.value)}><option value="">All methods</option>{options?.payments.map(p=><option key={p}>{p}</option>)}</select></label>
  <label>Search<input type="search" value={draft.q} maxLength={120} placeholder="Merchant or narration" onChange={e=>change("q",e.target.value)}/></label>
- <div className="filter-actions"><button className="primary">Apply filters</button><button type="button" className="text-action" onClick={()=>{setDraft(defaultFilter);setFilter({...defaultFilter})}}>Reset</button></div></form>
+ <div className="filter-actions"><button className="primary">Apply filters</button><button type="button" className="text-action" onClick={()=>{setDraft(defaultFilter());setFilter(defaultFilter())}}>Reset</button></div></form>
  {error&&<div role="alert" className="report-error">{error} <button className="secondary" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>}
  {loading&&<p role="status">Loading financial report…</p>}
  {summary&&s&&<>

@@ -2,6 +2,9 @@ import React,{useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import "./styles.css";
 import "./design.css";
+import "./themes.css";
+import {getPreferences,initializePreferences} from "./preferences";
+import {SettingsScreen} from "./settings-screen";
 import {ImportScreen} from "./import-screen";
 import {ReportScreen} from "./report-screen";
 import {ReviewScreen} from "./review-screen";
@@ -19,7 +22,7 @@ const pages=[
  ["settings","Settings","M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8","Workspace configuration and privacy."]
 ] as const;
 type View=typeof pages[number][0];
-function route():View{const hash=location.hash.slice(1);return pages.some(p=>p[0]===hash)?hash as View:"overview"}
+function route():View{const hash=location.hash.slice(1);return pages.some(p=>p[0]===hash)?hash as View:getPreferences().landing}
 function Icon({d}:{d:string}){return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>}
 function App(){
  const [view,setView]=useState<View>(route),[status,setStatus]=useState<"checking"|"ready"|"unavailable">("checking"),[menu,setMenu]=useState(false),[refresh,setRefresh]=useState(0),[sessionMode,setSessionMode]=useState<"local"|"access"|"demo"|"supabase"|null>(null),[healthError,setHealthError]=useState(""),[healthAttempt,setHealthAttempt]=useState(0);
@@ -47,7 +50,8 @@ function App(){
  <main id="main-content" tabIndex={-1} className="app-main"><div className="page-heading"><h1>{current[1]}</h1><p>{current[3]}</p></div>
  {status==="unavailable"&&<div className="panel" role="alert"><h2>Workspace unavailable</h2><p>{healthError==="AUTH_REQUIRED"?"The backend could not validate this sign-in. Sign in again using your authorized account.":healthError==="REMOTE_DISABLED"?"Remote access is not configured for this hostname.":healthError==="AUTH_PROVIDER_UNAVAILABLE"?"Sign-in verification is temporarily unavailable. Retry connection without signing out.":healthError==="WORKSPACE_CAPACITY_REACHED"?"All available pilot workspaces are in use. Your sign-in succeeded; contact the administrator to enable another workspace.":healthError==="WORKSPACE_UNAVAILABLE"?"Your sign-in succeeded, but the workspace could not be initialized. Retry connection.":healthError==="MIGRATIONS_REQUIRED"?"Database migrations are incomplete.":healthError==="DATABASE_UNAVAILABLE"?"The API could not query the database.":healthError==="CONNECTION_FAILED"?"Could not reach the readiness endpoint. Check your connection or Access session.":"The readiness check did not succeed."}</p><p className="muted">Diagnostic code: {healthError}</p><div className="document-actions"><button className="secondary" onClick={()=>setHealthAttempt(n=>n+1)}>Retry connection</button>{healthError==="AUTH_REQUIRED"&&<a className="secondary" href="/cdn-cgi/access/logout">Sign in again</a>}</div></div>}
  {sessionMode==="demo"&&<div className="demo-notice" role="note"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 11v5 M12 7v.5"/><div><strong>Public shared demo — synthetic data only.</strong><p>Anyone with this URL can view, upload, modify and export this workspace. Do not upload personal statements or sensitive information.</p></div></div>}
- {status==="ready"&&<>{["overview","analytics","transactions","accounts"].includes(view)&&<ReportScreen view={view as "overview"|"analytics"|"transactions"|"accounts"} refreshKey={refresh}/>}<ImportScreen view={view} onUpdate={()=>setRefresh(n=>n+1)}/>{view==="review"&&<ReviewScreen refreshKey={refresh} onChange={()=>setRefresh(n=>n+1)}/>}{view==="settings"&&<div className="panel"><h2>Workspace privacy</h2><p>{sessionMode==="demo"?"Public shared demo. No sign-in, user isolation or privacy. Use synthetic statements only.":sessionMode==="supabase"?"Supabase authenticated identity. This is your isolated pilot workspace. Use synthetic statements only.":sessionMode==="access"?"Signed Cloudflare Access identity. This is your isolated evaluator workspace. Use synthetic statements only.":"Local-only development session."}</p>{sessionMode==="access"&&<p><a className="secondary" href="/cdn-cgi/access/logout">Sign out</a></p>}<p className="muted">Theme follows your operating system. No third-party AI or FX service is enabled. Original statements are stored in D1. {sessionMode==="demo"?"All demo visitors can access the stored data.":"The workspace is not publicly shared."}</p></div>}</>}
+ {status==="ready"&&<>{["overview","analytics","transactions","accounts"].includes(view)&&<ReportScreen view={view as "overview"|"analytics"|"transactions"|"accounts"} refreshKey={refresh}/>}<ImportScreen view={view} onUpdate={()=>setRefresh(n=>n+1)}/>{view==="review"&&<ReviewScreen refreshKey={refresh} onChange={()=>setRefresh(n=>n+1)}/>}{view==="settings"&&<SettingsScreen sessionMode={sessionMode}/>}</>}
  </main></div></div>;
 }
+initializePreferences();
 const root=document.getElementById("root");if(!root)throw Error("Missing root");createRoot(root).render(<React.StrictMode><AuthGate><App/></AuthGate></React.StrictMode>);

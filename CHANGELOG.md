@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Personalization and theme gallery
+Five original palettes with explicit light/dark/system modes, live previews, desktop density and sidebar layout, reduced motion, reporting currency and startup route. Browser-local validated preferences survive reloads and synchronize across tabs; reset preserves unrelated storage. Typecheck, 110/110 unit tests and 65/65 isolated Chrome checks passed. Ten palette/mode combinations passed six text-contrast token pairs each. No backend or financial changes, new dependencies or migrations. See docs/38_PERSONALIZATION.md.
+
 ## 2026-12-07 — UI/UX refresh
 Redesigned login/signup/recovery with an original static isometric SVG illustration, grouped navigation, a consistent action hierarchy, consolidated report metrics, clearer income/expense chart labels, and shared responsive light/dark form and table styles. Typecheck, 110/110 units and 34/34 isolated Chrome checks passed; zero page errors, unexpected API routes or financial writes. Provider login and live financial acceptance remain separate. No new packages or migrations. See docs/37_UI_REFRESH.md.
 
