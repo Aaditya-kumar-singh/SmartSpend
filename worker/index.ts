@@ -34,7 +34,8 @@ app.use("*", async (c, next) => {
     c.header("Strict-Transport-Security","max-age=31536000");
     if(!["GET","HEAD"].includes(c.req.method)&&(c.req.header("Origin")!==cfg.origin||c.req.header("X-SmartSpend-Request")!=="1"))return c.json({code:"INVALID_ORIGIN"},403);
     const header=c.req.header("Authorization")??"";
-    const user=header.startsWith("Bearer ")?await verifySupabase(header.slice(7),cfg):null;
+    let user:Awaited<ReturnType<typeof verifySupabase>>=null;
+    try{user=header.startsWith("Bearer ")?await verifySupabase(header.slice(7),cfg):null}catch{return c.json({code:"AUTH_PROVIDER_UNAVAILABLE",message:"Sign-in verification is temporarily unavailable. Retry shortly.",mode:"supabase"},503)}
     if(!user)return c.json({code:"AUTH_REQUIRED",mode:"supabase",...(url.pathname==="/api/v1/health/ready"?{auth:{url:cfg.url,key:cfg.key}}:{})},401);
     if(!await provisionSupabase(c.env.DB,user.workspaceId))return c.json({code:"WORKSPACE_UNAVAILABLE",mode:"supabase"},503);
     c.set("workspaceId",user.workspaceId);c.set("sessionMode","supabase");return next();

@@ -1,0 +1,32 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+const origin='https://smartspend-qa-261206.kumaraaditya324.workers.dev',provider='https://hwiwfeeuvbogkvvdzfrg.supabase.co',checks=[],errors=[];
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+async function test(name,fn){try{await fn();checks.push({name,pass:true})}catch(e){checks.push({name,pass:false,error:e.message.slice(0,250)})}}
+try{
+const p=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
+let mode='duplicate',calls=0;
+await p.route('**/*',async r=>{const req=r.request(),u=new URL(req.url());if(u.origin===origin&&['GET','HEAD'].includes(req.method()))return r.continue();
+if(u.origin!==provider)return r.abort();
+const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
+if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
+if(req.method()!=='POST')return r.abort();calls++;
+if(u.pathname.endsWith('/signup')&&mode==='obfuscated')return r.fulfill({status:200,headers,json:{id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',role:'authenticated',email:'fixture@example.test',identities:[],created_at:'2026-12-01T00:00:00Z'}});
+if(u.pathname.endsWith('/recover'))return r.fulfill({status:200,headers,json:{}});
+const code=mode==='duplicate'?'email_exists':mode==='limit'?'over_request_rate_limit':mode==='unconfirmed'?'email_not_confirmed':'invalid_credentials';
+return r.fulfill({status:mode==='limit'?429:400,headers,json:{code,error_code:code,msg:'Internal provider detail should not be displayed'}});
+});
+await p.goto(origin,{waitUntil:'domcontentloaded'});await p.getByRole('heading',{name:'Welcome back'}).waitFor();
+await test('Empty and invalid email field validation without provider request',async()=>{await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.getByText('Enter your email address.',{exact:true}).waitFor();await p.getByText('Enter your password.',{exact:true}).waitFor();await p.getByLabel('Email address').fill('invalid');await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.getByText('Enter a valid email address.',{exact:true}).waitFor();assert.equal(calls,0)});
+await test('Password visibility toggle and accessible control',async()=>{await p.getByLabel('Email address').fill('fixture@example.test');await p.locator('#auth-password').fill('Test-password-123');await p.getByRole('button',{name:'Show password',exact:true}).click();assert.equal(await p.locator('#auth-password').getAttribute('type'),'text');await p.getByRole('button',{name:'Hide password',exact:true}).click();assert.equal(await p.locator('#auth-password').getAttribute('type'),'password')});
+await test('Signup confirmation and minimum length',async()=>{await p.getByRole('button',{name:'Create account',exact:true}).click();await p.locator('#auth-password').fill('short');await p.locator('#auth-confirm').fill('different');await p.getByRole('button',{name:'Create account',exact:true}).click();await p.getByText('Use at least 12 characters.',{exact:true}).waitFor();await p.getByText('Passwords do not match.',{exact:true}).waitFor();assert.equal(calls,0);await p.locator('#auth-password').fill('Test-password-123');await p.locator('#auth-confirm').fill('Test-password-123')});
+await test('Duplicate account error safe and visible',async()=>{await p.getByRole('button',{name:'Create account',exact:true}).click();await p.getByRole('alert').filter({hasText:'If you already have an account'}).waitFor();assert.equal(calls,1);assert.equal(await p.getByText('Internal provider detail should not be displayed').count(),0)});
+await test('Obfuscated signup response gives neutral email screen and cooldown',async()=>{mode='obfuscated';await p.getByRole('button',{name:'Create account',exact:true}).click();await p.getByRole('heading',{name:'Check your email'}).waitFor();assert.equal(await p.getByRole('button',{name:/Resend email in/}).isDisabled(),true);assert.equal(await p.locator('#auth-password').count(),0);await p.getByRole('button',{name:'Back to sign in',exact:true}).click()});
+await test('Invalid credentials, unverified email and rate-limit errors',async()=>{await p.locator('#auth-password').fill('Test-password-123');for(const [m,msg] of [['invalid','Invalid email or password'],['unconfirmed','Verify your email'],['limit','Too many attempts']]){mode=m;await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.getByRole('alert').filter({hasText:msg}).waitFor()}});
+await test('Forgot-password neutral feedback and no password input',async()=>{await p.getByRole('button',{name:'Forgot password?'}).click();assert.equal(await p.locator('#auth-password').count(),0);await p.getByRole('button',{name:'Send reset email'}).click();await p.getByRole('heading',{name:'Check your email'}).waitFor();await p.getByText(/If an account exists and email recovery/).waitFor()});
+await test('OAuth callback cancellation shown without raw error',async()=>{await p.goto(origin+'/auth/callback?error=access_denied&error_description=raw-internal',{waitUntil:'domcontentloaded'});await p.getByRole('alert').filter({hasText:'Google sign-in was cancelled'}).waitFor();assert.equal(await p.getByText('raw-internal',{exact:true}).count(),0)});
+await test('Signup layout at mobile and desktop without horizontal overflow',async()=>{await p.getByRole('button',{name:'Create account',exact:true}).click();for(const width of [320,390,768,1280]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));assert.ok((await p.getByRole('button',{name:'Show password',exact:true}).boundingBox()).width>=44)}});
+await p.close();
+}finally{await browser.close()}
+const report={checks,errors,passed:checks.filter(x=>x.pass).length,total:checks.length,scope:'Actual hosted frontend and read-only API bootstrap; provider error/signup/recovery responses intercepted using synthetic fixtures, no real emails/accounts/password changes.'};writeFileSync('qa-independent/hosted-auth-feedback-evidence.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(errors.length||report.passed!==9)process.exitCode=1;

@@ -15,7 +15,7 @@ const env={DB:adapter(db),APP_MODE:'supabase',SUPABASE_URL:ISS,SUPABASE_PUBLISHA
 const subA=randomUUID(),subB=randomUUID(),subC=randomUUID(),A='mock.valid.A',B='mock.valid.B',tests=[];
 const wsA='supabase-'+createHash('sha256').update(ISS+'\n'+subA).digest('hex'),wsB='supabase-'+createHash('sha256').update(ISS+'\n'+subB).digest('hex');
 const oldFetch=globalThis.fetch;let providerCalls=0;
-globalThis.fetch=async(url,opts)=>{assert.equal(url,ISS+'/auth/v1/user');assert.equal(opts.redirect,'error');assert.equal(opts.headers.apikey,KEY);providerCalls++;
+globalThis.fetch=async(url,opts)=>{assert.equal(url,ISS+'/auth/v1/user');assert.equal(opts.redirect,'manual');assert.equal(opts.headers.apikey,KEY);providerCalls++;
  const token=opts.headers.Authorization?.slice(7);let id=token===A?subA:token===B?subB:token==='mock.valid.C'?subC:null;
  if(token==='mock.unverified.A')return Response.json({id:subA,role:'authenticated',email:'test@example.test'});
  if(token==='mock.anon.A')return Response.json({id:subA,role:'authenticated',email:'test@example.test',email_confirmed_at:'2026-12-01',is_anonymous:true});
@@ -38,7 +38,8 @@ try{
  const config=await req('/health/ready',{jwt:'',status:401});assert.deepEqual(config.auth,{url:ISS,key:KEY});
  const denied=await req('/analytics/summary',{jwt:'',headers:{'X-Workspace-Id':'local-demo'},status:401});assert.equal(denied.auth,undefined);
  await req('/health/ready',{url:'https://evil.example.test',status:403});await req('/health/ready',{bindings:{...env,SUPABASE_URL:'https://evil.example.test'},status:403});
- for(const jwt of ['invalid','mock.expired.A','mock.unverified.A','mock.anon.A','mock.service.A','mock.unavailable.A'])await req('/health/ready',{jwt,status:401});
+ for(const jwt of ['invalid','mock.expired.A','mock.unverified.A','mock.anon.A','mock.service.A'])await req('/health/ready',{jwt,status:401});
+ await req('/health/ready',{jwt:'mock.unavailable.A',status:503});
  assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,0);mark('unauthenticated, invalid, unconfirmed, anonymous, service and upstream failure fail closed');
  const spec=JSON.parse(readFileSync('qa-independent/openapi.current.json','utf8'));let count=0;for(const [p,ops] of Object.entries(spec.paths))for(const [method,o] of Object.entries(ops)){if(!o.operationId)continue;await req(p.replace(/\{[^}]+\}/g,randomUUID()),{jwt:'',method:method.toUpperCase(),status:401});count++}assert.equal(count,51);mark('all 51 financial API operations deny unauthenticated access');
  assert.equal((await req('/health/ready')).mode,'supabase');assert.equal((await req('/health/ready',{jwt:B})).mode,'supabase');assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,2);assert.equal(db.prepare('SELECT count(*) n FROM categories WHERE workspace_id=?').get(wsA).n,15);await req('/health/ready',{jwt:'mock.valid.C',status:503});mark('two unique workspaces and bounded pilot capacity');

@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "Empty and invalid email field validation without provider request",
+      "pass": true
+    },
+    {
+      "name": "Password visibility toggle and accessible control",
+      "pass": true
+    },
+    {
+      "name": "Signup confirmation and minimum length",
+      "pass": true
+    },
+    {
+      "name": "Duplicate account error safe and visible",
+      "pass": true
+    },
+    {
+      "name": "Obfuscated signup response gives neutral email screen and cooldown",
+      "pass": true
+    },
+    {
+      "name": "Invalid credentials, unverified email and rate-limit errors",
+      "pass": true
+    },
+    {
+      "name": "Forgot-password neutral feedback and no password input",
+      "pass": true
+    },
+    {
+      "name": "OAuth callback cancellation shown without raw error",
+      "pass": true
+    },
+    {
+      "name": "Signup layout at mobile and desktop without horizontal overflow",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 9,
+  "total": 9,
+  "scope": "Actual hosted frontend and read-only API bootstrap; provider error/signup/recovery responses intercepted using synthetic fixtures, no real emails/accounts/password changes."
+}
