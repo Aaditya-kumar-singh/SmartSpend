@@ -73,6 +73,9 @@ AI optional and disabled; no external AI, FX or paid enrichment APIs required. D
 | Final archive | r3 source-only candidate generated via scripts/package-current-source.ps1 from reviewed commit; external manifest records exact verification; not full clean-build certification |
 | Send submission | Pending owner action; no external delivery or collaborator invite |
 
+## Native cloud build transition (2026-12-07)
+Owner chose Cloudflare Workers Builds instead of local builds or GitHub Actions. Guarded CI scripts and existing Worker name prepared; locked placeholder defaults retained; lightweight config tests passed. Current GitHub visibility is public per CLI, superseding older private labels; no visibility change performed. Cloudflare Builds API denied existing authorization (403), so dashboard GitHub authorization and first successful cloud build remain pending. See [35_CLOUDFLARE_BUILDS.md](35_CLOUDFLARE_BUILDS.md). r3 archive is the prior revision; regenerate after CI changes. No runtime deployment or database mutation in this pass.
+
 ## Next work in priority order
 1. Full authenticated synthetic import/review/reconcile/classify/report/export and two real identity isolation checks. Dedicated runner and live preflight ready; execution blocked pending two disposable confirmed QA identities. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
 2. Complete fresh clean-build/tests when RAM guard passes; installer exit was unconfirmed but current dependency tree, version/license metadata and audit verified. r3 archive is source-only; verify alongside SHA256 manifest. API/schema/diagrams updated.

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "smartspend",
+  "name": "smartspend-qa-261206",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-05",
   "workers_dev": false,

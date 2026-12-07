@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Native Cloudflare Builds preparation
+Owner selected GitHub → Workers Builds. Existing Worker name aligned in locked root config, Node version pinned, native CI gates run tests/typecheck/build and explicit guarded same-D1/Supabase deployment. Migration changes require separate review. Lightweight guard checks passed; Builds API403, dashboard GitHub authorization and first cloud build pending. Current GitHub public visibility verified; no change. No local rebuild or live deployment. See docs/35_CLOUDFLARE_BUILDS.md.
+
 ## 2026-12-07 — Authenticated acceptance preparation and current contract/diagrams
 Live auth entry6/6 repeated; preflight verified Google/email enabled and anonymous readiness401. Created safe two-disposable-account synthetic workflow runner and local secure prompt wrapper; real credentials/session test not executed. Regenerated OpenAPI with Supabase security and mode-specific responses,140 isolated financial requests,116 mocked-provider auth schema checks,62/62 observed success statuses,51 operations and zero schema gaps. Introspected all15 migrations (31 tables,45 FKs,72 triggers, integrity ok), updated architecture and rendered all eight SVGs with viewport checks. No production changes. See docs/34_AUTHENTICATED_ACCEPTANCE.md. Latest clean setup/archive still pending.
 
