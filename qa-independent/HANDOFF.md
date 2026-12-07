@@ -103,5 +103,7 @@ Read ISSUE_TRACKER.md and SUBMISSION_EVIDENCE_MATRIX.md first: 26 consolidated Q
 
 - **Dec 7 technical documentation:** eight source-derived SVGs generated from architecture and current schema, 31 tables and 45 FKs; all 8 rendered in Chrome without out-of-viewport text. Updated evaluator, architecture, checklist and README. Git baseline and refreshed release archive use explicit allowlist; no remote configured. Do not include recovery dumps, release folders or private records in Git. See diagrams/README.md and diagram-render-verification.json.
 
+- **GitHub/dependency release Dec7:** private repo https://github.com/Aaditya-kumar-singh/SmartSpend created, initial210-file SHA verified. Two isolated clean installs printed190 packages but timed out before exit; npm ls0, 91/91, first Vite0, second Vite output10 identical artifacts. All183 missing exact registry metadata restored, no version/edge changes, npm audit0 reported vulnerabilities. 307-entry license inventory, 196 installed exact versions,16 missing root notice exceptions; THIRD_PARTY_NOTICES.md. No redeploy, no real data. See audit-reports/dependency-release-2026-12-07.md.
+
 ## Coordination
 Keep remote locked, synthetic data only, no paid activation or unrelated DB reuse. Resolve gaps within appropriate roadmap stages; record actual fixes/tests in normal verification docs and changelog. No application changes requested from independent QA. User must direct the other chat to read this file; saving it does not send a notification.

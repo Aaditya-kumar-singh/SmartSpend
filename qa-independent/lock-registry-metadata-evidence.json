@@ -1,0 +1,7 @@
+{
+  "expected": 183,
+  "attempted": 183,
+  "verified": 183,
+  "failures": [],
+  "scope": "Official registry exact-version dist metadata only; does not install, modify dependencies, or verify tarballs already installed."
+}
