@@ -49,6 +49,24 @@ test("filtered reports, split refund inheritance, versioned exports and responsi
  const [csv]=await Promise.all([page.waitForEvent("download"),ui.getByRole("button",{name:"Export CSV"}).click()]);const csvPath=await csv.path();expect(csvPath).not.toBeNull();
  const parsed=Papa.parse<Record<string,string>>((await readFile(csvPath!,"utf8")).replace(/^\uFEFF/,""),{header:true});expect(parsed.data).toHaveLength(5);expect(parsed.data.find(r=>r.Description?.includes("=1+1"))?.Description).toBe("'=1+1 "+tag);
  const [xlsx]=await Promise.all([page.waitForEvent("download"),ui.getByRole("button",{name:"Export Excel"}).click()]);const xlsxPath=await xlsx.path();const book=XLSX.read(await readFile(xlsxPath!),{type:"buffer"});const sheet=book.Sheets.Transactions!;expect(XLSX.utils.sheet_to_json(sheet)).toHaveLength(5);expect(Object.values(sheet).some(v=>v&&typeof v==="object"&&"f" in v)).toBe(false);expect(book.SheetNames).toContain("Report scope");
+ await page.goto("/#analytics",{waitUntil:"domcontentloaded",timeout:30000});
+ const analytics=page.getByRole("region",{name:"Financial report"});
+ await analytics.getByLabel("Account",{exact:true}).selectOption(accountId);
+ await analytics.getByRole("button",{name:"Apply filters"}).click();
+ await expect(analytics.getByText("1–5 of 5")).toBeVisible();
+ const [monthly]=await Promise.all([page.waitForEvent("download"),analytics.getByRole("button",{name:"Download monthly report"}).click()]);
+ const monthlyRows=Papa.parse<Record<string,string>>((await readFile((await monthly.path())!,"utf8")).replace(/^\uFEFF/,""),{header:true}).data;
+ expect(monthlyRows.find(r=>r.Month==="2026-10")?.["Net expenses"]).toBe("-140.00");
+ await analytics.getByRole("button",{name:"Analyze filtered history"}).click();
+ await expect(analytics.getByRole("heading",{name:"Possible recurring payments (0)"})).toBeVisible();
+ await analytics.getByLabel("Historical rate source").fill("Synthetic test rates");
+ await analytics.getByLabel("Historical rates (date, rate per line)").fill("2026-09-01,1");
+ await analytics.getByRole("button",{name:"Calculate conversion"}).click();
+ await expect(analytics.getByText(/No converted totals: missing rates/)).toBeVisible();
+ await analytics.getByLabel("Historical rates (date, rate per line)").fill("2026-09-01,1\n2026-09-02,1\n2026-10-01,1\n2026-10-02,1\n2026-10-04,1");
+ await analytics.getByRole("button",{name:"Calculate conversion"}).click();
+ await expect(analytics.getByText("USD 160.00",{exact:true})).toBeVisible();
+ await expect(analytics.getByText("USD 500.00",{exact:true})).toBeVisible();
  await page.goto("/#overview",{waitUntil:"domcontentloaded",timeout:30000});await expect(page.getByRole("region",{name:"Financial report"}).getByText("Income less expenses",{exact:true})).toBeVisible();
  await page.screenshot({path:"test-results/stage6-desktop.png",fullPage:true});
  for(const width of [1024,768,360]){await page.setViewportSize({width,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)}

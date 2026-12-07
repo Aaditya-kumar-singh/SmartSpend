@@ -39,13 +39,13 @@ No major mandatory feature is known missing. This does not mean every mandatory 
 ## Optional features (p.7)
 | Bonus | Status |
 |---|---|
-| R15 recurring subscriptions/payments | Pending |
+| R15 recurring subscriptions/payments | Implemented locally; browser/hosted acceptance pending |
 | R15 merchant alias normalization | Implemented / verified |
-| R15 explainable unusual spending | Pending |
+| R15 explainable unusual spending | Implemented locally; browser/hosted acceptance pending |
 | R15 monthly financial summaries | Implemented / verified (monthly grouping) |
 | R15 custom categories/rules | Implemented / verified |
-| R16 multiple currencies with explicit FX | Separate currencies verified; FX conversion pending |
-| R17 downloadable monthly spend reports | Partial — date-scoped CSV/XLSX and monthly grouping available; dedicated monthly report not implemented |
+| R16 multiple currencies with explicit FX | Manual exact-date preview implemented locally; no automatic rates or consolidation |
+| R17 downloadable monthly spend reports | Dedicated monthly summary CSV implemented locally; browser/hosted acceptance pending |
 AI optional and disabled; no external AI, FX or paid enrichment APIs required. Demo recording optional; written walkthrough exists.
 
 

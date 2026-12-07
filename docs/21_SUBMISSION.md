@@ -30,14 +30,14 @@ Seven-file hosted workflow: 462 requests, 246 raw records, 218 approved, 10 over
 ## Optional improvements (assignment section7; not required)
 | Bonus | Current status |
 |---|---|
-| Recurring subscriptions and recurring payments | Pending — next bonus implementation |
+| Recurring subscriptions and recurring payments | Implemented locally; hosted acceptance pending |
 | Merchant alias normalization | Implemented |
-| Unusual spending with explanations | Pending |
+| Unusual spending with explanations | Implemented locally; hosted acceptance pending |
 | Monthly financial summaries | Implemented |
 | User-defined categories and categorization rules | Implemented |
-| Multiple currencies with explicit exchange-rate handling | Partial — separate currencies verified, FX pending |
-| Downloadable monthly spend reports | Partial — filtered CSV/XLSX available, dedicated monthly report pending |
+| Multiple currencies with explicit exchange-rate handling | Implemented locally — manual historical FX preview; no automated rate retrieval or consolidation |
+| Downloadable monthly spend reports | Implemented locally — monthly summary CSV; hosted acceptance pending |
 
-Recurring subscriptions/payments, explainable unusual spending, explicit exchange-rate conversion and dedicated monthly report remain pending/partial. Merchant aliases, monthly grouping, user categories/rules and separate currencies already implemented. Authentication itself is optional in the rubric; branded SMTP is additional. Resource limits, recovery, accessibility and operational security are separate hardening gates. No paid service authorized.
+Recurring subscriptions/payments, explainable unusual spending, manual exact-date FX conversion and dedicated monthly report are implemented locally. 110 unit tests, typecheck, 13 schema checks and nine mocked authentication/isolation groups passed. Hosted acceptance remains pending; see [bonus verification](36_BONUS_ACCEPTANCE.md). Merchant aliases, monthly grouping, user categories/rules and separate currencies already implemented. Authentication itself is optional in the rubric; branded SMTP is additional. Resource limits, recovery, accessibility and operational security are separate hardening gates. No paid service authorized.
 
 Evaluation weights: parsing20%, normalization15%, categorization15%, analytics15%, reconciliation15%, API10%, UX5%, quality/docs5%; not an earned score.

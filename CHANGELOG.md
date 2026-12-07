@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Spending insights, monthly reports and historical FX
+Implemented read-only weekly/monthly purchase pattern suggestions, explainable unusual purchases, dedicated monthly summary CSV, and manual historical FX preview/export using exact BigInt arithmetic and per-transaction half-even rounding. No new dependencies, migrations or paid services. Typecheck, 110/110 unit tests, 13/13 schema checks, 9/9 mocked-provider auth groups and live auth preflight passed. Browser integration checks added; Playwright refused to start because two test URLs were reported already in use. Hosted acceptance remains open. See docs/36_BONUS_ACCEPTANCE.md.
+
 ## 2026-12-07 — Assignment readiness after first cloud build
 Rechecked all nine pages of the original rubric. First Workers Builds check completed successfully for5703879; active Workera83a50b8 retains same D1 and Supabase project. Anonymous main readiness401, evaluator200/demo, fresh financial15/15 via29 read-only GETs. Public GitHub access verified without credentials; actual evaluator handoff pending, no invite required. Synchronized requirements, acceptance and submission documents, distinguishing mandatory delivery from optional authentication and bonus features. Detailed build logs not accessible; no new individual cloud test counts claimed. No local rebuild or financial writes.
 

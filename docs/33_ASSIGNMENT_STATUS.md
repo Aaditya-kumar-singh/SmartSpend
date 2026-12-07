@@ -42,13 +42,13 @@ Parser registry/browser extraction separated from Hono APIs; chunked resumable p
 ## Optional features (p.7)
 | Bonus | Status |
 |---|---|
-| R15 recurring subscriptions/payments | Pending |
+| R15 recurring subscriptions/payments | Implemented locally — weekly/monthly purchase patterns; browser/hosted acceptance pending |
 | R15 merchant alias normalization | Implemented / verified |
-| R15 explainable unusual spending | Pending |
+| R15 explainable unusual spending | Implemented locally — prior merchant/account median comparison; browser/hosted acceptance pending |
 | R15 monthly financial summaries | Implemented / verified (monthly grouping) |
 | R15 custom categories/rules | Implemented / verified |
-| R16 multiple currencies with explicit FX | Separate currencies verified; FX conversion pending |
-| R17 downloadable monthly spend reports | Partial — date-scoped CSV/XLSX and monthly grouping available; dedicated monthly report not implemented |
+| R16 multiple currencies with explicit FX | Implemented locally — exact-date user-supplied rate preview and CSV; automated rates and consolidated multi-currency totals not implemented |
+| R17 downloadable monthly spend reports | Implemented locally — dedicated filtered monthly summary CSV; browser/hosted acceptance pending |
 AI optional and disabled; no external AI, FX or paid enrichment APIs required. Demo recording optional; written walkthrough exists.
 
 ## Current hosted evidence and authentication
@@ -80,7 +80,7 @@ Owner chose Cloudflare Workers Builds rather than local builds or GitHub Actions
 1. Mandatory final handoff (assignment sections 4 and 11): share public repository URL, clear setup, hosted synthetic demo, sample inputs/outputs and limitations with evaluator. No missing major core feature identified. Written walkthrough satisfies optional recording/walkthrough suggestion; do not delay submission for extra polish. R13 stays partial until actual handoff.
 2. Owner-added authentication acceptance: full authenticated synthetic import/review/reconcile/classify/report/export and two-real-identity isolation. Runner and preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md). Auth is optional in original section3, not a mandatory assignment blocker.
 3. Operational release verification: first native cloud build passed at GitHub-check/deployment scope. Inspect per-step cloud logs to confirm clean install and individual tests; no local production rebuild required. Refresh supplementary ZIP/manifest from reviewed HEAD. Formal OpenAPI conformance is an additional quality check, not required by rubric.
-4. Optional bonus implementation order (assignment section7, p.7): recurring subscriptions/payments → unusual spending with explainable flags → dedicated downloadable monthly spend reports → explicit FX handling. Merchant aliases, monthly summaries and custom rules/categories already implemented; multiple currencies are separately aggregated without FX. Each bonus needs focused tests, no financial mutation from suggestions, cloud deployment and status/evidence update.
+4. Optional bonus acceptance (assignment section7, p.7): all four previously missing bonus areas now have local implementations. Verify browser interaction, cloud build/deployment and current hosted scope. FX is a manual historical-rate preview of one source currency, not automated consolidation. See [36_BONUS_ACCEPTANCE.md](36_BONUS_ACCEPTANCE.md).
 5. Separate owner-added enhancements: branded SMTP, actual email recovery, post-auth CPU/D1 scale/abuse, session/revocation/retention, remote recovery and accessibility. No claim of unrestricted production acceptance.
 
 ## Evaluation weights (pp.5–6)
