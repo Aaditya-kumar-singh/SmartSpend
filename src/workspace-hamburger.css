@@ -5,6 +5,7 @@
 .hamburger-drawer[open]{animation:hamburger-enter .2s ease-out}
 @keyframes hamburger-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 .hamburger-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 16px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.hamburger-brand{display:flex;align-items:center;gap:10px;min-width:0}.hamburger-brand .brand-mark{flex:none}
 .hamburger-heading strong{font-size:calc(17px * var(--type-scale,1));color:var(--fg)}
 .hamburger-heading h2{font-size:calc(12px * var(--type-scale,1));color:var(--muted);margin:3px 0 0;font-weight:500}
 .hamburger-drawer nav{display:grid;gap:16px}
