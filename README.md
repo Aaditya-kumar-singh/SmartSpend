@@ -18,7 +18,7 @@ SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledg
 | Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
 | Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
 | Explore additional insights | Recurring-purchase suggestions, unusual-spending explanations and manually supplied historical FX previews |
-| Personalize | Five palettes, light/dark/system modes, six font-family presets, four text scales, four font-weight profiles, density, collapsible navigation, keyboard shortcuts and reduced-motion support |
+| Personalize | Five palettes, light/dark/system modes, six font-family presets, four text scales, four font-weight profiles, density, macOS-style dock or optional icon rail, keyboard shortcuts and reduced-motion support |
 | Manage your profile | Supabase email/Google sign-in, editable display name, password recovery and account-menu sign-out |
 
 ## Try the project
@@ -80,7 +80,7 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 |---|---:|---|
 | TypeScript | Pass | Current application source |
 | Unit tests | 117/117 | Eleven test files |
-| Browser regression | 92/92 | Isolated Chrome; typography, synthetic fixtures and mocked API/auth responses |
+| Browser regression | 93/93 | Isolated Chrome; macOS-style dock, typography, synthetic fixtures and mocked API/auth responses |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |

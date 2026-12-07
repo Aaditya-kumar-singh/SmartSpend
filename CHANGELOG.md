@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — macOS-style workspace dock
+Replaced default sidebar navigation with an original, theme-aware frosted-glass dock for all ten routes, with proximity magnification, active indicators, keyboard tooltips, mobile touch layout and reduced-motion fallback. Existing account menu and optional icon rail remain. TypeScript, 117/117 unit tests and 93/93 isolated Chrome checks passed. No new dependencies or backend changes. See docs/45_WORKSPACE_DOCK.md.
+
 ## 2026-12-08 — Global typography
 Added six font-family presets, four text scales and four weight profiles, a live preview and typography-only reset in Workspace Settings. Interface typography uses shared CSS tokens and validated browser-local preferences; existing default hierarchy, responsive layout, cross-tab sync and auth entry are retained. TypeScript, 117 unit tests and 92 isolated Chrome checks passed. No new dependencies or remote fonts.
 

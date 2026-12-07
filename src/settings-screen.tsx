@@ -14,7 +14,7 @@ export function SettingsScreen({sessionMode}:{sessionMode:"local"|"access"|"demo
  <fieldset><legend>Color theme</legend><div className="theme-grid">{palettes.map(t=>{const [bg,surface,primary]=t[mode];return <label key={t.id} className="theme-option"><div className="theme-preview" aria-hidden="true" style={{background:bg}}><div className="theme-preview-sidebar" style={{background:surface}}>{[0,1,2,3,4].map(i=><i key={i} style={{background:primary,opacity:i===1?1:.35}}/>)}</div><div className="theme-preview-main"><b style={{background:primary}}/><div>{[0,1].map(i=><span key={i} style={{background:surface}}/>)}</div><div><span style={{background:primary}}/><span style={{background:surface}}/></div></div></div><span><input type="radio" name="palette" aria-label={t.name} checked={p.palette===t.id} onChange={()=>setPreferences({palette:t.id})}/>{t.name}</span><small>{t.description}</small></label>})}</div></fieldset>
  <Choices field="mode" label="Color mode" options={[["system","System"],["light","Light"],["dark","Dark"]]}/>
  <Choices field="density" label="Desktop spacing" options={[["comfortable","Comfortable"],["compact","Compact"],["spacious","Spacious"]]}/>
- <Choices field="navigation" label="Desktop navigation" options={[["full","Full sidebar"],["rail","Icon rail"]]}/>
+ <Choices field="navigation" label="Desktop navigation" options={[["full","macOS-style dock"],["rail","Icon rail"]]}/>
  <Choices field="motion" label="Motion" options={[["system","Follow system"],["reduce","Reduce motion"]]}/>
  </div>
  <div className="panel typography-settings"><div className="settings-heading"><div><h2>Typography</h2><p className="muted">Choose how text looks across SmartSpend, including sign-in, navigation, reports and forms.</p></div></div>

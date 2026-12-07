@@ -47,7 +47,7 @@ try{
   for(const [id,title] of [["overview","Overview"],["transactions","Transactions"],["analytics","Analytics"],["accounts","Accounts"],["documents","Documents"],["review","Review"],["reconciliation","Reconciliation"],["rules","Rules & categories"],["settings","Settings"],["profile","Profile"]]){
    await check("screen "+theme+" "+id,async()=>{await q.setViewportSize({width:1440,height:900});await q.locator('#workspace-navigation nav a[href="#'+id+'"]').click();await q.getByRole("heading",{name:title,level:1,exact:true}).waitFor();await q.waitForTimeout(180);for(const width of [320,390,768,1440])await layout(q,width);if(["overview","analytics","documents"].includes(id)){await q.screenshot({path:out+"/"+id+"-desktop-"+theme+".png",fullPage:true});await layout(q,390);await q.screenshot({path:out+"/"+id+"-mobile-"+theme+".png",fullPage:true})}})
   }
-  await check("mobile navigation "+theme,async()=>{await layout(q,390);await q.getByRole("button",{name:"Toggle navigation"}).click();await q.locator("#workspace-navigation").getByRole("link",{name:"Transactions",exact:true}).click();await q.getByRole("region",{name:"Transaction tracker"}).waitFor();assert.equal(await q.getByRole("button",{name:"Toggle navigation"}).getAttribute("aria-expanded"),"false")});
+  await check("mobile navigation "+theme,async()=>{await layout(q,390);await q.locator("#workspace-navigation").getByRole("link",{name:"Transactions",exact:true}).click();await q.getByRole("region",{name:"Transaction tracker"}).waitFor();assert.equal(await q.locator(".dock-link[aria-current=page]").getAttribute("href"),"#transactions")});
   await q.close()
  }
  const q=await pageFor(false,"light");await q.goto(url+"#settings");await q.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
@@ -72,7 +72,7 @@ try{
  await check("density navigation and motion controls",async()=>{
   const padding=()=>q.locator(".app-main").evaluate(el=>getComputedStyle(el).paddingTop);
   await q.getByRole("radio",{name:"Compact",exact:true}).check();assert.equal(await padding(),"20px");await q.getByRole("radio",{name:"Spacious",exact:true}).check();assert.equal(await padding(),"40px");
-  await q.getByRole("radio",{name:"Icon rail",exact:true}).check();assert.equal(Math.round((await q.locator(".sidebar").boundingBox()).width),68);await q.getByRole("radio",{name:"Full sidebar",exact:true}).check();assert.equal(Math.round((await q.locator(".sidebar").boundingBox()).width),240);
+  await q.getByRole("radio",{name:"Icon rail",exact:true}).check();assert.equal(Math.round((await q.locator(".sidebar").boundingBox()).width),68);await q.getByRole("radio",{name:"macOS-style dock",exact:true}).check();assert.ok(await q.locator(".workspace-dock").isVisible());
   await q.getByRole("radio",{name:"Icon rail",exact:true}).check();await q.emulateMedia({reducedMotion:"no-preference"});await q.getByRole("radio",{name:"Reduce motion",exact:true}).check();assert.equal(await attr("motion"),"reduce");assert.equal(await q.getByRole("button",{name:"Reset preferences"}).evaluate(el=>getComputedStyle(el).transitionDuration),"0s");
  });
  await check("saved preferences report currency and start page",async()=>{
@@ -158,7 +158,7 @@ try{
   await p.mouse.move(b.x+b.width*.8,b.y+b.height*.5);await p.waitForFunction(()=>parseFloat(document.querySelector(".metric").style.getPropertyValue("--cursor-x"))>65);assert.ok((await metric.evaluate(el=>getComputedStyle(el).backgroundImage)).includes("radial-gradient"));
   const after=await metric.boundingBox();assert.equal(after.width,b.width);assert.equal(after.x,b.x);
   const chart=p.getByRole("button",{name:"Inspect 2026-11",exact:true});await chart.scrollIntoViewIfNeeded();await chart.hover();await p.waitForFunction(()=>document.querySelector('[aria-label="Inspect 2026-11"]').dataset.pointerActive==="true");assert.equal(await metric.getAttribute("data-pointer-active"),null);await chart.click();await p.getByRole("region",{name:"Selected chart details"}).waitFor();
-  const nav=p.locator('#workspace-navigation nav a[href="#settings"]');await nav.hover();await p.waitForFunction(()=>document.querySelector('#workspace-navigation nav a[href="#settings"]').dataset.pointerActive==="true");await nav.click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  const nav=p.locator('#workspace-navigation nav a[href="#settings"]');await nav.hover();await p.waitForFunction(()=>parseFloat(document.querySelector('#workspace-navigation nav a[href="#settings"]').style.getPropertyValue("--dock-scale"))>1.4);await nav.click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
   const theme=p.locator(".theme-option").first();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
   await p.getByRole("radio",{name:"Reduce motion",exact:true}).check();await p.waitForFunction(()=>!document.querySelector("[data-pointer-active]"));await theme.hover();assert.equal(await theme.getAttribute("data-pointer-active"),null);
   await p.getByRole("radio",{name:"Follow system",exact:true}).check();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
@@ -260,8 +260,24 @@ try{
   await w.goto(url+"#rules");await w.getByText("First record",{exact:false}).first().waitFor();await w.getByLabel("Narration pattern").fill("First record");await w.getByText(/1 matching transaction on current page/).waitFor();await w.getByLabel("Narration pattern").fill("no match");await w.getByText(/0 matching transactions on current page/).waitFor();await layout(w,390);
  });
  await w.close();
+ await check("macOS dock routes, proximity, history, motion and mobile",async()=>{
+  const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");
+  const nav=p.getByRole("navigation",{name:"Main navigation"});
+  await nav.getByRole("link",{name:"Overview",exact:true}).waitFor();assert.equal(await nav.getByRole("link").count(),10);
+  const a=nav.getByRole("link",{name:"Analytics",exact:true}),neighbor=nav.getByRole("link",{name:"Transactions",exact:true});
+  const before=await a.boundingBox();await a.hover();await p.waitForFunction(()=>parseFloat(document.querySelector('.dock-link[href="#analytics"]').style.getPropertyValue("--dock-scale"))>1.4);
+  assert.ok(await neighbor.evaluate(el=>parseFloat(el.style.getPropertyValue("--dock-scale"))>1));assert.deepEqual(await a.boundingBox(),before);
+  await p.screenshot({path:out+"/dock-hover.png"});await a.click();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();assert.equal(await a.getAttribute("aria-current"),"page");
+  await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();
+  await p.goBack();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();assert.equal(await a.getAttribute("aria-current"),"page");
+  await nav.getByRole("link",{name:"Settings",exact:true}).click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  await p.getByRole("radio",{name:"Reduce motion",exact:true}).check();await a.hover();assert.equal(await a.locator(".dock-tile").evaluate(el=>getComputedStyle(el).transform),"none");
+  await layout(p,320);assert.ok(await nav.evaluate(el=>[...el.querySelectorAll("a")].every(a=>{const b=a.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})));
+  await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();await p.screenshot({path:out+"/dock-mobile.png"});await p.close();
+ });
  await check("sidebar GooeyNav effect across groups, history and motion fallback",async()=>{
   const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");
+  await p.goto(url+"#settings");await p.getByRole("radio",{name:"Icon rail",exact:true}).check();await p.goto(url+"#overview");
   const nav=p.getByRole("navigation",{name:"Main navigation"}),layer=nav.locator(".sidebar-gooey-layer");
   await p.waitForFunction(()=>document.querySelector(".sidebar-gooey")?.dataset.gooeyReady==="true");
   assert.equal(await p.locator(".app-main nav").count(),0);assert.equal(await nav.getByRole("link").count(),10);
