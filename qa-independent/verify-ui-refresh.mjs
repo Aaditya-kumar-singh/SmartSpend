@@ -250,6 +250,15 @@ try{
   await p.getByLabel("Search accounts").fill("not found");await p.getByText("No accounts match these filters.").waitFor();await p.getByRole("button",{name:"Clear filters"}).click();await p.getByText("Fixture savings",{exact:true}).waitFor();await p.getByLabel("Filter by type").selectOption("card");await p.getByText("No accounts match these filters.").waitFor();await p.getByRole("button",{name:"Clear filters"}).click();await p.getByLabel("Filter by currency").selectOption("INR");await p.getByText("Fixture savings",{exact:true}).waitFor();
   await p.reload();await p.getByText("Fixture savings",{exact:true}).waitFor();await layout(p,390);await layout(p,1440);await p.screenshot({path:out+"/accounts-desktop.png"});await p.close();
  });
+ await check("account metadata edit, stale rejection, refresh and persistence",async()=>{
+  const p=await pageFor(false,"dark");let account={id:acct,name:"Original fixture",institution:"Fixture bank",currency:"INR",type:"bank",masked_identifier:"1234",owner_confirmed:1,revision:1},patches=0;
+  await p.route("**/api/v1/ledger/accounts",r=>r.fulfill({json:{accounts:[account]}}));
+  await p.route("**/api/v1/ledger/accounts/"+acct,async r=>{assert.equal(r.request().method(),"PATCH");assert.equal(r.request().headers()["x-smartspend-request"],"1");const body=r.request().postDataJSON();patches++;assert.deepEqual(Object.keys(body).sort(),["institution","name","reason","revision"]);assert.equal(body.revision,account.revision);if(patches===1){account={...account,revision:2};return r.fulfill({status:409,json:{code:"ACCOUNT_STALE"}})}account={...account,name:body.name,institution:body.institution,revision:account.revision+1};return r.fulfill({json:{account,changed:true}})});
+  await p.goto(url+"#accounts");const edit=p.getByRole("button",{name:"Edit Original fixture",exact:true});await edit.click();const dialog=p.getByRole("dialog",{name:"Edit account details"});await dialog.waitFor();await p.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+  await edit.click();await dialog.getByLabel("Account name",{exact:true}).fill("Renamed fixture");await dialog.getByRole("button",{name:"Save changes"}).click();assert.equal(patches,0);
+  await dialog.getByLabel("Reason for edit").fill("Correct display label");await dialog.getByRole("button",{name:"Save changes"}).click();await dialog.getByRole("alert").waitFor();assert.equal(patches,1);
+  await dialog.getByRole("button",{name:"Close",exact:true}).click();await dialog.waitFor({state:"hidden"});await edit.click();await dialog.getByLabel("Account name",{exact:true}).fill("Renamed fixture");await dialog.getByLabel("Institution",{exact:true}).fill("Updated bank");await dialog.getByLabel("Reason for edit").fill("Correct display label");await layout(p,320);await dialog.getByRole("button",{name:"Save changes"}).click();await dialog.waitFor({state:"hidden"});await p.getByText("Renamed fixture",{exact:true}).waitFor();assert.equal(patches,2);await p.reload();await p.getByText("Renamed fixture",{exact:true}).waitFor();await p.getByText(/Updated bank.*INR.*1234/).waitFor();await layout(p,1440);await p.close();
+ });
  await check("populated document workbench and live mapping sample",async()=>{
   const doc={...payloads["/documents"].documents[0],status:"needs_mapping"};
   const makeRow=(id,cells,i)=>({id,cells,locator:{kind:"csv",record:i,offset:i*100,end:i*100+50},issues:[],disposition:"pending"});
@@ -316,7 +325,7 @@ try{
   const nav=p.getByRole("navigation",{name:"Main navigation"}),layer=nav.locator(".sidebar-gooey-layer");
   await p.waitForFunction(()=>document.querySelector(".sidebar-gooey")?.dataset.gooeyReady==="true");
   assert.equal(await p.locator(".app-main nav").count(),0);assert.equal(await nav.getByRole("link").count(),10);
-  const aligned=()=>nav.evaluate(el=>{const a=el.querySelector('a[aria-current="page"]').getBoundingClientRect(),r=el.querySelector(".sidebar-gooey-pill").getBoundingClientRect();return Math.abs(a.x-r.x)<1&&Math.abs(a.y-r.y)<1&&Math.abs(a.width-r.width)<1&&Math.abs(a.height-r.height)<1});
+  const aligned=async()=>{await p.waitForFunction(()=>{const el=document.querySelector('.sidebar-gooey'),a=el?.querySelector('a[aria-current="page"]'),r=el?.querySelector('.sidebar-gooey-pill');if(!a||!r||el.querySelector('.sidebar-gooey-layer')?.dataset.animating)return false;const x=a.getBoundingClientRect(),y=r.getBoundingClientRect();return Math.abs(x.x-y.x)<1&&Math.abs(x.y-y.y)<1&&Math.abs(x.width-y.width)<1&&Math.abs(x.height-y.height)<1});return true};
   assert.ok(await aligned());
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();await p.getByRole("heading",{name:"Analytics",level:1}).waitFor();assert.equal(await nav.getByRole("link",{name:"Analytics",exact:true}).getAttribute("aria-current"),"page");
   await p.waitForFunction(()=>document.querySelector(".sidebar-gooey-layer")?.dataset.animating==="true");assert.equal(await layer.locator("circle").count(),15);

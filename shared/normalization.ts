@@ -18,6 +18,8 @@ export const mappingSchema=z.object({
 export type MappingConfig=z.infer<typeof mappingSchema>;
 export const accountSchema=z.object({name:z.string().trim().min(1).max(80),institution:z.string().trim().min(1).max(80),type:z.enum(["bank","card","cash","wallet","gateway"]),currency:currencySchema,maskedIdentifier:z.string().regex(/^\d{4}$/).optional(),ownerConfirmed:z.literal(true)}).strict();
 export type Account={id:string;name:string;institution:string;type:string;currency:string;masked_identifier:string|null;owner_confirmed:number};
+export type VersionedAccount=Account&{revision:number};
+export const accountEditSchema=z.object({revision:z.number().int().positive().max(Number.MAX_SAFE_INTEGER-1),name:z.string().trim().min(1).max(80),institution:z.string().trim().min(1).max(80),reason:z.string().trim().min(3).max(300)}).strict();
 export type Normalized={disposition:"candidate"|"metadata"|"invalid";date?:string;description?:string;amount?:string;reference?:string|null;balance?:string;reason?:string};
 const symbols:Record<string,string>={INR:"₹",USD:"$",EUR:"€",GBP:"£",JPY:"¥"};
 export function sourceMoney(input:string,currency:string,grouping:MappingConfig["grouping"]):bigint{

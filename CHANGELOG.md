@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Safe account metadata editing
+Added account name/institution edit with required reason, expected revision, workspace-scoped authorization, atomic audit and report snapshot invalidation. Financial identity and linked records remain immutable. Updated runtime-reviewed API contract (52 operations, 63 observed success statuses). TypeScript, 117 units, 13 schema checks, 10 mocked auth groups and 96 browser checks passed after fixing an unrelated animation assertion's timing. Archival requires separately reviewed schema deployment.
+
 ## 2026-12-08 — Direct account management
 Added direct account creation, list search and type/currency filtering, masked identifier, ownership validation, explicit loading/retry/empty states and a reusable account dialog for document mapping. Same-ID retry preserves backend idempotency. 95/95 isolated browser checks, 117 units, 13 SQLite schema checks, nine mocked auth/isolation groups and 15/15 hosted read-only checks on retry. No schema or API changes. Account metadata editing/archival and pagination remain separately scoped.
 

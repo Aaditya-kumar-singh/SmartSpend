@@ -4,7 +4,7 @@
 
 Accounts now has a dedicated Add account action, loading/error/retry states, explicit empty state, and search by account name, institution or masked identifier with type/currency filters. A shared dialog is used by Accounts and document mapping. Supported types: bank, credit card, cash, wallet and payment gateway; supported currencies come from the existing contract. Optional identifier is restricted to four digits. Ownership must be explicitly confirmed. The existing authenticated GET/POST ledger accounts routes are reused; same-request retries reuse the client UUID and the server returns the existing identical account or a conflict. Successful creation refreshes Accounts and auto-selects the new account when created from mapping. No bank connection or fabricated balances. Direct creation on the new Accounts screen is disabled for the shared public evaluator; this is a UI restriction, not a change to the public demo's mutation permissions.
 
-No schema, endpoint, dependency or production financial data change. Account name/institution editing, archiving, merging, deletion, currency/type changes are not implemented. These require separately reviewed safeguards for linked sources, account identity, audit and versioned reports. Existing account list APIs are limited to 200 results; the UI now discloses that boundary but does not implement server pagination.
+No schema, endpoint, dependency or production financial data change. Account name/institution editing was added in the subsequent update; archiving, merging, deletion and currency/type changes are not implemented. These require separately reviewed safeguards for linked sources, account identity, audit and versioned reports. Existing account list APIs are limited to 200 results; the UI now discloses that boundary but does not implement server pagination.
 
 ## Verified
 
@@ -14,11 +14,16 @@ No schema, endpoint, dependency or production financial data change. Account nam
 - Separate hosted public evaluator read-only: 15/15 financial checks across 29 GET requests on retry; first pass 14/15 due to a fetch failure in currency separation. No financial writes. Main auth preflight: expected anonymous 401; email and Google enabled; signup enabled. No disposable real sessions acquired.
 - Previous application revision 37c13a0 had a successful native Cloudflare build. New revision deployment is a separate gate.
 
+## Follow-up: account metadata editing
+
+Added a dedicated Edit dialog and PATCH /api/v1/ledger/accounts/{id}. Only the account display name and institution can change; required reason, expected revision, workspace scope, atomic audit, and ledger version increment protect concurrent reports. No-op updates do not increment revision or produce duplicate audit events; stale edits return 409. The public demo cannot edit account metadata. Currency, type, identifiers, ownership and existing statement/transaction links are immutable. No schema change or new dependencies. Latest: 96/96 isolated browser checks, 117/117 unit tests, 13/13 SQLite schema checks, 10/10 mocked-provider auth/isolation groups, 52/52 runtime-reviewed API operations and 63/63 successful status schemas; 141 synthetic financial requests and 118 mocked authentication checks. Production deployment and live signed-in workflow remain separate.
+
 ## Remaining work and priority
 
 | Priority | Item | Status / next action |
 |---|---|---|
-| P1 | Account metadata editing and archival | No update/archive API; implement revision-checked, workspace-scoped audited metadata changes. Preserve currency/type and linked evidence. No destructive deletion by default. |
+| P1 | Account metadata editing | Implemented; revision-checked PATCH, audit and ledger snapshot invalidation; isolated tests passed. |
+| P1 | Account archival | Pending; separately reviewed schema migration required. Preserve currency/type and linked evidence. No destructive deletion by default. |
 | P1 | Account-list completeness | GET ledger/accounts and analytics/options cap results at 200; design bounded pagination and matching selector behavior. |
 | P1 | Actual authenticated two-user workflow | Preflight and isolated checks pass, but two disposable confirmed test users and actual import-to-export/isolation remain pending. |
 | P1 | Assignment handoff | Public repo and demo ready at documented synthetic scope; external submission remains unverified. Refresh supplementary archive after the final code revision. |

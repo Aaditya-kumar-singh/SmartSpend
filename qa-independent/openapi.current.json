@@ -3,7 +3,7 @@
   "info": {
     "title": "SmartSpend API — current financial and authentication contract",
     "version": "0.6.0-auth-runtime",
-    "description": "51 implemented operations. Main requires a verified Supabase bearer session; separate evaluator is public/shared synthetic only. Local loopback and optional Cloudflare Access are distinct modes. Runtime checks use isolated synthetic SQLite D1-shaped adapter. Supabase provider transport is mocked for auth branches; live signed-in financial acceptance remains pending. Not a full OpenAPI standards validator."
+    "description": "52 implemented operations. Main requires a verified Supabase bearer session; separate evaluator is public/shared synthetic only. Local loopback and optional Cloudflare Access are distinct modes. Runtime checks use isolated synthetic SQLite D1-shaped adapter. Supabase provider transport is mocked for auth branches; live signed-in financial acceptance remains pending. Not a full OpenAPI standards validator."
   },
   "servers": [
     {
@@ -558,6 +558,10 @@
               0,
               1
             ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
@@ -567,7 +571,8 @@
           "type",
           "currency",
           "masked_identifier",
-          "owner_confirmed"
+          "owner_confirmed",
+          "revision"
         ],
         "additionalProperties": false
       },
@@ -3404,25 +3409,16 @@
                 "example": {
                   "documents": [
                     {
-                      "id": "f54689b0-83df-4946-9f3f-3e4b528ce29b",
-                      "filename": "qa-overlap.csv",
+                      "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
+                      "filename": "qa-contract.csv",
                       "mime": "text/csv",
-                      "byte_size": 88,
-                      "sha256": "cde070ca11ff9c7fc28f0ec5b3d28c216ee789fc77104e2046ed4a5bb8c1d71d",
-                      "status": "committed",
-                      "revision": 8
+                      "byte_size": 89,
+                      "sha256": "511d1deb894deb7c2185764b614897ab61a4bf8d9571f04073d3eb30e6cb9572",
+                      "status": "partially_committed",
+                      "revision": 7
                     },
                     {
-                      "id": "ddbf0763-ca4b-4c0c-a89e-b39719c0ffec",
-                      "filename": "qa-gateway.csv",
-                      "mime": "text/csv",
-                      "byte_size": 220,
-                      "sha256": "543792261f3da409d9d98a3d0304ddd212621a81a4658af1c193e45b15693f9d",
-                      "status": "committed",
-                      "revision": 9
-                    },
-                    {
-                      "id": "86cbc27c-a075-49d2-a7d5-a84e852f027f",
+                      "id": "c7eea1a7-716a-4ce9-a6d2-ce6b552de2f2",
                       "filename": "qa-original.csv",
                       "mime": "text/csv",
                       "byte_size": 216,
@@ -3431,13 +3427,22 @@
                       "revision": 12
                     },
                     {
-                      "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
-                      "filename": "qa-contract.csv",
+                      "id": "3cc01100-c704-4a3c-b986-95cd7494c8fb",
+                      "filename": "qa-overlap.csv",
                       "mime": "text/csv",
-                      "byte_size": 89,
-                      "sha256": "511d1deb894deb7c2185764b614897ab61a4bf8d9571f04073d3eb30e6cb9572",
-                      "status": "partially_committed",
-                      "revision": 7
+                      "byte_size": 88,
+                      "sha256": "cde070ca11ff9c7fc28f0ec5b3d28c216ee789fc77104e2046ed4a5bb8c1d71d",
+                      "status": "committed",
+                      "revision": 8
+                    },
+                    {
+                      "id": "35117f99-316d-41fd-80c4-bbfd49b472de",
+                      "filename": "qa-gateway.csv",
+                      "mime": "text/csv",
+                      "byte_size": 220,
+                      "sha256": "543792261f3da409d9d98a3d0304ddd212621a81a4658af1c193e45b15693f9d",
+                      "status": "committed",
+                      "revision": 9
                     }
                   ],
                   "next": null
@@ -3565,7 +3570,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3602,7 +3607,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3773,7 +3778,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -3937,7 +3942,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "eec09e2e-dbef-4a8f-8125-0ea0b5a588f0",
+                  "id": "51704ae0-2b23-4e64-87bd-3dd7b0b94dd4",
                   "discarded": true
                 }
               }
@@ -4091,7 +4096,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -4581,7 +4586,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -5177,7 +5182,7 @@
                 },
                 "example": {
                   "document": {
-                    "id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "filename": "qa-contract.csv",
                     "mime": "text/csv",
                     "byte_size": 89,
@@ -5188,7 +5193,7 @@
                   },
                   "rows": [
                     {
-                      "id": "94f53e9c-4a65-4ecf-9947-4c4619243644",
+                      "id": "dc535fd9-000f-461f-b3e8-3c399f13f22b",
                       "locator": {
                         "kind": "csv",
                         "record": 1,
@@ -5204,7 +5209,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "ca69fc2f-4ca6-43ad-82e9-1467f552a196",
+                      "id": "93881789-80b3-435a-b1b5-3231824d10e2",
                       "locator": {
                         "kind": "csv",
                         "record": 2,
@@ -5220,7 +5225,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
+                      "id": "e5247960-b3b2-40ef-b5a7-707028f44751",
                       "locator": {
                         "kind": "csv",
                         "record": 3,
@@ -5236,7 +5241,7 @@
                       "disposition": "candidate"
                     },
                     {
-                      "id": "5159aa7b-a8db-4c06-aded-b06f4d97af73",
+                      "id": "b0653d4b-616c-4012-8d4a-f61231350c41",
                       "locator": {
                         "kind": "csv",
                         "record": 4,
@@ -5367,22 +5372,24 @@
                 "example": {
                   "accounts": [
                     {
-                      "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "name": "QA synthetic account",
                       "institution": "Synthetic",
                       "type": "bank",
                       "currency": "INR",
                       "masked_identifier": "0123",
-                      "owner_confirmed": 1
+                      "owner_confirmed": 1,
+                      "revision": 1
                     },
                     {
-                      "id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "name": "QA synthetic gateway",
                       "institution": "Synthetic",
                       "type": "gateway",
                       "currency": "INR",
                       "masked_identifier": null,
-                      "owner_confirmed": 1
+                      "owner_confirmed": 1,
+                      "revision": 1
                     }
                   ]
                 }
@@ -5491,13 +5498,14 @@
                 },
                 "example": {
                   "account": {
-                    "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                     "name": "QA synthetic account",
                     "institution": "Synthetic",
                     "type": "bank",
                     "currency": "INR",
                     "masked_identifier": "0123",
-                    "owner_confirmed": 1
+                    "owner_confirmed": 1,
+                    "revision": 1
                   }
                 }
               }
@@ -5698,11 +5706,11 @@
                 "example": {
                   "mapping": {
                     "workspace_id": "local-demo",
-                    "document_id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                    "document_id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                     "version": 1,
-                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
-                    "header_id": "94f53e9c-4a65-4ecf-9947-4c4619243644",
-                    "config_json": "{\"accountId\":\"2c3b2426-4464-4e56-829f-1029fc5296c3\",\"headerId\":\"94f53e9c-4a65-4ecf-9947-4c4619243644\",\"date\":0,\"description\":1,\"mode\":\"signed\",\"amount\":2,\"dateOrder\":\"ISO\",\"grouping\":\"none\",\"signedConvention\":\"outflow-negative\",\"order\":\"oldest-first\"}",
+                    "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
+                    "header_id": "dc535fd9-000f-461f-b3e8-3c399f13f22b",
+                    "config_json": "{\"accountId\":\"0017d1b9-c908-4f6e-b110-65c0bbdf976e\",\"headerId\":\"dc535fd9-000f-461f-b3e8-3c399f13f22b\",\"date\":0,\"description\":1,\"mode\":\"signed\",\"amount\":2,\"dateOrder\":\"ISO\",\"grouping\":\"none\",\"signedConvention\":\"outflow-negative\",\"order\":\"oldest-first\"}",
                     "expected_revision": 3,
                     "state": "ready",
                     "balance_status": "unavailable",
@@ -5710,8 +5718,8 @@
                     "currency": "INR",
                     "type": "bank",
                     "config": {
-                      "accountId": "2c3b2426-4464-4e56-829f-1029fc5296c3",
-                      "headerId": "94f53e9c-4a65-4ecf-9947-4c4619243644",
+                      "accountId": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
+                      "headerId": "dc535fd9-000f-461f-b3e8-3c399f13f22b",
                       "date": 0,
                       "description": 1,
                       "mode": "signed",
@@ -6418,7 +6426,7 @@
                   },
                   "rows": [
                     {
-                      "rawId": "94f53e9c-4a65-4ecf-9947-4c4619243644",
+                      "rawId": "dc535fd9-000f-461f-b3e8-3c399f13f22b",
                       "disposition": "metadata",
                       "date": null,
                       "description": null,
@@ -6444,7 +6452,7 @@
                       "approvedType": null
                     },
                     {
-                      "rawId": "ca69fc2f-4ca6-43ad-82e9-1467f552a196",
+                      "rawId": "93881789-80b3-435a-b1b5-3231824d10e2",
                       "disposition": "candidate",
                       "date": "2026-11-01",
                       "description": "NETFLIX",
@@ -6466,11 +6474,11 @@
                         ],
                         "issues": []
                       },
-                      "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "transactionId": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "approvedType": "purchase"
                     },
                     {
-                      "rawId": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
+                      "rawId": "e5247960-b3b2-40ef-b5a7-707028f44751",
                       "disposition": "candidate",
                       "date": "2026-11-02",
                       "description": "SHOP",
@@ -6496,7 +6504,7 @@
                       "approvedType": null
                     },
                     {
-                      "rawId": "5159aa7b-a8db-4c06-aded-b06f4d97af73",
+                      "rawId": "b0653d4b-616c-4012-8d4a-f61231350c41",
                       "disposition": "invalid",
                       "date": null,
                       "description": null,
@@ -6518,7 +6526,7 @@
                         ],
                         "issues": []
                       },
-                      "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                      "transactionId": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                       "approvedType": "purchase"
                     }
                   ],
@@ -6663,7 +6671,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                  "transactionId": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                   "replayed": true
                 }
               }
@@ -6692,7 +6700,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                  "transactionId": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                   "replayed": false
                 }
               }
@@ -6881,7 +6889,7 @@
                 "example": {
                   "transactions": [
                     {
-                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                      "id": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                       "transaction_date": "2026-11-03",
                       "description": "Invalid source row (see original evidence)",
                       "currency": "INR",
@@ -6890,7 +6898,7 @@
                       "amount": "-10.00"
                     },
                     {
-                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "transaction_date": "2026-11-01",
                       "description": "NETFLIX",
                       "currency": "INR",
@@ -6899,7 +6907,7 @@
                       "amount": "-100.00"
                     },
                     {
-                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
+                      "id": "fb5bb553-e250-4d70-a33c-8e10ac647cb2",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic gateway payout",
                       "currency": "INR",
@@ -6908,7 +6916,7 @@
                       "amount": "-880.00"
                     },
                     {
-                      "id": "13e371e6-c0cb-4445-b30b-5f23b3bc8b8f",
+                      "id": "f92caeee-ea97-4234-9003-f3f321e57dca",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic bank settlement",
                       "currency": "INR",
@@ -6917,7 +6925,7 @@
                       "amount": "880.00"
                     },
                     {
-                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
+                      "id": "c5de4003-5975-4624-9c9c-d1076f2f893f",
                       "transaction_date": "2026-10-09",
                       "description": "Synthetic gateway fee",
                       "currency": "INR",
@@ -6926,7 +6934,7 @@
                       "amount": "-20.00"
                     },
                     {
-                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
+                      "id": "fccc3d13-b93f-4fd2-b077-c2f2d71854da",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic sale",
                       "currency": "INR",
@@ -6935,7 +6943,7 @@
                       "amount": "1000.00"
                     },
                     {
-                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
+                      "id": "b49977f6-e216-41bd-823b-06c6a287f850",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic merchant refund",
                       "currency": "INR",
@@ -6944,7 +6952,7 @@
                       "amount": "-100.00"
                     },
                     {
-                      "id": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
+                      "id": "41849912-35dc-42b1-aad5-ddaaa01d07da",
                       "transaction_date": "2026-10-05",
                       "description": "Synthetic reversal",
                       "currency": "INR",
@@ -6953,7 +6961,7 @@
                       "amount": "200.00"
                     },
                     {
-                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
+                      "id": "740e0c7e-bf77-493e-91bf-fab2565287cd",
                       "transaction_date": "2026-10-04",
                       "description": "Synthetic refund",
                       "currency": "INR",
@@ -6962,7 +6970,7 @@
                       "amount": "100.00"
                     },
                     {
-                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                      "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                       "transaction_date": "2026-10-01",
                       "description": "Synthetic purchase",
                       "currency": "INR",
@@ -7115,9 +7123,9 @@
                   "version": 1,
                   "source": {
                     "workspace_id": "local-demo",
-                    "document_id": "f54689b0-83df-4946-9f3f-3e4b528ce29b",
+                    "document_id": "3cc01100-c704-4a3c-b986-95cd7494c8fb",
                     "version": 1,
-                    "raw_id": "c0952e12-81f9-47fb-a7b7-a5a7a39f1ec6",
+                    "raw_id": "3b2ba085-8119-4197-a40b-b009c46b6d99",
                     "disposition": "candidate",
                     "transaction_date": "2026-10-01",
                     "description": "Synthetic purchase overlap",
@@ -7125,15 +7133,15 @@
                     "reference_number": "PURCHASE-A",
                     "balance_minor": null,
                     "reason": null,
-                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                     "currency": "INR",
                     "amount": "-1000.00"
                   },
                   "matches": [
                     {
-                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                      "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                       "revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -7279,7 +7287,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
+                  "id": "eb0c682f-4ba7-4b20-9e50-2e1022e0d7d4",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -7316,7 +7324,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
+                  "id": "eb0c682f-4ba7-4b20-9e50-2e1022e0d7d4",
                   "state": "confirmed"
                 }
               }
@@ -7660,9 +7668,9 @@
                 "example": {
                   "transactions": [
                     {
-                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                      "id": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                       "revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-11-03",
@@ -7676,9 +7684,9 @@
                       "remaining": "10.00"
                     },
                     {
-                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "revision": 2,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-11-01",
@@ -7692,9 +7700,9 @@
                       "remaining": "100.00"
                     },
                     {
-                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
+                      "id": "fb5bb553-e250-4d70-a33c-8e10ac647cb2",
                       "revision": 1,
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-10",
@@ -7708,9 +7716,9 @@
                       "remaining": "0.00"
                     },
                     {
-                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                      "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                       "revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -7849,9 +7857,9 @@
                 },
                 "example": {
                   "anchor": {
-                    "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                    "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                     "revision": 1,
-                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                     "account_name": "QA synthetic account",
                     "account_type": "bank",
                     "transaction_date": "2026-10-01",
@@ -7867,9 +7875,9 @@
                   "kind": "purchase_refund",
                   "matches": [
                     {
-                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
+                      "id": "740e0c7e-bf77-493e-91bf-fab2565287cd",
                       "revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-04",
@@ -8013,7 +8021,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
+                  "id": "5f09c336-2956-4ea1-96f7-5ce8822e494d",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -8050,7 +8058,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
+                  "id": "5f09c336-2956-4ea1-96f7-5ce8822e494d",
                   "state": "confirmed"
                 }
               }
@@ -8250,19 +8258,7 @@
                 "example": {
                   "overlaps": [
                     {
-                      "id": "85b39931-1c9e-4106-8b86-c9ab08c88623",
-                      "kind": "duplicate",
-                      "state": "confirmed",
-                      "reason": "Synthetic matching issuer reference reviewed",
-                      "undo_reason": null,
-                      "filename": "qa-overlap.csv",
-                      "description": "Synthetic purchase",
-                      "currency": "INR",
-                      "amount_minor": -100000,
-                      "amount": "-1000.00"
-                    },
-                    {
-                      "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
+                      "id": "eb0c682f-4ba7-4b20-9e50-2e1022e0d7d4",
                       "kind": "duplicate",
                       "state": "reversed",
                       "reason": "Synthetic matching issuer reference reviewed",
@@ -8272,11 +8268,35 @@
                       "currency": "INR",
                       "amount_minor": -100000,
                       "amount": "-1000.00"
+                    },
+                    {
+                      "id": "4faa7816-f75f-401a-8867-b6ba6036dca5",
+                      "kind": "duplicate",
+                      "state": "confirmed",
+                      "reason": "Synthetic matching issuer reference reviewed",
+                      "undo_reason": null,
+                      "filename": "qa-overlap.csv",
+                      "description": "Synthetic purchase",
+                      "currency": "INR",
+                      "amount_minor": -100000,
+                      "amount": "-1000.00"
                     }
                   ],
                   "links": [
                     {
-                      "id": "8848d5c6-e6f8-42e7-9101-b9cb964b76dd",
+                      "id": "645966d5-2440-47d5-b747-421ec84a0081",
+                      "kind": "gateway_settlement",
+                      "state": "confirmed",
+                      "reason": "Synthetic counterpart explicitly verified",
+                      "undo_reason": null,
+                      "description": "Synthetic gateway payout",
+                      "counterpart": "Synthetic bank settlement",
+                      "currency": "INR",
+                      "amount_minor": 88000,
+                      "amount": "880.00"
+                    },
+                    {
+                      "id": "37538324-3065-4087-8ef0-83ba3e6710df",
                       "kind": "gateway_settlement",
                       "state": "reversed",
                       "reason": "Synthetic counterpart explicitly verified",
@@ -8288,7 +8308,7 @@
                       "amount": "880.00"
                     },
                     {
-                      "id": "5863f951-f083-4f3f-a4e6-b7d0645266cc",
+                      "id": "5f09c336-2956-4ea1-96f7-5ce8822e494d",
                       "kind": "purchase_refund",
                       "state": "confirmed",
                       "reason": "Synthetic counterpart explicitly verified",
@@ -8298,18 +8318,6 @@
                       "currency": "INR",
                       "amount_minor": 10000,
                       "amount": "100.00"
-                    },
-                    {
-                      "id": "263afa57-9c4a-46a6-b418-911b6e57e5d7",
-                      "kind": "gateway_settlement",
-                      "state": "confirmed",
-                      "reason": "Synthetic counterpart explicitly verified",
-                      "undo_reason": null,
-                      "description": "Synthetic gateway payout",
-                      "counterpart": "Synthetic bank settlement",
-                      "currency": "INR",
-                      "amount_minor": 88000,
-                      "amount": "880.00"
                     }
                   ],
                   "truncated": false
@@ -8454,7 +8462,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "47e5503d-3187-4b46-9cb7-b7b2d1b544a1",
+                  "id": "eb0c682f-4ba7-4b20-9e50-2e1022e0d7d4",
                   "state": "reversed"
                 }
               }
@@ -8747,15 +8755,15 @@
                     "transaction_date": "2026-10-05",
                     "description": "Synthetic reversal",
                     "amount_minor": 20000,
-                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                     "currency": "INR",
                     "amount": "200.00"
                   },
                   "matches": [
                     {
-                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                      "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                       "revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "account_type": "bank",
                       "transaction_date": "2026-10-01",
@@ -8904,9 +8912,9 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
+                  "id": "5cbb413c-fe16-4628-80fd-9d7b0f46268b",
                   "state": "confirmed",
-                  "transactionId": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
+                  "transactionId": "41849912-35dc-42b1-aad5-ddaaa01d07da",
                   "replayed": true
                 }
               }
@@ -8947,9 +8955,9 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
+                  "id": "5cbb413c-fe16-4628-80fd-9d7b0f46268b",
                   "state": "confirmed",
-                  "transactionId": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9"
+                  "transactionId": "41849912-35dc-42b1-aad5-ddaaa01d07da"
                 }
               }
             },
@@ -9119,7 +9127,7 @@
                 "example": {
                   "payouts": [
                     {
-                      "id": "8848d5c6-e6f8-42e7-9101-b9cb964b76dd",
+                      "id": "37538324-3065-4087-8ef0-83ba3e6710df",
                       "description": "Synthetic gateway payout",
                       "reference_number": "PAYOUT-A",
                       "currency": "INR",
@@ -9264,9 +9272,9 @@
                   "currency": "INR",
                   "components": [
                     {
-                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
+                      "id": "b49977f6-e216-41bd-823b-06c6a287f850",
                       "revision": 1,
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-08",
@@ -9280,9 +9288,9 @@
                       "remaining": "100.00"
                     },
                     {
-                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
+                      "id": "fccc3d13-b93f-4fd2-b077-c2f2d71854da",
                       "revision": 1,
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-08",
@@ -9296,9 +9304,9 @@
                       "remaining": "1000.00"
                     },
                     {
-                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
+                      "id": "c5de4003-5975-4624-9c9c-d1076f2f893f",
                       "revision": 1,
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "account_type": "gateway",
                       "transaction_date": "2026-10-09",
@@ -9446,7 +9454,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "f8042856-ea27-406e-ba38-656ed05f2219",
+                  "id": "aa31191a-10d9-4ab6-a451-2ba2bce507b0",
                   "state": "confirmed",
                   "replayed": true
                 }
@@ -9483,7 +9491,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "f8042856-ea27-406e-ba38-656ed05f2219",
+                  "id": "aa31191a-10d9-4ab6-a451-2ba2bce507b0",
                   "state": "confirmed"
                 }
               }
@@ -9652,7 +9660,7 @@
                 "example": {
                   "reversals": [
                     {
-                      "id": "a3bb3acc-c6e6-4670-b8c3-ace270de2c44",
+                      "id": "b953da22-974e-4b6c-9ba1-6f0d38de853e",
                       "kind": "reversal",
                       "state": "confirmed",
                       "reason": "Synthetic original reversal reviewed",
@@ -9664,7 +9672,7 @@
                       "amount": "200.00"
                     },
                     {
-                      "id": "655d7559-8c23-4ff5-8438-669c116b95b9",
+                      "id": "5cbb413c-fe16-4628-80fd-9d7b0f46268b",
                       "kind": "reversal",
                       "state": "reversed",
                       "reason": "Synthetic original reversal reviewed",
@@ -9678,22 +9686,22 @@
                   ],
                   "gatewayBatches": [
                     {
-                      "id": "f8042856-ea27-406e-ba38-656ed05f2219",
+                      "id": "da711627-8c49-4bc2-b92e-c060afc827ca",
                       "kind": "gateway batch",
-                      "state": "reversed",
+                      "state": "confirmed",
                       "reason": "Synthetic settlement components reviewed",
-                      "undo_reason": "Synthetic batch undo",
+                      "undo_reason": null,
                       "description": "Synthetic gateway payout",
                       "currency": "INR",
                       "amount_minor": 88000,
                       "amount": "880.00"
                     },
                     {
-                      "id": "90c446b3-3232-4997-8576-3eaec89644d5",
+                      "id": "aa31191a-10d9-4ab6-a451-2ba2bce507b0",
                       "kind": "gateway batch",
-                      "state": "confirmed",
+                      "state": "reversed",
                       "reason": "Synthetic settlement components reviewed",
-                      "undo_reason": null,
+                      "undo_reason": "Synthetic batch undo",
                       "description": "Synthetic gateway payout",
                       "currency": "INR",
                       "amount_minor": 88000,
@@ -9862,7 +9870,7 @@
                       "archived": 0
                     },
                     {
-                      "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
+                      "id": "e7c983d7-326e-4113-9817-eb84492055ca",
                       "name": "Synthetic contract category",
                       "archived": 1
                     },
@@ -9890,17 +9898,17 @@
                   "rules": [
                     {
                       "workspace_id": "local-demo",
-                      "id": "2c8eca60-e2a0-48d0-a1c1-d295790e6df3",
+                      "id": "a33f2d0b-b835-4dcf-b6ef-b4bcf18e78af",
                       "pattern": "netflix",
                       "mode": "exact",
                       "account_id": null,
                       "type": "purchase",
                       "priority": 10,
-                      "category_id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
+                      "category_id": "e7c983d7-326e-4113-9817-eb84492055ca",
                       "merchant_name": null,
                       "enabled": 0,
                       "reason": "Synthetic contract rule",
-                      "created_at": "2026-12-07 08:06:50"
+                      "created_at": "2026-12-07 19:37:31"
                     }
                   ]
                 }
@@ -10011,7 +10019,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f"
+                  "id": "e7c983d7-326e-4113-9817-eb84492055ca"
                 }
               }
             },
@@ -10292,7 +10300,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "2c8eca60-e2a0-48d0-a1c1-d295790e6df3"
+                  "id": "a33f2d0b-b835-4dcf-b6ef-b4bcf18e78af"
                 }
               }
             },
@@ -10646,9 +10654,9 @@
                   "version": 3,
                   "rows": [
                     {
-                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "transaction_revision": 1,
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_type": "bank",
                       "account_name": "QA synthetic account",
                       "description": "NETFLIX",
@@ -10667,11 +10675,11 @@
                       "has_refund_link": 0,
                       "amount": "-100.00",
                       "suggestion": {
-                        "categoryId": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
+                        "categoryId": "e7c983d7-326e-4113-9817-eb84492055ca",
                         "merchant": null,
                         "paymentMethod": "unknown",
                         "source": "rule",
-                        "explanation": "Rule 2c8eca60-e2a0-48d0-a1c1-d295790e6df3 matched: netflix",
+                        "explanation": "Rule a33f2d0b-b835-4dcf-b6ef-b4bcf18e78af matched: netflix",
                         "review": false
                       }
                     }
@@ -10800,7 +10808,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "4698d0b0-2173-444d-9dbf-0246157f2910",
+                  "id": "b0457587-4eb9-4997-aef8-408e86184bab",
                   "updated": 1
                 }
               }
@@ -10830,7 +10838,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "4698d0b0-2173-444d-9dbf-0246157f2910",
+                  "id": "b0457587-4eb9-4997-aef8-408e86184bab",
                   "updated": 1
                 }
               }
@@ -11071,14 +11079,14 @@
                 "example": {
                   "accounts": [
                     {
-                      "id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "currency": "INR",
                       "type": "bank"
                     },
                     {
-                      "id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "currency": "INR",
@@ -11142,7 +11150,7 @@
                       "archived": 0
                     },
                     {
-                      "id": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
+                      "id": "e7c983d7-326e-4113-9817-eb84492055ca",
                       "name": "Synthetic contract category",
                       "archived": 1
                     },
@@ -11498,7 +11506,7 @@
                       "surplus": "-710.00"
                     },
                     {
-                      "key": "cd6c2adb-cbd2-431f-82d0-ac9facb8312f",
+                      "key": "e7c983d7-326e-4113-9817-eb84492055ca",
                       "label": "Synthetic contract category",
                       "count": 1,
                       "gross": "100.00",
@@ -11815,14 +11823,14 @@
                   "version": 63,
                   "rows": [
                     {
-                      "id": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                      "id": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                       "transaction_date": "2026-11-03",
                       "description": "Invalid source row (see original evidence)",
                       "effective_description": "Synthetic corrected source",
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": null,
@@ -11850,14 +11858,14 @@
                       ]
                     },
                     {
-                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "transaction_date": "2026-11-01",
                       "description": "NETFLIX",
                       "effective_description": "Synthetic corrected Netflix",
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": null,
@@ -11885,14 +11893,14 @@
                       ]
                     },
                     {
-                      "id": "13e371e6-c0cb-4445-b30b-5f23b3bc8b8f",
+                      "id": "f92caeee-ea97-4234-9003-f3f321e57dca",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic bank settlement",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_settlement",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• UT-A",
@@ -11920,14 +11928,14 @@
                       ]
                     },
                     {
-                      "id": "7f7a1999-43d8-43ed-8a8d-4bc756698131",
+                      "id": "fb5bb553-e250-4d70-a33c-8e10ac647cb2",
                       "transaction_date": "2026-10-10",
                       "description": "Synthetic gateway payout",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_settlement",
                       "payment_method": "unknown",
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -11955,14 +11963,14 @@
                       ]
                     },
                     {
-                      "id": "1561ad28-03f3-4516-a51d-da4a3ff66b35",
+                      "id": "c5de4003-5975-4624-9c9c-d1076f2f893f",
                       "transaction_date": "2026-10-09",
                       "description": "Synthetic gateway fee",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_fee",
                       "payment_method": "unknown",
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -11990,14 +11998,14 @@
                       ]
                     },
                     {
-                      "id": "01fcc39d-24e5-4dea-aa55-ef0a8e17c6e2",
+                      "id": "b49977f6-e216-41bd-823b-06c6a287f850",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic merchant refund",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_refund",
                       "payment_method": "unknown",
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -12025,14 +12033,14 @@
                       ]
                     },
                     {
-                      "id": "d4421f04-12f2-47a1-a463-be26713907e4",
+                      "id": "fccc3d13-b93f-4fd2-b077-c2f2d71854da",
                       "transaction_date": "2026-10-08",
                       "description": "Synthetic sale",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "gateway_sale",
                       "payment_method": "unknown",
-                      "account_id": "7b406be0-72ec-4d0a-a3b0-2146aaf0a053",
+                      "account_id": "d5575d1d-ad25-4389-9dac-3e8499915592",
                       "account_name": "QA synthetic gateway",
                       "masked_identifier": null,
                       "masked_reference": "•••• UT-A",
@@ -12060,14 +12068,14 @@
                       ]
                     },
                     {
-                      "id": "7d5bbdc2-ad49-43d8-a7de-8e7acc7a59b9",
+                      "id": "41849912-35dc-42b1-aad5-ddaaa01d07da",
                       "transaction_date": "2026-10-05",
                       "description": "Synthetic reversal",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "reversal",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• AL-A",
@@ -12095,14 +12103,14 @@
                       ]
                     },
                     {
-                      "id": "384d7ae3-4e34-4dc6-9a04-55cda24aab71",
+                      "id": "740e0c7e-bf77-493e-91bf-fab2565287cd",
                       "transaction_date": "2026-10-04",
                       "description": "Synthetic refund",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "purchase_refund",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• ND-A",
@@ -12130,14 +12138,14 @@
                       ]
                     },
                     {
-                      "id": "2fa4f48e-8822-4864-a910-14aa8b9da80b",
+                      "id": "5e10930f-e8b8-44ff-a3b6-03776f287e42",
                       "transaction_date": "2026-10-01",
                       "description": "Synthetic purchase",
                       "effective_description": null,
                       "currency": "INR",
                       "type": "purchase",
                       "payment_method": "unknown",
-                      "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                      "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                       "account_name": "QA synthetic account",
                       "masked_identifier": "0123",
                       "masked_reference": "•••• SE-A",
@@ -12158,14 +12166,14 @@
                       "amount": "-1000.00",
                       "sources": [
                         {
-                          "filename": "qa-original.csv",
-                          "locator": "{\"kind\":\"csv\",\"record\":2,\"offset\":34,\"end\":81}",
-                          "reason": "approved"
-                        },
-                        {
                           "filename": "qa-overlap.csv",
                           "locator": "{\"kind\":\"csv\",\"record\":2,\"offset\":34,\"end\":88}",
                           "reason": "reconciled duplicate"
+                        },
+                        {
+                          "filename": "qa-original.csv",
+                          "locator": "{\"kind\":\"csv\",\"record\":2,\"offset\":34,\"end\":81}",
+                          "reason": "approved"
                         }
                       ]
                     }
@@ -12308,8 +12316,8 @@
                 "example": {
                   "rows": [
                     {
-                      "raw_id": "112803e1-2dc0-4acb-a663-f0b55dc76f10",
-                      "document_id": "2441145f-8d8c-4d34-b1bd-e993792cc3af",
+                      "raw_id": "e5247960-b3b2-40ef-b5a7-707028f44751",
+                      "document_id": "dad645db-c6be-4528-aaf9-33f1faa94814",
                       "version": 1,
                       "disposition": "candidate",
                       "transaction_date": "2026-11-02",
@@ -12473,8 +12481,8 @@
                 },
                 "example": {
                   "transaction": {
-                    "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
-                    "account_id": "2c3b2426-4464-4e56-829f-1029fc5296c3",
+                    "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
+                    "account_id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
                     "transaction_date": "2026-11-01",
                     "description": "NETFLIX",
                     "effective_description": null,
@@ -12487,20 +12495,20 @@
                   },
                   "audit": [
                     {
-                      "id": "f86bed9c-3d16-4e56-821c-f663ae518e37",
-                      "action": "approve",
-                      "reason": "Synthetic confirmed purchase",
-                      "before_json": null,
-                      "after_json": "{\"raw_id\":\"ca69fc2f-4ca6-43ad-82e9-1467f552a196\",\"version\":1,\"type\":\"purchase\"}",
-                      "created_at": "2026-12-07 08:06:50"
-                    },
-                    {
-                      "id": "4698d0b0-2173-444d-9dbf-0246157f2910:f86bed9c-3d16-4e56-821c-f663ae518e37",
+                      "id": "b0457587-4eb9-4997-aef8-408e86184bab:3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
                       "action": "classify",
                       "reason": "Synthetic classification reviewed",
                       "before_json": "{\"category_id\":null,\"merchant_id\":null,\"payment_method\":\"unknown\",\"revision\":0}",
-                      "after_json": "{\"id\":\"f86bed9c-3d16-4e56-821c-f663ae518e37\",\"revision\":0,\"transactionRevision\":1,\"categoryId\":\"cd6c2adb-cbd2-431f-82d0-ac9facb8312f\",\"merchant\":null,\"merchantKey\":null,\"paymentMethod\":\"unknown\",\"source\":\"manual\",\"explanation\":\"Synthetic classification reviewed\"}",
-                      "created_at": "2026-12-07 08:06:50"
+                      "after_json": "{\"id\":\"3d3b4580-f31c-4820-a1c3-7f6ac3b00e66\",\"revision\":0,\"transactionRevision\":1,\"categoryId\":\"e7c983d7-326e-4113-9817-eb84492055ca\",\"merchant\":null,\"merchantKey\":null,\"paymentMethod\":\"unknown\",\"source\":\"manual\",\"explanation\":\"Synthetic classification reviewed\"}",
+                      "created_at": "2026-12-07 19:37:31"
+                    },
+                    {
+                      "id": "3d3b4580-f31c-4820-a1c3-7f6ac3b00e66",
+                      "action": "approve",
+                      "reason": "Synthetic confirmed purchase",
+                      "before_json": null,
+                      "after_json": "{\"raw_id\":\"93881789-80b3-435a-b1b5-3231824d10e2\",\"version\":1,\"type\":\"purchase\"}",
+                      "created_at": "2026-12-07 19:37:31"
                     }
                   ],
                   "auditNext": null
@@ -12648,7 +12656,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "40b1e2ab-0a9c-4235-877e-ca571e664952",
+                  "id": "74b1ca6c-2f31-4662-b637-764661a2ebdb",
                   "replayed": true
                 }
               }
@@ -12677,7 +12685,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "id": "40b1e2ab-0a9c-4235-877e-ca571e664952",
+                  "id": "74b1ca6c-2f31-4662-b637-764661a2ebdb",
                   "replayed": false
                 }
               }
@@ -12894,7 +12902,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                  "transactionId": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                   "replayed": true
                 }
               }
@@ -12923,7 +12931,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "transactionId": "9d800c0f-5ba2-42bd-b606-5f30cb207363",
+                  "transactionId": "53c11d3f-f6eb-4020-a905-5fbc0a109606",
                   "replayed": false
                 }
               }
@@ -13243,6 +13251,206 @@
           }
         }
       }
+    },
+    "/ledger/accounts/{id}": {
+      "patch": {
+        "operationId": "patch_ledger_accounts_id",
+        "tags": [
+          "ledger"
+        ],
+        "description": "Revision-checked account name/institution edit with audit and report invalidation. Disabled in shared demo. Currency, type and linked records immutable.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-SmartSpend-Request",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "1"
+            },
+            "description": "Must equal 1 for mutations in Supabase, Access and demo modes; not required in explicit local loopback."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact configured HTTPS origin required on mutations in Supabase, Access and demo modes. Local loopback does not require it."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740990
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "institution": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "revision",
+                  "name",
+                  "institution",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account details saved or unchanged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "$ref": "#/components/schemas/Account"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "changed"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "account": {
+                    "id": "0017d1b9-c908-4f6e-b110-65c0bbdf976e",
+                    "name": "QA synthetic account",
+                    "institution": "Synthetic",
+                    "type": "bank",
+                    "currency": "INR",
+                    "masked_identifier": "0123",
+                    "owner_confirmed": 1,
+                    "revision": 1
+                  },
+                  "changed": false
+                }
+              }
+            },
+            "x-qa-observed": true
+          },
+          "401": {
+            "description": "AUTH_REQUIRED in Supabase or Access mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseAuthRequired"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "REMOTE_DISABLED, INVALID_ORIGIN or DEMO_ACCOUNT_EDIT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ACCOUNT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ACCOUNT_STALE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_ACCOUNT_EDIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Route/service unavailable; Supabase AUTH_PROVIDER_UNAVAILABLE, WORKSPACE_UNAVAILABLE or WORKSPACE_CAPACITY_REACHED. Readiness may also report incomplete schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SupabaseUnavailable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "x-mode-security": {
@@ -13253,10 +13461,10 @@
     "locked": "403"
   },
   "x-qa-auth-validation": {
-    "requests": 116,
-    "checks": 116,
-    "allOperationsUnauthorized": 51,
-    "allOperationsProviderUnavailable": 51,
+    "requests": 118,
+    "checks": 118,
+    "allOperationsUnauthorized": 52,
+    "allOperationsProviderUnavailable": 52,
     "successReady": true,
     "capacityReached": true,
     "scope": "Actual Hono middleware with mocked Supabase /auth/v1/user and isolated SQLite; no live user session or financial writes."
@@ -13271,22 +13479,22 @@
       "New discard and usage routes, replay, protected/stale/malformed cases"
     ],
     "responseSchemaValidation": "Observed JSON response bodies validated against source-reviewed schema subset; all documented success statuses exercised",
-    "routeCoverage": 51,
-    "uniquePaths": 46,
-    "requests": 140,
-    "lockedChecks": 51,
+    "routeCoverage": 52,
+    "uniquePaths": 47,
+    "requests": 141,
+    "lockedChecks": 52,
     "demoGuardChecks": 6,
-    "observedOperations": 51,
-    "successfulOperations": 51,
+    "observedOperations": 52,
+    "successfulOperations": 52,
     "successNotObserved": [],
-    "statusExamples": 70,
+    "statusExamples": 71,
     "gaps": [],
-    "scope": "Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 15 migrations; financial routes verified in demo mode; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.",
+    "scope": "Actual Hono app, synthetic CSV, isolated SQLite D1-shaped adapter with all 15 migrations; financial routes verified in demo mode and local loopback for account editing; auth response schemas verified with mocked provider. Request/response subset, not full OpenAPI validator.",
     "auth": {
-      "requests": 116,
-      "checks": 116,
-      "allOperationsUnauthorized": 51,
-      "allOperationsProviderUnavailable": 51,
+      "requests": 118,
+      "checks": 118,
+      "allOperationsUnauthorized": 52,
+      "allOperationsProviderUnavailable": 52,
       "successReady": true,
       "capacityReached": true,
       "scope": "Actual Hono middleware with mocked Supabase /auth/v1/user and isolated SQLite; no live user session or financial writes."

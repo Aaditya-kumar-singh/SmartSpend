@@ -13,7 +13,7 @@ SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledg
 | Area | Capabilities |
 |---|---|
 | Import and verify | CSV, XLS, XLSX and text-PDF extraction; configurable column mapping; resumable source storage; original PDF viewer and raw-row preview |
-| Build a ledger | Direct statement-account creation and filters, exact currency arithmetic, account-aware normalization, balance checks, explicit approvals and source-level audit history |
+| Build a ledger | Direct statement-account creation, audited metadata editing and filters, exact currency arithmetic, account-aware normalization, balance checks, explicit approvals and source-level audit history |
 | Reconcile | Duplicate evidence, owned transfers, card repayments, refunds, reversals and gateway settlements; reviewed matching and undo |
 | Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
 | Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
@@ -80,7 +80,7 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 |---|---:|---|
 | TypeScript | Pass | Current application source |
 | Unit tests | 117/117 | Eleven test files |
-| Browser regression | 95/95 | Isolated Chrome; navigation modes, typography, synthetic fixtures and mocked API/auth responses |
+| Browser regression | 96/96 | Isolated Chrome; navigation modes, typography, synthetic fixtures and mocked API/auth responses |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
