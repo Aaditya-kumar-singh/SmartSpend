@@ -1,6 +1,9 @@
 import {apiFetch} from "./auth-client";
 import {useEffect,useMemo,useState} from "react";
 import {findHeader,suggestMapping} from "../shared/mapping";
+import {mappingProblems,mappingErrorMessage} from "./mapping-validation";
+import {formatLocator} from "./workspace-state";
+import "./mapping-validation.css";
 import {approvalTypeSchema,normalizeRow,type VersionedAccount,type MappingConfig} from "../shared/normalization";
 import {CreateAccountDialog} from "./account-management";
 import {loadAccounts} from "./account-list";
@@ -14,7 +17,7 @@ type Saved={version:number;state:string;config:MappingConfig;balance:Balance|nul
 
 async function api<T>(path:string,body?:unknown):Promise<T>{
  const res=await apiFetch("/api/v1/ledger"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
- if(!res.ok){const error=await res.json().catch(()=>({})) as {message?:string;code?:string};throw Error(error.message??error.code??"Request failed")}
+ if(!res.ok){const error=await res.json().catch(()=>({})) as {message?:string;code?:string};throw Error(mappingErrorMessage(error.code,error.message??(error.code?undefined:"Request failed")))}
  return res.json();
 }
 
@@ -52,21 +55,25 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  useEffect(()=>{void load().catch(e=>setError(e.message))},[source.document.id]);
 
 
- function change<K extends keyof MappingConfig>(k:K,v:MappingConfig[K]){setConfig(old=>({...old,[k]:v}))}
+ function change<K extends keyof MappingConfig>(k:K,v:MappingConfig[K]){setError("");setConfig(old=>({...old,[k]:v}))}
+ const suggested=findHeader(source.rows);
+ const suggestedHeader=suggested?source.rows.find(r=>r===suggested.row):undefined;
+ function selectHeader(id:string){const r=source.rows.find(row=>row.id===id),m=r?suggestMapping(r.cells):null;setError("");setConfig(old=>({...old,headerId:r?.id??"",date:m?.date??-1,description:m?.description??-1,mode:m?.debit!==undefined?"split":m?.direction!==undefined?"direction":"signed",debit:m?.debit,credit:m?.credit,amount:m?.amount,direction:m?.direction,reference:m?.reference,balance:m?.balance}))}
  const head=source.rows.find(r=>r.id===config.headerId);
  const columns=head?.cells??[];
  const selectedAccount=accounts.find(a=>a.id===config.accountId);
  const manualCurrency=/^manual-entry-[0-9a-f-]{36}\.csv$/.test(source.document.filename)&&source.rows.length===2&&source.rows[1]?.cells[4]==="User-entered (not a bank statement)"?source.rows[1].cells[5]:undefined;
 
+ const problems=mappingProblems(config,head,selectedAccount,manualCurrency);
  const samplePreview=useMemo(()=>{
-  if(!head||!selectedAccount||config.date<0||config.description<0)return [];
+  if(!head||!selectedAccount||mappingProblems(config,head,selectedAccount,manualCurrency).length)return [];
   const headerIdx=source.rows.findIndex(r=>r.id===head.id);
   const candidates=source.rows.slice(Math.max(0,headerIdx+1),headerIdx+6);
   return candidates.slice(0,3).map(row=>({
    id:row.id,
    parsed:normalizeRow(row,head,config,selectedAccount.currency)
   }));
- },[head,selectedAccount,config,source.rows]);
+ },[head,selectedAccount,config,source.rows,manualCurrency]);
 
  async function normalize(version:number){
   let n=0;while(n<1001){
@@ -77,6 +84,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  }
 
  async function run(newMapping:boolean){
+  if(newMapping&&problems.length){setError(problems[0]!);return}
   setBusy(true);setError("");try{
    let version=saved?.version;
    if(newMapping){
@@ -102,9 +110,11 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
   {(!saved||editing)&&<div className="panel">
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
     <div className="report-heading"><h3>Statement columns</h3><button type="button" className="secondary" onClick={()=>setAccountModalOpen(true)}>+ New account</button></div>
+    {suggestedHeader&&<div className="mapping-suggestion"><div><strong>Suggested header · {formatLocator(suggestedHeader.locator)}</strong><p>{suggestedHeader.cells.join(" · ")}</p></div><button type="button" className="secondary" disabled={busy} onClick={()=>selectHeader(suggestedHeader.id)}>Use suggested mapping</button></div>}
+    {head&&suggestedHeader&&head.id!==suggestedHeader.id&&<p role="status" className="mapping-note">The selected row differs from the detected transaction header. Use the suggested mapping or verify your manual selection against the original.</p>}
     <div className="mapping-grid">
      <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>(!a.archived||a.id===saved?.config.accountId)&&(!manualCurrency||a.currency===manualCurrency)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
-     <label>Header row<select required value={config.headerId} onChange={e=>{const r=source.rows.find(r=>r.id===e.target.value);if(r){const m=suggestMapping(r.cells);setConfig(old=>({...old,headerId:r.id,date:m?.date??-1,description:m?.description??-1,mode:m?.debit!==undefined?"split":m?.direction!==undefined?"direction":"signed",debit:m?.debit,credit:m?.credit,amount:m?.amount,direction:m?.direction,reference:m?.reference,balance:m?.balance}))}}}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}</option>)}</select></label>
+     <label>Header row<select required value={config.headerId} aria-invalid={!!head&&head.cells.filter(c=>c.trim()).length<3} onChange={e=>selectHeader(e.target.value)}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}{r.id===suggestedHeader?.id?" (Suggested)":""}</option>)}</select></label>
      {selectColumn("date","Date column")}{selectColumn("description","Description column")}
      <label>Amount layout<select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>
      {config.mode==="split"?<>{selectColumn("debit","Debit column")}{selectColumn("credit","Credit column")}</>:<>{selectColumn("amount","Amount column")}{config.mode==="direction"?selectColumn("direction","DR/CR column"):<label>Signed amount convention<select value={config.signedConvention} onChange={e=>change("signedConvention",e.target.value as MappingConfig["signedConvention"])}><option value="outflow-negative">Negative = outflow</option><option value="outflow-positive">Positive = outflow</option></select></label>}</>}
@@ -124,7 +134,9 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
     </div>}
 
     <p className="muted">For credit cards, use the outstanding liability balance. Rows before the header and other worksheets are excluded as metadata. Verify the selected scope.</p>
-    <button className="primary" disabled={busy||!config.accountId||!head||!(config.date>=0)||!(config.description>=0)}>Confirm and normalize</button>
+    {problems.length>0&&<div className="mapping-validation" aria-live="polite" id="mapping-problems"><strong>Before confirming</strong><ul>{problems.map(problem=><li key={problem}>{problem}</li>)}</ul></div>}
+    {!problems.length&&samplePreview.length>0&&samplePreview.every(row=>row.parsed.disposition!=="candidate")&&<p role="status" className="mapping-note">No valid transaction in the sample. Check the header and date/amount settings before continuing. Uncertain records remain unapproved.</p>}
+    <button className="primary" disabled={busy||problems.length>0} aria-describedby={problems.length?"mapping-problems":undefined}>Confirm and normalize</button>
    </form>
   </div>}
 

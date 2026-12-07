@@ -105,11 +105,12 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
   catch(e){setError(e instanceof Error?e.message:"Download failed")}
  }
 
- const suggested=active?findHeader(active.rows):null;
+ const suggested=mappingSource&&active?.document.id===mappingSource.document.id&&active.document.revision===mappingSource.document.revision?findHeader(mappingSource.rows):null;
+ const suggestedId=suggested&&mappingSource?.rows.find(r=>r===suggested.row)?.id;
  const isPdf=active?.document.mime==="application/pdf";
 
  return <><section hidden={view!=="documents"} className="import-area" aria-labelledby="import-heading">
-  <div className="section-heading"><div><h2 id="import-heading">Import statements</h2><p className="muted">CSV, XLS, XLSX or text-based PDF. Up to 5 MiB each. Original files are retained.</p></div></div>
+  <div className="section-heading"><div><h2 id="import-heading">Import statements</h2><p className="muted">CSV, XLS, XLSX or PDF (text or supported English scans). Up to 5 MiB each. Original files are retained.</p></div></div>
   <div className="panel upload-panel" data-dragging={dragging&&!busy} onDragEnter={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();dragDepth.current++;if(!busy)setDragging(true)}} onDragOver={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();e.dataTransfer.dropEffect=busy?"none":"copy"}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false)}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragging(false);if(!busy)void run(Array.from(e.dataTransfer.files))}}>
    <div className="upload-drop-title"><div className="upload-drop-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg></div><div><label htmlFor="statement-files" className="upload-label">Choose statement files</label><p className="muted">{dragging&&!busy?"Drop files to begin import":"Drag and drop here, or choose files below"}</p></div></div>
    <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy||moduleUnavailable} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
@@ -128,7 +129,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
   {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary danger" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}
 
   <div className="panel documents-panel">
-   {docs.length===0?<div className="rich-empty"><p className="empty">No uploaded documents yet. Select a CSV, Excel workbook, or text-based bank PDF above to inspect raw rows and confirm column mappings.</p></div>:docs.map(doc=><div className="document-row" data-selected={active?.document.id===doc.id} key={doc.id}>
+   {docs.length===0?<div className="rich-empty"><p className="empty">No uploaded documents yet. Select a CSV, Excel workbook, or bank PDF above to inspect raw rows and confirm column mappings.</p></div>:docs.map(doc=><div className="document-row" data-selected={active?.document.id===doc.id} key={doc.id}>
     <div className="document-name">
      <div className="doc-title-line"><strong>{doc.filename}</strong><span className="status-badge" data-kind={statusKind(doc.status)}>{prettyStatus(doc.status)}</span></div>
      <span className="muted">{(doc.byte_size/1024).toFixed(1)} KiB · Revision {doc.revision}</span>
@@ -168,7 +169,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
       <p className="muted">Raw extracted evidence. Review the original and confirm financial mappings before approving individual ledger entries.</p>
       {suggested&&<p className="mapping-note">Suggested header: {formatLocator(suggested.row.locator)}. Verify this suggestion in the mapping form.</p>}
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Raw statement records"><table><thead><tr><th scope="col">Source</th><th scope="col">Extracted cells</th><th scope="col">Extraction issues</th></tr></thead><tbody>
-       {active.rows.map(row=><tr key={row.id} data-header-row={suggested?.row===row}><td>{formatLocator(row.locator)}</td><td className="cell-list">{row.cells.map((cell,i)=><span key={i}>{cell||"—"}</span>)}</td><td>{row.issues.length?row.issues.join("; "):"—"}</td></tr>)}
+       {active.rows.map(row=><tr key={row.id} data-header-row={suggestedId===row.id}><td>{formatLocator(row.locator)}{suggestedId===row.id&&<span className="suggested-header-label">Suggested header</span>}</td><td className="cell-list">{row.cells.map((cell,i)=><span key={i}>{cell||"—"}</span>)}</td><td>{row.issues.length?row.issues.join("; "):"—"}</td></tr>)}
       </tbody></table></div>
       {active.rows.length===0&&<p className="muted">No staged source records.</p>}
       <div className="document-actions"><button className="secondary" disabled={previewBusy||previewOffset===0} onClick={()=>void show(active.document,Math.max(0,previewOffset-50),true)}>Previous rows</button><span role="status">{active.rows.length?"Rows "+(previewOffset+1)+"–"+(previewOffset+active.rows.length):"No rows"}</span><button className="secondary" disabled={previewBusy||active.next===null} onClick={()=>{if(active.next!==null)void show(active.document,active.next,true)}}>Next rows</button></div>
