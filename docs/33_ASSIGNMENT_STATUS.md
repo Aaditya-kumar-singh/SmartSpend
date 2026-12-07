@@ -1,6 +1,8 @@
 # SmartSpend — assignment status (2026-12-07)
 Canonical status against the original nine-page SmartSpend Hiring Assignment, sections 1–12. Original rubric is unchanged. This is an evidence-based requirements review, not an awarded grade or unrestricted production certification. Historical stage reports retain their original dates. The public synthetic evaluator and authenticated main application are distinct deployments.
 
+UI/UX refresh: 110/110 unit tests, typecheck and 34/34 isolated Chrome checks passed for the redesigned authentication entry, nine application views and responsive navigation. Live deployment and real authenticated financial acceptance are separate. See [37_UI_REFRESH.md](37_UI_REFRESH.md).
+
 ## Mandatory requirements (assignment pp. 2–5, 9)
 Status key: **Implemented / verified** = demonstrated within stated synthetic or isolated scope; **Partial** = an implementation/evidence gap remains; **Pending** = not completed. Hosted evidence below is from the public synthetic evaluator unless expressly marked authenticated main.
 

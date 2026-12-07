@@ -1,5 +1,5 @@
 # 11 — Design system
-Primary reference Jeevya; secondary ExpenseTracker. Previous source inspection, not rendered validation. Port web components, verify license/notices/assets before reuse. Remove decorative gradients/blobs/glows, emoji navigation and AI badges.
+Current visual refresh (2026-12-07): original forest-green and neutral design tokens in src/design.css, grouped navigation, consolidated metric strip, restrained borders, explicit primary/secondary/text/destructive actions, and legible native forms/tables. Original isometric SVG artwork is limited to the login/signup/recovery entry layout; no decorative dashboard gradients, glow, emoji navigation, fake financial values, external assets or new dependencies. Historical reference palette below is superseded by the implemented tokens. See docs/37_UI_REFRESH.md.
 | Token | Light | Dark |
 |---|---|---|
 | background | #F8F9FB | #0B0D10 |

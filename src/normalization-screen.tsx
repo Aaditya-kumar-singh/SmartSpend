@@ -26,7 +26,7 @@ function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprov
  return <form className="approval-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");try{await onApprove(type,reason)}catch(e){setError(e instanceof Error?e.message:"Approval failed")}finally{setBusy(false)}}}>
   <label>Economic type<select value={type} required disabled={busy||disabled} onChange={e=>setType(e.target.value)}><option value="">Select type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
   <label>Review reason<input value={reason} minLength={3} maxLength={300} required disabled={busy||disabled} onChange={e=>setReason(e.target.value)} placeholder="Reason for approval"/></label>
-  <button className="secondary" disabled={busy||disabled||!type||reason.trim().length<3}>Approve row</button>{error&&<p role="alert" className="error">{error}</p>}
+  <button className="primary" disabled={busy||disabled||!type||reason.trim().length<3}>Approve row</button>{error&&<p role="alert" className="error">{error}</p>}
  </form>;
 }
 export function NormalizationScreen({source,onChange}:{source:Preview;onChange:()=>Promise<void>}){
@@ -88,7 +88,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
     <label>Opening balance (optional)<input value={config.opening??""} onChange={e=>change("opening",e.target.value||undefined)}/></label>
     <label>Closing balance (optional)<input value={config.closing??""} onChange={e=>change("closing",e.target.value||undefined)}/></label>
     </div><p className="muted">For credit cards, use the outstanding liability balance. Rows before the header and other worksheets are excluded as metadata. Verify the selected scope.</p>
-    <button className="secondary" disabled={busy||!config.accountId||!head||!(config.date>=0)||!(config.description>=0)}>Confirm and normalize</button>
+    <button className="primary" disabled={busy||!config.accountId||!head||!(config.date>=0)||!(config.description>=0)}>Confirm and normalize</button>
    </form>
   </div>}
   {saved&&!editing&&<div className="panel"><p>Mapping version {saved.version} · {saved.state}</p>{saved.state==="normalizing"&&<button className="secondary" disabled={busy} onClick={()=>void run(false)}>Resume normalization</button>}{!mappingLocked&&saved.version<5&&<button className="secondary" disabled={busy} onClick={()=>setEditing(true)}>Revise mapping</button>}</div>}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — UI/UX refresh
+Redesigned login/signup/recovery with an original static isometric SVG illustration, grouped navigation, a consistent action hierarchy, consolidated report metrics, clearer income/expense chart labels, and shared responsive light/dark form and table styles. Typecheck, 110/110 units and 34/34 isolated Chrome checks passed; zero page errors, unexpected API routes or financial writes. Provider login and live financial acceptance remain separate. No new packages or migrations. See docs/37_UI_REFRESH.md.
+
 ## 2026-12-07 — Spending insights, monthly reports and historical FX
 Implemented read-only weekly/monthly purchase pattern suggestions, explainable unusual purchases, dedicated monthly summary CSV, and manual historical FX preview/export using exact BigInt arithmetic and per-transaction half-even rounding. No new dependencies, migrations or paid services. Typecheck, 110/110 unit tests, 13/13 schema checks, 9/9 mocked-provider auth groups and live auth preflight passed. Browser integration checks added; Playwright refused to start because two test URLs were reported already in use. Hosted acceptance remains open. See docs/36_BONUS_ACCEPTANCE.md.
 

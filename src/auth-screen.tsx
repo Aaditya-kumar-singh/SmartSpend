@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import type {GoTrueClient,Session} from "@supabase/auth-js";
 import {bindSession,initAuth} from "./auth-client";
+import {AuthArt} from "./auth-art";
 import {authError,callbackError,validateAuth,MIN_PASSWORD,type AuthMode,type AuthFields} from "./auth-feedback";
 type Config={url:string;key:string};
 function Eye({open}:{open:boolean}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{open&&<path d="m3 3 18 18"/>}</svg>}
@@ -32,10 +33,10 @@ function AuthScreen({client,recovery,onComplete,initialError=""}:{client:GoTrueC
  }catch(e){setError(authError(e))}finally{finish()}}
  async function resend(){if(seconds||!email.trim()||!start())return;try{const {error}=pending==="forgot"?await client.resetPasswordForEmail(email.trim(),{redirectTo:callback+"?flow=recovery"}):await client.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:callback}});if(error)throw error;setMessage("If eligible, a new email will be sent. Check your inbox and spam folder.")}catch(e){setError(authError(e))}finally{cooldown();finish()}}
  async function google(){if(!start())return;try{const {error}=await client.signInWithOAuth({provider:"google",options:{redirectTo:callback}});if(error)throw error}catch(e){setError(authError(e));finish()}}
- return <main className="auth-page"><section className="panel auth-panel"><div className="brand"><span className="brand-mark">S</span><span>SmartSpend<small>Private financial workspace</small></span></div>
+ return <main className="auth-page auth-layout"><AuthArt/><div className="auth-side"><section className="auth-panel auth-card"><div className="brand"><span className="brand-mark"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 16l5-5 4 3 5-7 M15 7h4v4"/></svg></span><span>SmartSpend</span></div>
  <h1>{pending?"Check your email":mode==="signup"?"Create your account":mode==="forgot"?"Reset your password":mode==="reset"?"Choose a new password":"Welcome back"}</h1>
  {pending?<><p role="status" className="auth-notice">{pending==="signup"?"If a new account can be created, a verification link will be sent to your email. If you already registered, sign in with your original method or reset your password.":"If an account exists and email recovery is available, a reset link will be sent."}</p><p className="muted">Check your inbox and spam folder. Email delivery is not guaranteed.</p><button type="button" className="secondary auth-full" disabled={busy||seconds>0} onClick={()=>void resend()}>{busy?"Sending…":seconds>0?"Resend email in "+seconds+"s":"Resend email"}</button>{message&&<p role="status" className="auth-notice">{message}</p>}{error&&<p role="alert" className="auth-error">{error}</p>}<div className="auth-links"><button className="primary" disabled={busy} onClick={()=>switchMode("login")}>Back to sign in</button>{pending==="signup"&&<button className="secondary" disabled={busy} onClick={()=>switchMode("forgot")}>Reset password</button>}</div></>:<>
- <p className="muted auth-intro">{mode==="forgot"?"Enter your email to request a recovery link.":mode==="reset"?"Choose a new, unique password.":"Access your own financial workspace. Use synthetic statements during the pilot."}</p>
+ <p className="muted auth-intro">{mode==="forgot"?"Enter your email to request a recovery link.":mode==="reset"?"Choose a new, unique password.":mode==="signup"?"Create an account to organize your statements.":"Sign in to access your statements and spending reports."}</p>
  {(mode==="login"||mode==="signup")&&<><button type="button" className="secondary auth-full auth-google" disabled={busy} onClick={()=>void google()}><GoogleMark/>Continue with Google</button><p className="auth-divider muted">or continue with email</p></>}
  <form ref={form} className="auth-form" onSubmit={submit} noValidate aria-busy={busy}>
  {mode!=="reset"&&<div className="auth-field"><label htmlFor="auth-email">Email address</label><input id="auth-email" type="email" required autoComplete="email" value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);clearField("email")}} maxLength={254} aria-invalid={!!fields.email} aria-describedby={fields.email?"auth-email-error":undefined}/>{fields.email&&<small id="auth-email-error" className="auth-field-error">{fields.email}</small>}</div>}
@@ -44,8 +45,8 @@ function AuthScreen({client,recovery,onComplete,initialError=""}:{client:GoTrueC
  {error&&<p role="alert" className="auth-error">{error}</p>}
  {message&&<p role="status" className="auth-notice">{message}</p>}
  <button className="primary auth-full" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":mode==="forgot"?"Send reset email":mode==="reset"?"Update password":"Sign in"}</button></form>
- {mode!=="reset"&&<div className="auth-links">{mode==="login"?<><button className="secondary" disabled={busy} onClick={()=>switchMode("signup")}>Create account</button><button className="secondary" disabled={busy} onClick={()=>switchMode("forgot")}>Forgot password?</button></>:<button className="secondary" disabled={busy} onClick={()=>switchMode("login")}>Back to sign in</button>}</div>}
- </>}</section></main>
+ {mode!=="reset"&&<div className="auth-links">{mode==="login"?<><div className="auth-link-copy">New here? <button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("signup")}>Create account</button></div><button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("forgot")}>Forgot password?</button></>:<button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("login")}>Back to sign in</button>}</div>}
+ </>}</section><p className="auth-footnote">SmartSpend · Pilot workspace. Use synthetic statements only.</p></div></main>
 }
 export function AuthGate({children}:{children:React.ReactNode}){
  const [initialError]=useState(()=>callbackError(location.search,location.hash));
@@ -68,7 +69,7 @@ export function AuthGate({children}:{children:React.ReactNode}){
  return()=>{active=false;abort.abort();unsubscribe?.();window.removeEventListener("smartspend-auth-required",expired)}
  },[]);
  if(phase==="plain")return <>{children}</>;
- if(phase==="error")return <main className="auth-page"><section className="panel auth-panel" role="alert"><h1>Unable to connect</h1><button onClick={()=>location.reload()}>Retry</button></section></main>;
+ if(phase==="error")return <main className="auth-page"><section className="panel auth-panel" role="alert"><h1>Unable to connect</h1><button className="primary" onClick={()=>location.reload()}>Retry</button></section></main>;
  if(phase==="checking"||!client)return <main className="auth-page"><p role="status">Connecting to SmartSpend…</p></main>;
  if(blocked)return <main className="auth-page"><section className="panel auth-panel"><h1>Session unavailable</h1><p>Sign in again to continue.</p><div className="auth-links"><button className="primary" onClick={()=>location.reload()}>Retry session</button><button className="secondary" onClick={()=>{void client.signOut().finally(()=>location.replace(location.origin+"/"))}}>Sign out</button></div></section></main>;
  if(!session||recovery)return <AuthScreen client={client} recovery={!!session&&recovery} initialError={initialError} onComplete={()=>{setRecovery(false);history.replaceState(null,"",location.origin+"/")}}/>;

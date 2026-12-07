@@ -11,7 +11,7 @@ export function SpendInsights({currency,load}:{currency:string;load:(signal:Abor
   catch(e){if(!a.signal.aborted)setError((e as Error).message)}
   finally{if(active.current===a){active.current=null;setBusy(false)}}
  }
- return <div className="panel"><div className="report-heading"><h2>Spending insights</h2><button className="secondary" disabled={busy} onClick={()=>void run()}>Analyze filtered history</button></div>
+ return <div className="panel insight-panel"><div className="report-heading"><h2>Spending insights</h2><button className="secondary" disabled={busy} onClick={()=>void run()}>Analyze filtered history</button></div>
  <p className="muted">Possible recurring payments and unusual purchases based on approved gross purchases in this currency and filter scope. These are suggestions, not confirmed subscriptions or fraud. Refunds and reversals are not deducted from individual charges.</p>
  {busy&&<p role="status">Analyzing history… <button className="secondary" onClick={()=>active.current?.abort()}>Cancel</button></p>}{error&&<p role="alert">{error}</p>}
  {result&&<><h3>Possible recurring payments ({result.recurring.length})</h3><p className="muted">At least three latest consecutive charges at the same merchant and account, 6–8 or 25–35 days apart, within 20% of the latest charge.</p>

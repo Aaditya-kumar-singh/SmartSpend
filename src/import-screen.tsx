@@ -72,7 +72,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
   </div>
   <h2 className="list-heading">Documents</h2>
   <div className="document-actions"><button className="secondary" disabled={busy||docsLoading||docCursors.length<=1} onClick={()=>void refresh(docCursors.slice(0,-1)).catch(e=>setError(e.message))}>Previous documents</button><span role="status">{docsLoading?"Loading documents…":"Page "+docCursors.length+" · "+docs.length+" documents"}</span><button className="secondary" disabled={busy||docsLoading||!docNext} onClick={()=>{if(docNext)void refresh([...docCursors,docNext]).catch(e=>setError(e.message))}}>Next documents</button><button className="secondary" disabled={busy||docsLoading} onClick={()=>void refresh().catch(e=>setError(e.message))}>Refresh documents</button></div>
-  {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}
+  {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary danger" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}
   <div className="panel documents-panel">
    {docs.length===0?<p className="muted">No uploaded documents yet.</p>:docs.map(doc=><div className="document-row" key={doc.id}>
     <div className="document-name"><strong>{doc.filename}</strong><span className="muted">{prettyStatus(doc.status)} · {(doc.byte_size/1024).toFixed(1)} KiB</span></div>
@@ -81,7 +81,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
      {doc.sha256&&doc.mime==="application/pdf"&&<button className="secondary" disabled={busy} onClick={()=>setOriginal(doc)}>View PDF</button>}
      {doc.sha256&&doc.status==="verified"&&<button className="secondary" disabled={busy} onClick={()=>void resume(doc)}>Resume</button>}
      <button className="secondary" disabled={busy||previewBusy||!doc.sha256} onClick={()=>void show(doc,0,true)}>Preview rows</button>
-     {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(doc)}>Discard</button>}
+     {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary danger" disabled={busy} onClick={()=>setDiscardTarget(doc)}>Discard</button>}
     </div>
    </div>)}
   </div>

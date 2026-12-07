@@ -1,4 +1,5 @@
 # 12 — UI/UX specification
+Current refresh: see [37_UI_REFRESH.md](37_UI_REFRESH.md). All nine application views and the auth entry were rendered in isolated Chrome with mocked read-only APIs, both themes and responsive widths 320–1440px. No financial logic or authentication provider configuration changed.
 Desktop >=1024 sidebar 220–240px, fluid content, period/scope and Import action. Tablet rail; mobile accessible drawer/list, no scaled desktop. Preserve filters via URL without PII; browser back restores.
 | Screen | Content and actions |
 |---|---|
