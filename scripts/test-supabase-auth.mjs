@@ -12,11 +12,11 @@ const db=make();
 for(const f of files)db.exec(readFileSync('migrations/'+f,'utf8'));
 const ISS='https://abcdefghijklmnopqrst.supabase.co',ORIGIN='https://smartspend-production.example.test',KEY='sb_publishable_'+ 'a'.repeat(30);
 const env={DB:adapter(db),APP_MODE:'supabase',SUPABASE_URL:ISS,SUPABASE_PUBLISHABLE_KEY:KEY,AUTH_ORIGIN:ORIGIN};
-const subA=randomUUID(),subB=randomUUID(),subC=randomUUID(),A='mock.valid.A',B='mock.valid.B',tests=[];
+const subA=randomUUID(),subB=randomUUID(),subC=randomUUID(),A='mock.valid.A',B='mock.valid.B',tests=[],extraUsers=new Map(Array.from({length:8},(_,i)=>['mock.extra.'+i,randomUUID()]));
 const wsA='supabase-'+createHash('sha256').update(ISS+'\n'+subA).digest('hex'),wsB='supabase-'+createHash('sha256').update(ISS+'\n'+subB).digest('hex');
 const oldFetch=globalThis.fetch;let providerCalls=0;
 globalThis.fetch=async(url,opts)=>{assert.equal(url,ISS+'/auth/v1/user');assert.equal(opts.redirect,'manual');assert.equal(opts.headers.apikey,KEY);providerCalls++;
- const token=opts.headers.Authorization?.slice(7);let id=token===A?subA:token===B?subB:token==='mock.valid.C'?subC:null;
+ const token=opts.headers.Authorization?.slice(7);let id=token===A?subA:token===B?subB:token==='mock.valid.C'?subC:extraUsers.get(token)??null;
  if(token==='mock.unverified.A')return Response.json({id:subA,role:'authenticated',email:'test@example.test'});
  if(token==='mock.anon.A')return Response.json({id:subA,role:'authenticated',email:'test@example.test',email_confirmed_at:'2026-12-01',is_anonymous:true});
  if(token==='mock.service.A')return Response.json({id:subA,role:'service_role',email:'test@example.test',email_confirmed_at:'2026-12-01'});
@@ -42,7 +42,7 @@ try{
  await req('/health/ready',{jwt:'mock.unavailable.A',status:503});
  assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,0);mark('unauthenticated, invalid, unconfirmed, anonymous, service and upstream failure fail closed');
  const spec=JSON.parse(readFileSync('qa-independent/openapi.current.json','utf8'));let count=0;for(const [p,ops] of Object.entries(spec.paths))for(const [method,o] of Object.entries(ops)){if(!o.operationId)continue;await req(p.replace(/\{[^}]+\}/g,randomUUID()),{jwt:'',method:method.toUpperCase(),status:401});count++}assert.equal(count,51);mark('all 51 financial API operations deny unauthenticated access');
- assert.equal((await req('/health/ready')).mode,'supabase');assert.equal((await req('/health/ready',{jwt:B})).mode,'supabase');assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,2);assert.equal(db.prepare('SELECT count(*) n FROM categories WHERE workspace_id=?').get(wsA).n,15);await req('/health/ready',{jwt:'mock.valid.C',status:503});mark('two unique workspaces and bounded pilot capacity');
+ assert.equal((await req('/health/ready')).mode,'supabase');assert.equal((await req('/health/ready',{jwt:B})).mode,'supabase');assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,2);assert.equal(db.prepare('SELECT count(*) n FROM categories WHERE workspace_id=?').get(wsA).n,15);assert.equal((await req('/health/ready',{jwt:'mock.valid.C'})).mode,'supabase');assert.equal((await req('/analytics/summary',{jwt:'mock.valid.C'})).summary.count,0);for(let i=0;i<7;i++)assert.equal((await req('/health/ready',{jwt:'mock.extra.'+i})).mode,'supabase');assert.equal((await req('/health/ready',{jwt:'mock.extra.7',status:503})).code,'WORKSPACE_CAPACITY_REACHED');assert.equal(db.prepare("SELECT count(*) n FROM workspaces WHERE id GLOB 'supabase-*'").get().n,10);assert.equal((await req('/health/ready')).mode,'supabase');mark('third account and ten unique workspaces; eleventh denied while existing accounts work');
  const accountId=randomUUID(),accountData={id:accountId,name:'Private A',institution:'Synthetic',type:'bank',currency:'INR',ownerConfirmed:true};
  await req('/ledger/accounts',{data:accountData,origin:'',status:403});
  await req('/ledger/accounts',{data:accountData,origin:'https://evil.example.com',status:403});
@@ -89,5 +89,19 @@ try{
  assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
  mark('database integrity');
+ // Exercise aggregate budgets without allocating actual large files or leaving fixture counters.
+ db.exec('SAVEPOINT shared_limits');
+ try{
+  db.prepare("UPDATE workspace_usage SET source_bytes=0,raw_bytes=0,raw_rows=0,canonical_rows=0 WHERE workspace_id GLOB 'supabase-*'").run();
+  db.prepare('UPDATE workspace_usage SET source_bytes=104857600,raw_bytes=104857600,raw_rows=50000,canonical_rows=10000 WHERE workspace_id=?').run(wsA);
+  assert.throws(()=>db.prepare('UPDATE workspace_usage SET source_bytes=1 WHERE workspace_id=?').run(wsB),/shared storage budget exceeded/);
+  db.prepare('UPDATE workspace_usage SET raw_rows=50000,canonical_rows=10000 WHERE workspace_id=?').run(wsB);
+  const third='supabase-'+createHash('sha256').update(ISS+'\n'+subC).digest('hex');
+  assert.throws(()=>db.prepare('UPDATE workspace_usage SET raw_rows=1 WHERE workspace_id=?').run(third),/shared storage budget exceeded/);
+  assert.throws(()=>db.prepare('UPDATE workspace_usage SET canonical_rows=1 WHERE workspace_id=?').run(third),/shared storage budget exceeded/);
+  db.prepare('UPDATE workspace_usage SET raw_bytes=raw_bytes-1 WHERE workspace_id=?').run(wsA);
+  db.prepare('UPDATE workspace_usage SET source_bytes=1 WHERE workspace_id=?').run(wsB);
+ }finally{db.exec('ROLLBACK TO shared_limits; RELEASE shared_limits')}
+ mark('aggregate evidence and ledger limits reject growth and permit release');
  console.log(JSON.stringify({checksPassed:tests.length,providerCalls,scope:'Actual Hono routes, all migrations, local D1 adapter; trusted provider transport MOCKED, not real Supabase login'},null,2));
 }finally{globalThis.fetch=oldFetch;db.close()}

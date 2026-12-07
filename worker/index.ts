@@ -37,7 +37,8 @@ app.use("*", async (c, next) => {
     let user:Awaited<ReturnType<typeof verifySupabase>>=null;
     try{user=header.startsWith("Bearer ")?await verifySupabase(header.slice(7),cfg):null}catch{return c.json({code:"AUTH_PROVIDER_UNAVAILABLE",message:"Sign-in verification is temporarily unavailable. Retry shortly.",mode:"supabase"},503)}
     if(!user)return c.json({code:"AUTH_REQUIRED",mode:"supabase",...(url.pathname==="/api/v1/health/ready"?{auth:{url:cfg.url,key:cfg.key}}:{})},401);
-    if(!await provisionSupabase(c.env.DB,user.workspaceId))return c.json({code:"WORKSPACE_UNAVAILABLE",mode:"supabase"},503);
+    const provision=await provisionSupabase(c.env.DB,user.workspaceId);
+    if(provision!=="ready")return c.json({code:provision==="capacity"?"WORKSPACE_CAPACITY_REACHED":"WORKSPACE_UNAVAILABLE",mode:"supabase"},503);
     c.set("workspaceId",user.workspaceId);c.set("sessionMode","supabase");return next();
   }
   // Readiness diagnostics contain only fixed reason categories, never token/claim values.

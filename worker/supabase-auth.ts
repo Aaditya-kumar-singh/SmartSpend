@@ -18,8 +18,8 @@ export async function verifySupabase(token:string,c:SupabaseConfig):Promise<{id:
   return {id:u.id,workspaceId:"supabase-"+Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")};
  }catch{throw Error("AUTH_PROVIDER_UNAVAILABLE")}
 }
-export async function provisionSupabase(db:D1Database,id:string):Promise<boolean>{
+export async function provisionSupabase(db:D1Database,id:string):Promise<"ready"|"capacity"|"unavailable">{
  const ready=()=>db.prepare("SELECT u.workspace_id FROM workspace_usage u JOIN classification_settings s ON s.workspace_id=u.workspace_id WHERE u.workspace_id=? AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_defaults') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_cap') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_audit_actor')").bind(id).first();
- try{if(await ready())return true;
- await db.prepare("INSERT INTO workspaces(id,name,reporting_currency) SELECT ?,'Private financial workspace','INR' WHERE EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_defaults') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_cap') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_audit_actor') ON CONFLICT(id) DO NOTHING").bind(id).run();return !!await ready()}catch{return false}
+ try{if(await ready())return "ready";
+ await db.prepare("INSERT INTO workspaces(id,name,reporting_currency) SELECT ?,'Private financial workspace','INR' WHERE EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_defaults') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_workspace_cap') AND EXISTS(SELECT 1 FROM sqlite_schema WHERE type='trigger' AND name='supabase_audit_actor') ON CONFLICT(id) DO NOTHING").bind(id).run();return await ready()?"ready":"unavailable"}catch(e){return e instanceof Error&&e.message.includes("authenticated workspace capacity reached")?"capacity":"unavailable"}
 }
