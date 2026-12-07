@@ -3,7 +3,7 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 
 ## Required deliverables
 - [x] Working frontend/backend; separate hosted public synthetic evaluator and Supabase-authenticated main application.
-- [x] Git repository published privately; source and prior remote commit verified.
+- [x] Git repository published; public access verified without credentials; source and remote commit matched.
 - [x] Database source schema and migrations through 0015.
 - [x] Current API reference for 51 operations, updated Supabase security and response schemas; 140 isolated financial requests and116 mocked-provider auth checks; structural validation passed.
 - [x] README and setup instructions.
@@ -14,18 +14,30 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 - [x] Written evaluator walkthrough (recording optional).
 
 ## Final revision alignment and delivery
-- [ ] Independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation. Runner and live preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
+- [ ] Additional owner scope (authentication optional in original assignment): independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation. Runner and live preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
 - [x] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015. Formal OpenAPI standards validation remains a separate check.
 - [x] Current clean-copy dependency tree, exact versions, lock metadata, audit and runtime notice inventory verified; no version changes.
-- [ ] Verify installer clean exit and run fresh clean-copy tests/build once RAM guard passes; prior ci timed out after completion output.
-- [x] r3 source-only packaging workflow and exact Git blob/hash verification; release ZIP and manifest generated outside Git. Full clean-build acceptance remains pending.
-- [ ] Grant named evaluator access to private GitHub repo and send submission.
+- [x] Native Cloudflare GitHub connection and first cloud build verified: commit5703879 success, active Workera83a50b8, same D1, readiness401. No local rebuild required.
+- [ ] Inspect detailed cloud logs for exact installer exit and individual test results; prior local ci exit unconfirmed and current Builds API403.
+- [x] Historical r3 source-only packaging workflow and exact Git blob/hash verification; 241 files verified at28e384f. ZIP and manifest generated outside Git.
+- [ ] Refresh supplementary ZIP/manifest from final reviewed revision if desired; the assignment requires the Git repository, not a ZIP.
+- [ ] Send public GitHub URL, evaluator demo and sample evidence to evaluator. Collaborator invite not required for current public visibility; do not change visibility without owner approval.
 - [ ] Optional screen recording.
 
 ## Evidence
 Seven-file hosted workflow: 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 hosted public retest: financial15/15, downloads6/6, original/preview9/9. Latest recorded main migration chain15, 97/97 units, mocked auth/isolation9/9 groups, hosted entry6/6 and form9/9; three initialized user workspaces. Successful full signed-in financial workflow remains unverified. Do not equate this scope with real bank coverage or unrestricted production certification.
 
-## Optional improvements (not required)
+## Optional improvements (assignment section7; not required)
+| Bonus | Current status |
+|---|---|
+| Recurring subscriptions and recurring payments | Pending — next bonus implementation |
+| Merchant alias normalization | Implemented |
+| Unusual spending with explanations | Pending |
+| Monthly financial summaries | Implemented |
+| User-defined categories and categorization rules | Implemented |
+| Multiple currencies with explicit exchange-rate handling | Partial — separate currencies verified, FX pending |
+| Downloadable monthly spend reports | Partial — filtered CSV/XLSX available, dedicated monthly report pending |
+
 Recurring subscriptions/payments, explainable unusual spending, explicit exchange-rate conversion and dedicated monthly report remain pending/partial. Merchant aliases, monthly grouping, user categories/rules and separate currencies already implemented. Authentication itself is optional in the rubric; branded SMTP is additional. Resource limits, recovery, accessibility and operational security are separate hardening gates. No paid service authorized.
 
 Evaluation weights: parsing20%, normalization15%, categorization15%, analytics15%, reconciliation15%, API10%, UX5%, quality/docs5%; not an earned score.

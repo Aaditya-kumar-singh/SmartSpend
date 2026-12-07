@@ -15,7 +15,7 @@ Document-first, evidence-backed ledger; Cloudflare Free hosted web SPA/API, loca
 | R10 | P0 | Idempotent retry and duplicate sources preserved | T10 | Implemented / verified; concurrency pending |
 | R11 | P0 | Card payments/owned transfers excluded from spend, both legs preserved | T11 | Implemented / verified (synthetic) |
 | R12 | P0 | Refund/reversal linking and uncertainty review | T12 | Implemented / verified; edge/race retest pending |
-| R13 | P0 | Working app, migration, docs, API, tests, diagram | T13 | Partial — current auth artifact alignment and evaluator access |
+| R13 | P0 | Working app, migration, docs, API, tests, diagram | T13 | Partial — artifacts implemented, public repo/cloud build verified; actual submission pending |
 | R14 | P0 | Mixed 100–300 transaction sample with expected output | T14 | Implemented / verified (synthetic) |
 | R15 | P1 | Recurring, aliases, anomaly, summary | T15 | Partial — recurring/anomaly pending; aliases/summaries/rules ready |
 | R16 | P1 | Separate currencies; optional historic FX | T16 | Partial — separate currencies verified; optional FX pending |

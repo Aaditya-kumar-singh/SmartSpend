@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Assignment readiness after first cloud build
+Rechecked all nine pages of the original rubric. First Workers Builds check completed successfully for5703879; active Workera83a50b8 retains same D1 and Supabase project. Anonymous main readiness401, evaluator200/demo, fresh financial15/15 via29 read-only GETs. Public GitHub access verified without credentials; actual evaluator handoff pending, no invite required. Synchronized requirements, acceptance and submission documents, distinguishing mandatory delivery from optional authentication and bonus features. Detailed build logs not accessible; no new individual cloud test counts claimed. No local rebuild or financial writes.
+
 ## 2026-12-07 — Native Cloudflare Builds preparation
 Owner selected GitHub → Workers Builds. Existing Worker name aligned in locked root config, Node version pinned, native CI gates run tests/typecheck/build and explicit guarded same-D1/Supabase deployment. Migration changes require separate review. Lightweight guard checks passed; Builds API403, dashboard GitHub authorization and first cloud build pending. Current GitHub public visibility verified; no change. No local rebuild or live deployment. See docs/35_CLOUDFLARE_BUILDS.md.
 
