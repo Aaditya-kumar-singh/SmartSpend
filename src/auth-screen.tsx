@@ -3,6 +3,7 @@ import type {GoTrueClient,Session} from "@supabase/auth-js";
 import {bindSession,initAuth} from "./auth-client";
 import {AuthArt} from "./auth-art";
 import {ProfileIdentity} from "./profile-context";
+import {pageTitle} from "./brand";
 import {authError,callbackError,validateAuth,MIN_PASSWORD,type AuthMode,type AuthFields} from "./auth-feedback";
 type Config={url:string;key:string};
 function Eye({open}:{open:boolean}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{open&&<path d="m3 3 18 18"/>}</svg>}
@@ -18,6 +19,7 @@ function AuthScreen({client,recovery,onComplete,initialError=""}:{client:GoTrueC
  const newPassword=mode==="signup"||mode==="reset";
  const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
  useEffect(()=>{if(recovery)setMode("reset")},[recovery]);
+ useEffect(()=>{document.title=pageTitle(pending?"Check your email":mode==="signup"?"Create account":mode==="forgot"?"Forgot password":mode==="reset"?"Reset password":"Sign in")},[mode,pending]);
  useEffect(()=>{if(!deadline||deadline<=Date.now())return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[deadline]);
  const clearField=(key:keyof AuthFields)=>{setFields(f=>({...f,[key]:undefined}));setError("")};
  const switchMode=(next:AuthMode)=>{if(running.current)return;setMode(next);setPassword("");setConfirm("");setPending(null);setMessage("");setError("");setFields({})};

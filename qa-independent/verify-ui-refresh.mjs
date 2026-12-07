@@ -272,6 +272,16 @@ try{
   await p.screenshot({path:out+"/ambient-workspace.png"});await p.emulateMedia({reducedMotion:"reduce"});await p.waitForFunction(()=>!document.querySelector(".app-body").style.getPropertyValue("--ambient-x"));await layout(p,320);await p.close();
   const auth=await pageFor(true,"dark");await auth.emulateMedia({reducedMotion:"no-preference"});await auth.goto(url);await auth.getByRole("heading",{name:"Welcome back"}).waitFor();const art=auth.locator(".auth-art");assert.ok((await art.evaluate(el=>getComputedStyle(el,"::before").backgroundImage)).includes("radial-gradient"));const a=await art.boundingBox();await auth.mouse.move(a.x+a.width*.65,a.y+a.height*.3);await auth.waitForFunction(()=>!!document.querySelector(".auth-art").style.getPropertyValue("--scene-x"));await auth.screenshot({path:out+"/ambient-login.png"});await auth.close();
  });
+ await check("branded favicon, site-first titles and consistent gear icons",async()=>{
+  const p=await pageFor(false,"dark");await p.goto(url+"#settings");await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  await p.waitForFunction(()=>document.title==="SmartSpend · Settings");
+  const favicon=await p.evaluate(async()=>{const link=document.querySelector('link[rel="icon"]'),response=await fetch(link.href),img=new Image();img.src=link.href;await img.decode();return {href:new URL(link.href).pathname,status:response.status,mime:response.headers.get("content-type"),width:img.naturalWidth,height:img.naturalHeight}});
+  assert.equal(favicon.href,"/favicon.svg");assert.equal(favicon.status,200);assert.match(favicon.mime,/image\/svg\+xml/);assert.equal(favicon.width,48);assert.equal(favicon.height,48);
+  const gear=await p.locator('#workspace-navigation a[href="#settings"] svg path').getAttribute("d");assert.ok(gear.includes("M15 12a3 3"));
+  await p.getByRole("button",{name:"Account menu"}).hover();assert.equal(await p.locator('#profile-dropdown a[href="#settings"] svg path').getAttribute("d"),gear);
+  await p.goto(url+"#analytics");await p.waitForFunction(()=>document.title==="SmartSpend · Analytics");await p.close();
+  const auth=await pageFor(true,"light");await auth.goto(url);await auth.waitForFunction(()=>document.title==="SmartSpend · Sign in");await auth.getByRole("button",{name:"Create account",exact:true}).click();await auth.waitForFunction(()=>document.title==="SmartSpend · Create account");await auth.getByRole("button",{name:"Back to sign in"}).click();await auth.getByRole("button",{name:"Forgot password?"}).click();await auth.waitForFunction(()=>document.title==="SmartSpend · Forgot password");await auth.close();
+ });
  await check("account dropdown hover, keyboard and mobile disclosure",async()=>{
   const p=await pageFor(false,"dark");await p.goto(url+"#overview");const button=p.getByRole("button",{name:"Account menu"}),menu=p.locator("#profile-dropdown");
   await button.hover();await menu.waitFor();assert.equal(await button.getAttribute("aria-expanded"),"true");assert.equal(await menu.getByRole("button",{name:"Sign out",exact:true}).count(),0);

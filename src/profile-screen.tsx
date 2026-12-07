@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import type {User} from "@supabase/auth-js";
 import {getAuthClient} from "./auth-client";
 import {authError} from "./auth-feedback";
+import {SETTINGS_ICON_PATH} from "./brand";
 import {displayName,initials,useProfileIdentity} from "./profile-context";
 
 type Mode="local"|"access"|"demo"|"supabase"|null;
@@ -14,7 +15,7 @@ async function signOutCurrentBrowser(identity:User){
  const {error}=await client.signOut({scope:"local"});if(error)throw error;
  location.replace(location.origin+"/");
 }
-const menuIcons={profile:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2",settings:"M4 7h16 M4 17h16 M8 4v6 M16 14v6",logout:"M10 17l5-5-5-5 M15 12H3 M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"};
+const menuIcons={profile:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2",settings:SETTINGS_ICON_PATH,logout:"M10 17l5-5-5-5 M15 12H3 M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"};
 function MenuIcon({kind}:{kind:keyof typeof menuIcons}){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={menuIcons[kind]}/></svg>}
 export function ProfileShortcut({sessionMode}:{sessionMode:Mode}){
  const user=useProfileIdentity(),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");

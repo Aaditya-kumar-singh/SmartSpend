@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Browser branding and Settings icon
+Added a self-hosted SVG favicon based on the SmartSpend brand mark, consistent gear icons in the sidebar and account menu, and site-first browser titles for workspace and authentication routes. Typecheck, 117 unit tests and 91 isolated browser checks passed.
+
 ## 2026-12-07 — Account menu
 Added a hover/click account dropdown at the end of the top navigation with account identity, My profile, Settings and direct local sign-out. Keyboard and mobile interaction, outside dismissal, theme tokens and reduced-motion support retained. Shared identity-checked sign-out helper with the Profile page. Supabase clears the local session even if remote token revocation fails; browser fixtures verify both outcomes. Typecheck, 117 unit tests and 90 isolated browser checks passed.
 

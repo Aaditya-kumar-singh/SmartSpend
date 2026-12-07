@@ -20,6 +20,7 @@ import {AuthGate} from "./auth-screen";
 import {apiFetch} from "./auth-client";
 import {ProfileScreen,ProfileShortcut} from "./profile-screen";
 import "./profile.css";
+import {pageTitle,SETTINGS_ICON_PATH} from "./brand";
 const pages=[
  ["overview","Overview","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z","Your financial activity, based on approved statements."],
  ["transactions","Transactions","M4 7h16 M4 12h16 M4 17h16","Search and inspect your canonical ledger."],
@@ -29,7 +30,7 @@ const pages=[
  ["analytics","Analytics","M4 20V10 M10 20V4 M16 20v-7 M22 20H2","Explore spending by month, category, account and merchant."],
  ["accounts","Accounts","M3 7h18v13H3z M3 7l9-4 9 4 M7 11v5 M12 11v5 M17 11v5","Manage statement accounts and currency scope."],
  ["rules","Rules & categories","M4 7h16 M4 17h16 M8 4v6 M16 14v6","Review suggestions and manage reusable classifications."],
- ["settings","Settings","M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8","Workspace configuration and privacy."],
+ ["settings","Settings",SETTINGS_ICON_PATH,"Workspace configuration and privacy."],
  ["profile","Profile","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2","Manage your personal account, sign-in methods and security."]
 ] as const;
 type View=typeof pages[number][0];
@@ -54,7 +55,7 @@ function App(){
   }).catch(()=>{if(!a.signal.aborted){setHealthError("CONNECTION_FAILED");setStatus("unavailable")}});
   return()=>a.abort()
  },[healthAttempt]);
- useEffect(()=>{document.title=current[1]+" · SmartSpend"},[current]);
+ useEffect(()=>{document.title=pageTitle(current[1])},[current]);
  return <div className="app-shell"><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus()}}>Skip to content</a>
  <aside id="workspace-navigation" className={"sidebar"+(menu?" open":"")}><div className="brand"><span className="brand-mark"><Icon d="M5 16l5-5 4 3 5-7 M15 7h4v4"/></span><span>SmartSpend<small>Financial workspace</small></span></div>
  <WorkspaceGooeyNav view={view}>{([{label:"Workspace",ids:["overview","transactions","analytics","accounts"]},{label:"Statements",ids:["documents","review","reconciliation"]},{label:"Manage",ids:["rules","settings","profile"]}] as const).map(group=><div className="nav-group" key={group.label}><div className="nav-label">{group.label}</div>{group.ids.map(id=>{const [,label,d]=pages.find(p=>p[0]===id)!;return <a key={id} href={"#"+id} aria-label={label} title={label} aria-current={view===id?"page":undefined} onClick={()=>{setMenu(false);document.getElementById("main-content")?.focus({preventScroll:true})}}><Icon d={d}/><span>{label}</span></a>})}</div>)}</WorkspaceGooeyNav>
