@@ -1,0 +1,4110 @@
+{
+  "files": [
+    {
+      "path": "input/01-hdfc-inspired.pdf",
+      "bytes": 7474,
+      "sha256": "fb4e64d17d37eff5ae1cd05b5aeed8cfbaf94f01c3daa62bebd3dff408896c70",
+      "chunks": [
+        "fb4e64d17d37eff5ae1cd05b5aeed8cfbaf94f01c3daa62bebd3dff408896c70"
+      ]
+    },
+    {
+      "path": "input/02-icici-inspired.xlsx",
+      "bytes": 26133,
+      "sha256": "b2efd8ac19facee16ab5f38f7e0107ceec8f80a8ff59634720460acbe137318f",
+      "chunks": [
+        "b2efd8ac19facee16ab5f38f7e0107ceec8f80a8ff59634720460acbe137318f"
+      ]
+    },
+    {
+      "path": "input/03-icici-overlap.xls",
+      "bytes": 5632,
+      "sha256": "83775175d337c3a478e244e2dfd092b770c837b667084067e53520ed4113c593",
+      "chunks": [
+        "83775175d337c3a478e244e2dfd092b770c837b667084067e53520ed4113c593"
+      ]
+    },
+    {
+      "path": "input/04-sbi-card-inspired.pdf",
+      "bytes": 7535,
+      "sha256": "0a143afa79d90740f83952131787c68e1c8ff26aec3737b37aba25d7af278941",
+      "chunks": [
+        "0a143afa79d90740f83952131787c68e1c8ff26aec3737b37aba25d7af278941"
+      ]
+    },
+    {
+      "path": "input/05-axis-inspired.csv",
+      "bytes": 2330,
+      "sha256": "bf9ff94c5d456cfe89f0be88d7674f75bee29eb005150129cd9e23acbbc63694",
+      "chunks": [
+        "bf9ff94c5d456cfe89f0be88d7674f75bee29eb005150129cd9e23acbbc63694"
+      ]
+    },
+    {
+      "path": "input/06-unknown-layout.csv",
+      "bytes": 2116,
+      "sha256": "5afcef050c18d04ad5499daba71b2969876946d5fd3f19a69944500d6b5e6f26",
+      "chunks": [
+        "5afcef050c18d04ad5499daba71b2969876946d5fd3f19a69944500d6b5e6f26"
+      ]
+    },
+    {
+      "path": "input/07-gateway.csv",
+      "bytes": 231,
+      "sha256": "aba859a58bd23fa3c0027f8285f1f6d0cc3c3d990ed67caa899ec0a6b667dd85",
+      "chunks": [
+        "aba859a58bd23fa3c0027f8285f1f6d0cc3c3d990ed67caa899ec0a6b667dd85"
+      ]
+    },
+    {
+      "path": "negative/invalid-values.csv",
+      "bytes": 150,
+      "sha256": "84557f08ee65980747eb82903bd4d597477aef127b31b2ce8436faeedf9dc9ac",
+      "chunks": [
+        "84557f08ee65980747eb82903bd4d597477aef127b31b2ce8436faeedf9dc9ac"
+      ]
+    },
+    {
+      "path": "negative/conflicting-sign.csv",
+      "bytes": 69,
+      "sha256": "6a6b17c8f95458c6c6cc92f7f465fbb9bb04e6bd9e9b6d6efe1bd5f7fb70e69f",
+      "chunks": [
+        "6a6b17c8f95458c6c6cc92f7f465fbb9bb04e6bd9e9b6d6efe1bd5f7fb70e69f"
+      ]
+    },
+    {
+      "path": "negative/invalid-signature.pdf",
+      "bytes": 9,
+      "sha256": "f1b0e0f8af56ec8cac50fdf369909c8b8da9eca070c221f925b4064b46ad2950",
+      "chunks": [
+        "f1b0e0f8af56ec8cac50fdf369909c8b8da9eca070c221f925b4064b46ad2950"
+      ]
+    },
+    {
+      "path": "negative/over-limit.csv",
+      "bytes": 5242881,
+      "sha256": "70d03e988abedf763ba2c98f1864b7c0f4640387636e3a26a760c43456a4559c",
+      "chunks": [
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+        "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd"
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "id": "bank-a",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 10000000
+    },
+    {
+      "id": "bank-b",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 8000000
+    },
+    {
+      "id": "bank-c",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 5000000
+    },
+    {
+      "id": "card-a",
+      "kind": "card",
+      "currency": "INR",
+      "opening": 0
+    },
+    {
+      "id": "bank-d",
+      "kind": "bank",
+      "currency": "USD",
+      "opening": 1000000
+    },
+    {
+      "id": "gateway",
+      "kind": "gateway",
+      "currency": "INR",
+      "opening": 0
+    }
+  ],
+  "configs": {
+    "01-hdfc-inspired.pdf": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "balance": 4,
+      "reference": 5,
+      "opening": "100000.00",
+      "closing": "94579.90",
+      "account": "bank-a",
+      "headerLocator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      }
+    },
+    "02-icici-inspired.xlsx": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "EXCEL1900",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Transaction Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "reference": 4,
+      "account": "bank-b",
+      "headerLocator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      }
+    },
+    "03-icici-overlap.xls": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "EXCEL1900",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Transaction Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "reference": 4,
+      "account": "bank-b",
+      "headerLocator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      }
+    },
+    "04-sbi-card-inspired.pdf": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Txn Date",
+      "mode": "direction",
+      "amount": 2,
+      "direction": 3,
+      "balance": 4,
+      "reference": 5,
+      "opening": "0.00",
+      "closing": "7943.96",
+      "account": "card-a",
+      "headerLocator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      }
+    },
+    "05-axis-inspired.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "bank-c",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      }
+    },
+    "06-unknown-layout.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Booking Day",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "bank-d",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 52
+      }
+    },
+    "07-gateway.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "gateway",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      }
+    }
+  },
+  "rows": [
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 3,
+        "bbox": [
+          25,
+          522,
+          724.515,
+          531
+        ]
+      },
+      "canonicalId": "TX-0001",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 4,
+        "bbox": [
+          25,
+          501,
+          724.515,
+          510
+        ]
+      },
+      "canonicalId": "TX-0002",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-113.73",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 5,
+        "bbox": [
+          25,
+          480,
+          724.515,
+          489
+        ]
+      },
+      "canonicalId": "TX-0003",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-127.46",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 6,
+        "bbox": [
+          25,
+          459,
+          724.515,
+          468
+        ]
+      },
+      "canonicalId": "TX-0004",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-141.19",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 7,
+        "bbox": [
+          25,
+          438,
+          724.515,
+          447
+        ]
+      },
+      "canonicalId": "TX-0005",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-154.92",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 8,
+        "bbox": [
+          25,
+          417,
+          724.515,
+          426
+        ]
+      },
+      "canonicalId": "TX-0006",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-168.65",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 9,
+        "bbox": [
+          25,
+          396,
+          724.515,
+          405
+        ]
+      },
+      "canonicalId": "TX-0007",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-182.38",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 10,
+        "bbox": [
+          25,
+          375,
+          724.515,
+          384
+        ]
+      },
+      "canonicalId": "TX-0008",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-196.11",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 11,
+        "bbox": [
+          25,
+          354,
+          724.515,
+          363
+        ]
+      },
+      "canonicalId": "TX-0009",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-209.84",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 12,
+        "bbox": [
+          25,
+          333,
+          724.515,
+          342
+        ]
+      },
+      "canonicalId": "TX-0010",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-223.57",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 13,
+        "bbox": [
+          25,
+          312,
+          724.515,
+          321
+        ]
+      },
+      "canonicalId": "TX-0011",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 14,
+        "bbox": [
+          25,
+          291,
+          724.515,
+          300
+        ]
+      },
+      "canonicalId": "TX-0012",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-251.03",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 15,
+        "bbox": [
+          25,
+          270,
+          724.515,
+          279
+        ]
+      },
+      "canonicalId": "TX-0013",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-264.76",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 16,
+        "bbox": [
+          25,
+          249,
+          724.515,
+          258
+        ]
+      },
+      "canonicalId": "TX-0014",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-278.49",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 17,
+        "bbox": [
+          25,
+          228,
+          724.515,
+          237
+        ]
+      },
+      "canonicalId": "TX-0015",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-292.22",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 18,
+        "bbox": [
+          25,
+          207,
+          724.515,
+          216
+        ]
+      },
+      "canonicalId": "TX-0016",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-305.95",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 19,
+        "bbox": [
+          25,
+          186,
+          724.515,
+          195
+        ]
+      },
+      "canonicalId": "TX-0017",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-319.68",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 20,
+        "bbox": [
+          25,
+          165,
+          724.515,
+          174
+        ]
+      },
+      "canonicalId": "TX-0018",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-333.41",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 21,
+        "bbox": [
+          25,
+          144,
+          724.515,
+          153
+        ]
+      },
+      "canonicalId": "TX-0019",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-347.14",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 22,
+        "bbox": [
+          25,
+          123,
+          724.515,
+          132
+        ]
+      },
+      "canonicalId": "TX-0020",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-110.87",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 23,
+        "bbox": [
+          25,
+          102,
+          724.515,
+          111
+        ]
+      },
+      "canonicalId": "TX-0021",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 24,
+        "bbox": [
+          25,
+          81,
+          724.515,
+          90
+        ]
+      },
+      "canonicalId": "TX-0022",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-138.33",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 2,
+        "bbox": [
+          25,
+          522,
+          724.515,
+          531
+        ]
+      },
+      "canonicalId": "TX-0023",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-152.06",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 3,
+        "bbox": [
+          25,
+          501,
+          724.515,
+          510
+        ]
+      },
+      "canonicalId": "TX-0024",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-165.79",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 4,
+        "bbox": [
+          25,
+          480,
+          724.515,
+          489
+        ]
+      },
+      "canonicalId": "TX-0025",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-179.52",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 5,
+        "bbox": [
+          25,
+          459,
+          724.515,
+          468
+        ]
+      },
+      "canonicalId": "TX-0202",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-25000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 6,
+        "bbox": [
+          25,
+          438,
+          724.515,
+          447
+        ]
+      },
+      "canonicalId": "TX-0026",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-193.25",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 7,
+        "bbox": [
+          25,
+          417,
+          724.515,
+          426
+        ]
+      },
+      "canonicalId": "TX-0027",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-206.98",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 8,
+        "bbox": [
+          25,
+          396,
+          724.515,
+          405
+        ]
+      },
+      "canonicalId": "TX-0028",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-220.71",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 9,
+        "bbox": [
+          25,
+          375,
+          724.515,
+          384
+        ]
+      },
+      "canonicalId": "TX-0029",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-234.44",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 10,
+        "bbox": [
+          25,
+          354,
+          724.515,
+          363
+        ]
+      },
+      "canonicalId": "TX-0030",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-248.17",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 11,
+        "bbox": [
+          25,
+          333,
+          724.515,
+          342
+        ]
+      },
+      "canonicalId": "TX-0205",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-1234.50",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 12,
+        "bbox": [
+          25,
+          312,
+          724.515,
+          321
+        ]
+      },
+      "canonicalId": "TX-0031",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 13,
+        "bbox": [
+          25,
+          291,
+          724.515,
+          300
+        ]
+      },
+      "canonicalId": "TX-0032",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-275.63",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 14,
+        "bbox": [
+          25,
+          270,
+          724.515,
+          279
+        ]
+      },
+      "canonicalId": "TX-0033",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-289.36",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 15,
+        "bbox": [
+          25,
+          249,
+          724.515,
+          258
+        ]
+      },
+      "canonicalId": "TX-0034",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-303.09",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 16,
+        "bbox": [
+          25,
+          228,
+          724.515,
+          237
+        ]
+      },
+      "canonicalId": "TX-0035",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-316.82",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 17,
+        "bbox": [
+          25,
+          207,
+          724.515,
+          216
+        ]
+      },
+      "canonicalId": "TX-0036",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-330.55",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 18,
+        "bbox": [
+          25,
+          186,
+          717.513,
+          195
+        ]
+      },
+      "canonicalId": "TX-0215",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "8800.00",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 19,
+        "bbox": [
+          25,
+          165,
+          724.515,
+          174
+        ]
+      },
+      "canonicalId": "TX-0037",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-344.28",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 20,
+        "bbox": [
+          25,
+          144,
+          724.515,
+          153
+        ]
+      },
+      "canonicalId": "TX-0038",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-108.01",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 21,
+        "bbox": [
+          25,
+          123,
+          724.515,
+          132
+        ]
+      },
+      "canonicalId": "TX-0039",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-121.74",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 22,
+        "bbox": [
+          25,
+          102,
+          724.515,
+          111
+        ]
+      },
+      "canonicalId": "TX-0040",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-135.47",
+      "currency": "INR"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 1,
+        "bbox": [
+          25,
+          565,
+          194.52400000000003,
+          574
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 1,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 3
+      },
+      "canonicalId": "TX-0041",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 4
+      },
+      "canonicalId": "TX-0042",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-113.73",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 5
+      },
+      "canonicalId": "TX-0043",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-127.46",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 6
+      },
+      "canonicalId": "TX-0044",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-141.19",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 7
+      },
+      "canonicalId": "TX-0045",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-154.92",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 8
+      },
+      "canonicalId": "TX-0046",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-168.65",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 9
+      },
+      "canonicalId": "TX-0047",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-182.38",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 10
+      },
+      "canonicalId": "TX-0048",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-196.11",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 11
+      },
+      "canonicalId": "TX-0049",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-209.84",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 12
+      },
+      "canonicalId": "TX-0050",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-223.57",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 13
+      },
+      "canonicalId": "TX-0051",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 14
+      },
+      "canonicalId": "TX-0052",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-251.03",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 15
+      },
+      "canonicalId": "TX-0053",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-264.76",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 16
+      },
+      "canonicalId": "TX-0054",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-278.49",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 17
+      },
+      "canonicalId": "TX-0055",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-292.22",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 18
+      },
+      "canonicalId": "TX-0056",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-305.95",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 19
+      },
+      "canonicalId": "TX-0057",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-319.68",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 20
+      },
+      "canonicalId": "TX-0058",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-333.41",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 21
+      },
+      "canonicalId": "TX-0059",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-347.14",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 22
+      },
+      "canonicalId": "TX-0060",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-110.87",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 23
+      },
+      "canonicalId": "TX-0061",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 24
+      },
+      "canonicalId": "TX-0062",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-138.33",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 25
+      },
+      "canonicalId": "TX-0063",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-152.06",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 26
+      },
+      "canonicalId": "TX-0064",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-165.79",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 27
+      },
+      "canonicalId": "TX-0065",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-179.52",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 28
+      },
+      "canonicalId": "TX-0066",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-193.25",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 29
+      },
+      "canonicalId": "TX-0067",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-206.98",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 30
+      },
+      "canonicalId": "TX-0068",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-220.71",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 31
+      },
+      "canonicalId": "TX-0069",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-234.44",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 32
+      },
+      "canonicalId": "TX-0070",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-248.17",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 33
+      },
+      "canonicalId": "TX-0071",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 34
+      },
+      "canonicalId": "TX-0206",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "1234.50",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 35
+      },
+      "canonicalId": "TX-0072",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-275.63",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 36
+      },
+      "canonicalId": "TX-0073",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-289.36",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 37
+      },
+      "canonicalId": "TX-0207",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-123.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 38
+      },
+      "canonicalId": "TX-0074",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-303.09",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 39
+      },
+      "canonicalId": "TX-0208",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "123.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 40
+      },
+      "canonicalId": "TX-0075",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-316.82",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 41
+      },
+      "canonicalId": "TX-0076",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-330.55",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 42
+      },
+      "canonicalId": "TX-0077",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-344.28",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 43
+      },
+      "canonicalId": "TX-0078",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-108.01",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 44
+      },
+      "canonicalId": "TX-0079",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-121.74",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 45
+      },
+      "canonicalId": "TX-0217",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-1234.00",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 46
+      },
+      "canonicalId": "TX-0080",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-135.47",
+      "currency": "INR"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 1
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Notes",
+        "row": 1
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Notes",
+        "row": 2
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 3
+      },
+      "canonicalId": "TX-0051",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 4
+      },
+      "canonicalId": "TX-0052",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-251.03",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 5
+      },
+      "canonicalId": "TX-0053",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-264.76",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 6
+      },
+      "canonicalId": "TX-0054",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-278.49",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 7
+      },
+      "canonicalId": "TX-0055",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-292.22",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 8
+      },
+      "canonicalId": "TX-0056",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-305.95",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 9
+      },
+      "canonicalId": "TX-0057",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-319.68",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 10
+      },
+      "canonicalId": "TX-0058",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-333.41",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 11
+      },
+      "canonicalId": "TX-0059",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-347.14",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 12
+      },
+      "canonicalId": "TX-0060",
+      "disposition": "candidate",
+      "duplicate": true,
+      "expectedAmount": "-110.87",
+      "currency": "INR"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 1
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Notes",
+        "row": 1
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "locator": {
+        "kind": "excel",
+        "sheet": "Notes",
+        "row": 2
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 3,
+        "bbox": [
+          25,
+          522,
+          724.515,
+          531
+        ]
+      },
+      "canonicalId": "TX-0121",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-100.00",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 4,
+        "bbox": [
+          25,
+          501,
+          724.515,
+          510
+        ]
+      },
+      "canonicalId": "TX-0122",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-113.73",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 5,
+        "bbox": [
+          25,
+          480,
+          724.515,
+          489
+        ]
+      },
+      "canonicalId": "TX-0123",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-127.46",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 6,
+        "bbox": [
+          25,
+          459,
+          724.515,
+          468
+        ]
+      },
+      "canonicalId": "TX-0124",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-141.19",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 7,
+        "bbox": [
+          25,
+          438,
+          724.515,
+          447
+        ]
+      },
+      "canonicalId": "TX-0125",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-154.92",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 8,
+        "bbox": [
+          25,
+          417,
+          724.515,
+          426
+        ]
+      },
+      "canonicalId": "TX-0126",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-168.65",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 9,
+        "bbox": [
+          25,
+          396,
+          724.515,
+          405
+        ]
+      },
+      "canonicalId": "TX-0127",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-182.38",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 10,
+        "bbox": [
+          25,
+          375,
+          724.515,
+          384
+        ]
+      },
+      "canonicalId": "TX-0128",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-196.11",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 11,
+        "bbox": [
+          25,
+          354,
+          724.515,
+          363
+        ]
+      },
+      "canonicalId": "TX-0129",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-209.84",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 12,
+        "bbox": [
+          25,
+          333,
+          724.515,
+          342
+        ]
+      },
+      "canonicalId": "TX-0130",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-223.57",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 13,
+        "bbox": [
+          25,
+          312,
+          724.515,
+          321
+        ]
+      },
+      "canonicalId": "TX-0131",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-237.30",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 14,
+        "bbox": [
+          25,
+          291,
+          724.515,
+          300
+        ]
+      },
+      "canonicalId": "TX-0132",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-251.03",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 15,
+        "bbox": [
+          25,
+          270,
+          724.515,
+          279
+        ]
+      },
+      "canonicalId": "TX-0133",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-264.76",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 16,
+        "bbox": [
+          25,
+          249,
+          724.515,
+          258
+        ]
+      },
+      "canonicalId": "TX-0134",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-278.49",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 17,
+        "bbox": [
+          25,
+          228,
+          724.515,
+          237
+        ]
+      },
+      "canonicalId": "TX-0135",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-292.22",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 18,
+        "bbox": [
+          25,
+          207,
+          724.515,
+          216
+        ]
+      },
+      "canonicalId": "TX-0136",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-305.95",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 19,
+        "bbox": [
+          25,
+          186,
+          724.515,
+          195
+        ]
+      },
+      "canonicalId": "TX-0137",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-319.68",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 20,
+        "bbox": [
+          25,
+          165,
+          724.515,
+          174
+        ]
+      },
+      "canonicalId": "TX-0138",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-333.41",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 21,
+        "bbox": [
+          25,
+          144,
+          724.515,
+          153
+        ]
+      },
+      "canonicalId": "TX-0139",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-347.14",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 22,
+        "bbox": [
+          25,
+          123,
+          724.515,
+          132
+        ]
+      },
+      "canonicalId": "TX-0140",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-110.87",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 23,
+        "bbox": [
+          25,
+          102,
+          724.515,
+          111
+        ]
+      },
+      "canonicalId": "TX-0141",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-124.60",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 24,
+        "bbox": [
+          25,
+          81,
+          724.515,
+          90
+        ]
+      },
+      "canonicalId": "TX-0142",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-138.33",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 2,
+        "bbox": [
+          25,
+          522,
+          724.515,
+          531
+        ]
+      },
+      "canonicalId": "TX-0201",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-25000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 3,
+        "bbox": [
+          25,
+          501,
+          724.515,
+          510
+        ]
+      },
+      "canonicalId": "TX-0143",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-152.06",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 4,
+        "bbox": [
+          25,
+          480,
+          724.515,
+          489
+        ]
+      },
+      "canonicalId": "TX-0144",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-165.79",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 5,
+        "bbox": [
+          25,
+          459,
+          724.515,
+          468
+        ]
+      },
+      "canonicalId": "TX-0145",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-179.52",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 6,
+        "bbox": [
+          25,
+          438,
+          724.515,
+          447
+        ]
+      },
+      "canonicalId": "TX-0146",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-193.25",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 7,
+        "bbox": [
+          25,
+          417,
+          724.515,
+          426
+        ]
+      },
+      "canonicalId": "TX-0203",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "25000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 8,
+        "bbox": [
+          25,
+          396,
+          724.515,
+          405
+        ]
+      },
+      "canonicalId": "TX-0147",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-206.98",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 9,
+        "bbox": [
+          25,
+          375,
+          724.515,
+          384
+        ]
+      },
+      "canonicalId": "TX-0148",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-220.71",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 10,
+        "bbox": [
+          25,
+          354,
+          724.515,
+          363
+        ]
+      },
+      "canonicalId": "TX-0149",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-234.44",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 11,
+        "bbox": [
+          25,
+          333,
+          724.515,
+          342
+        ]
+      },
+      "canonicalId": "TX-0204",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "2000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 12,
+        "bbox": [
+          25,
+          312,
+          724.515,
+          321
+        ]
+      },
+      "canonicalId": "TX-0150",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-248.17",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 13,
+        "bbox": [
+          25,
+          291,
+          724.515,
+          300
+        ]
+      },
+      "canonicalId": "TX-0151",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-261.90",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 14,
+        "bbox": [
+          25,
+          270,
+          724.515,
+          279
+        ]
+      },
+      "canonicalId": "TX-0152",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-275.63",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 15,
+        "bbox": [
+          25,
+          249,
+          724.515,
+          258
+        ]
+      },
+      "canonicalId": "TX-0153",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-289.36",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 16,
+        "bbox": [
+          25,
+          228,
+          724.515,
+          237
+        ]
+      },
+      "canonicalId": "TX-0154",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-303.09",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 17,
+        "bbox": [
+          25,
+          207,
+          724.515,
+          216
+        ]
+      },
+      "canonicalId": "TX-0155",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-316.82",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 18,
+        "bbox": [
+          25,
+          186,
+          724.515,
+          195
+        ]
+      },
+      "canonicalId": "TX-0156",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-330.55",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 19,
+        "bbox": [
+          25,
+          165,
+          724.515,
+          174
+        ]
+      },
+      "canonicalId": "TX-0157",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-344.28",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 20,
+        "bbox": [
+          25,
+          144,
+          724.515,
+          153
+        ]
+      },
+      "canonicalId": "TX-0158",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-108.01",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 21,
+        "bbox": [
+          25,
+          123,
+          724.515,
+          132
+        ]
+      },
+      "canonicalId": "TX-0159",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-121.74",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 22,
+        "bbox": [
+          25,
+          102,
+          724.515,
+          111
+        ]
+      },
+      "canonicalId": "TX-0160",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-135.47",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 23,
+        "bbox": [
+          25,
+          81,
+          724.515,
+          90
+        ]
+      },
+      "canonicalId": "TX-0219",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-1234.56",
+      "currency": "INR"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 1,
+        "bbox": [
+          25,
+          565,
+          194.52400000000003,
+          574
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "locator": {
+        "kind": "pdf",
+        "page": 2,
+        "row": 1,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 2,
+        "offset": 43,
+        "end": 88
+      },
+      "canonicalId": "TX-0081",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 3,
+        "offset": 88,
+        "end": 136
+      },
+      "canonicalId": "TX-0082",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-113.73",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 4,
+        "offset": 136,
+        "end": 187
+      },
+      "canonicalId": "TX-0083",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-127.46",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 5,
+        "offset": 187,
+        "end": 242
+      },
+      "canonicalId": "TX-0084",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-141.19",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 6,
+        "offset": 242,
+        "end": 296
+      },
+      "canonicalId": "TX-0085",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-154.92",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 7,
+        "offset": 296,
+        "end": 344
+      },
+      "canonicalId": "TX-0086",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-168.65",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 8,
+        "offset": 344,
+        "end": 392
+      },
+      "canonicalId": "TX-0087",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-182.38",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 9,
+        "offset": 392,
+        "end": 443
+      },
+      "canonicalId": "TX-0088",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-196.11",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 10,
+        "offset": 443,
+        "end": 498
+      },
+      "canonicalId": "TX-0089",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-209.84",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 11,
+        "offset": 498,
+        "end": 552
+      },
+      "canonicalId": "TX-0090",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-223.57",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 12,
+        "offset": 552,
+        "end": 598
+      },
+      "canonicalId": "TX-0091",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 13,
+        "offset": 598,
+        "end": 647
+      },
+      "canonicalId": "TX-0092",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-251.03",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 14,
+        "offset": 647,
+        "end": 699
+      },
+      "canonicalId": "TX-0093",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-264.76",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 15,
+        "offset": 699,
+        "end": 755
+      },
+      "canonicalId": "TX-0094",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-278.49",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 16,
+        "offset": 755,
+        "end": 810
+      },
+      "canonicalId": "TX-0095",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-292.22",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 17,
+        "offset": 810,
+        "end": 859
+      },
+      "canonicalId": "TX-0096",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-305.95",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 18,
+        "offset": 859,
+        "end": 908
+      },
+      "canonicalId": "TX-0097",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-319.68",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 19,
+        "offset": 908,
+        "end": 960
+      },
+      "canonicalId": "TX-0098",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-333.41",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 20,
+        "offset": 960,
+        "end": 1016
+      },
+      "canonicalId": "TX-0099",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-347.14",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 21,
+        "offset": 1016,
+        "end": 1071
+      },
+      "canonicalId": "TX-0100",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-110.87",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 22,
+        "offset": 1071,
+        "end": 1117
+      },
+      "canonicalId": "TX-0101",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 23,
+        "offset": 1117,
+        "end": 1166
+      },
+      "canonicalId": "TX-0102",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-138.33",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 24,
+        "offset": 1166,
+        "end": 1218
+      },
+      "canonicalId": "TX-0103",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-152.06",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 25,
+        "offset": 1218,
+        "end": 1274
+      },
+      "canonicalId": "TX-0104",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-165.79",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 26,
+        "offset": 1274,
+        "end": 1329
+      },
+      "canonicalId": "TX-0105",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-179.52",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 27,
+        "offset": 1329,
+        "end": 1378
+      },
+      "canonicalId": "TX-0106",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-193.25",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 28,
+        "offset": 1378,
+        "end": 1427
+      },
+      "canonicalId": "TX-0107",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-206.98",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 29,
+        "offset": 1427,
+        "end": 1479
+      },
+      "canonicalId": "TX-0108",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-220.71",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 30,
+        "offset": 1479,
+        "end": 1535
+      },
+      "canonicalId": "TX-0109",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-234.44",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 31,
+        "offset": 1535,
+        "end": 1590
+      },
+      "canonicalId": "TX-0110",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-248.17",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 32,
+        "offset": 1590,
+        "end": 1636
+      },
+      "canonicalId": "TX-0111",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 33,
+        "offset": 1636,
+        "end": 1685
+      },
+      "canonicalId": "TX-0112",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-275.63",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 34,
+        "offset": 1685,
+        "end": 1737
+      },
+      "canonicalId": "TX-0113",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-289.36",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 35,
+        "offset": 1737,
+        "end": 1793
+      },
+      "canonicalId": "TX-0114",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-303.09",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 36,
+        "offset": 1793,
+        "end": 1848
+      },
+      "canonicalId": "TX-0209",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-55.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 37,
+        "offset": 1848,
+        "end": 1903
+      },
+      "canonicalId": "TX-0210",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-55.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 38,
+        "offset": 1903,
+        "end": 1958
+      },
+      "canonicalId": "TX-0115",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-316.82",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 39,
+        "offset": 1958,
+        "end": 2007
+      },
+      "canonicalId": "TX-0116",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-330.55",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 40,
+        "offset": 2007,
+        "end": 2056
+      },
+      "canonicalId": "TX-0117",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-344.28",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 41,
+        "offset": 2056,
+        "end": 2108
+      },
+      "canonicalId": "TX-0118",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-108.01",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 42,
+        "offset": 2108,
+        "end": 2162
+      },
+      "canonicalId": "TX-0216",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "432.10",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 43,
+        "offset": 2162,
+        "end": 2218
+      },
+      "canonicalId": "TX-0119",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-121.74",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 44,
+        "offset": 2218,
+        "end": 2274
+      },
+      "canonicalId": "TX-0218",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-400.00",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 45,
+        "offset": 2274,
+        "end": 2327
+      },
+      "canonicalId": "TX-0120",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-135.47",
+      "currency": "INR"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 2,
+        "offset": 52,
+        "end": 97
+      },
+      "canonicalId": "TX-0161",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 3,
+        "offset": 97,
+        "end": 145
+      },
+      "canonicalId": "TX-0162",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-113.73",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 4,
+        "offset": 145,
+        "end": 196
+      },
+      "canonicalId": "TX-0163",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-127.46",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 5,
+        "offset": 196,
+        "end": 251
+      },
+      "canonicalId": "TX-0164",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-141.19",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 6,
+        "offset": 251,
+        "end": 305
+      },
+      "canonicalId": "TX-0165",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-154.92",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 7,
+        "offset": 305,
+        "end": 353
+      },
+      "canonicalId": "TX-0166",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-168.65",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 8,
+        "offset": 353,
+        "end": 401
+      },
+      "canonicalId": "TX-0167",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-182.38",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 9,
+        "offset": 401,
+        "end": 452
+      },
+      "canonicalId": "TX-0168",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-196.11",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 10,
+        "offset": 452,
+        "end": 507
+      },
+      "canonicalId": "TX-0169",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-209.84",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 11,
+        "offset": 507,
+        "end": 561
+      },
+      "canonicalId": "TX-0170",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-223.57",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 12,
+        "offset": 561,
+        "end": 607
+      },
+      "canonicalId": "TX-0171",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 13,
+        "offset": 607,
+        "end": 656
+      },
+      "canonicalId": "TX-0172",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-251.03",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 14,
+        "offset": 656,
+        "end": 708
+      },
+      "canonicalId": "TX-0173",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-264.76",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 15,
+        "offset": 708,
+        "end": 764
+      },
+      "canonicalId": "TX-0174",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-278.49",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 16,
+        "offset": 764,
+        "end": 819
+      },
+      "canonicalId": "TX-0175",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-292.22",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 17,
+        "offset": 819,
+        "end": 868
+      },
+      "canonicalId": "TX-0176",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-305.95",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 18,
+        "offset": 868,
+        "end": 917
+      },
+      "canonicalId": "TX-0177",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-319.68",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 19,
+        "offset": 917,
+        "end": 969
+      },
+      "canonicalId": "TX-0178",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-333.41",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 20,
+        "offset": 969,
+        "end": 1025
+      },
+      "canonicalId": "TX-0179",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-347.14",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 21,
+        "offset": 1025,
+        "end": 1080
+      },
+      "canonicalId": "TX-0180",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-110.87",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 22,
+        "offset": 1080,
+        "end": 1126
+      },
+      "canonicalId": "TX-0181",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 23,
+        "offset": 1126,
+        "end": 1175
+      },
+      "canonicalId": "TX-0182",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-138.33",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 24,
+        "offset": 1175,
+        "end": 1227
+      },
+      "canonicalId": "TX-0183",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-152.06",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 25,
+        "offset": 1227,
+        "end": 1283
+      },
+      "canonicalId": "TX-0184",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-165.79",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 26,
+        "offset": 1283,
+        "end": 1338
+      },
+      "canonicalId": "TX-0185",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-179.52",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 27,
+        "offset": 1338,
+        "end": 1387
+      },
+      "canonicalId": "TX-0186",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-193.25",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 28,
+        "offset": 1387,
+        "end": 1436
+      },
+      "canonicalId": "TX-0187",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-206.98",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 29,
+        "offset": 1436,
+        "end": 1488
+      },
+      "canonicalId": "TX-0188",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-220.71",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 30,
+        "offset": 1488,
+        "end": 1544
+      },
+      "canonicalId": "TX-0189",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-234.44",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 31,
+        "offset": 1544,
+        "end": 1599
+      },
+      "canonicalId": "TX-0190",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-248.17",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 32,
+        "offset": 1599,
+        "end": 1645
+      },
+      "canonicalId": "TX-0191",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "5000.00",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 33,
+        "offset": 1645,
+        "end": 1694
+      },
+      "canonicalId": "TX-0192",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-275.63",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 34,
+        "offset": 1694,
+        "end": 1746
+      },
+      "canonicalId": "TX-0193",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-289.36",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 35,
+        "offset": 1746,
+        "end": 1802
+      },
+      "canonicalId": "TX-0194",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-303.09",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 36,
+        "offset": 1802,
+        "end": 1857
+      },
+      "canonicalId": "TX-0195",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-316.82",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 37,
+        "offset": 1857,
+        "end": 1906
+      },
+      "canonicalId": "TX-0196",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-330.55",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 38,
+        "offset": 1906,
+        "end": 1955
+      },
+      "canonicalId": "TX-0197",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-344.28",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 39,
+        "offset": 1955,
+        "end": 2007
+      },
+      "canonicalId": "TX-0198",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-108.01",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 40,
+        "offset": 2007,
+        "end": 2063
+      },
+      "canonicalId": "TX-0199",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-121.74",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 41,
+        "offset": 2063,
+        "end": 2116
+      },
+      "canonicalId": "TX-0200",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-135.47",
+      "currency": "USD"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 52
+      },
+      "disposition": "metadata"
+    },
+    {
+      "file": "07-gateway.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 2,
+        "offset": 43,
+        "end": 89
+      },
+      "canonicalId": "TX-0211",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "10000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "07-gateway.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 3,
+        "offset": 89,
+        "end": 137
+      },
+      "canonicalId": "TX-0212",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-1000.00",
+      "currency": "INR"
+    },
+    {
+      "file": "07-gateway.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 4,
+        "offset": 137,
+        "end": 181
+      },
+      "canonicalId": "TX-0213",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-200.00",
+      "currency": "INR"
+    },
+    {
+      "file": "07-gateway.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 5,
+        "offset": 181,
+        "end": 231
+      },
+      "canonicalId": "TX-0214",
+      "disposition": "candidate",
+      "duplicate": false,
+      "expectedAmount": "-8800.00",
+      "currency": "INR"
+    },
+    {
+      "file": "07-gateway.csv",
+      "locator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      },
+      "disposition": "metadata"
+    }
+  ],
+  "counts": {
+    "unique": 219,
+    "candidates": 229,
+    "duplicates": 10,
+    "metadata": 17
+  }
+}

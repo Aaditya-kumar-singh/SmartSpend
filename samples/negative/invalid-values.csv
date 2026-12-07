@@ -1,0 +1,5 @@
+Date,Description,Amount
+2026-02-30,Invalid date,-5.00
+2026-11-01,Excess precision,-1.001
+2026-11-01,Invalid amount,abc
+01/02/2026,Ambiguous date,-1.00

@@ -1,0 +1,79 @@
+{
+  "checks": [
+    {
+      "file": "01-architecture.svg",
+      "width": 1400,
+      "height": 880,
+      "textNodes": 50,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "02-financial-lifecycle.svg",
+      "width": 1200,
+      "height": 830,
+      "textNodes": 30,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "03-deployment-boundary.svg",
+      "width": 1200,
+      "height": 660,
+      "textNodes": 20,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "04-er-identity-and-controls.svg",
+      "width": 1400,
+      "height": 1246,
+      "textNodes": 90,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "05-er-import-and-ledger.svg",
+      "width": 1400,
+      "height": 1886,
+      "textNodes": 150,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "06-er-reconciliation.svg",
+      "width": 1400,
+      "height": 1034,
+      "textNodes": 74,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "07-er-classification-and-corrections.svg",
+      "width": 1400,
+      "height": 778,
+      "textNodes": 50,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    },
+    {
+      "file": "08-er-other-schema-tables.svg",
+      "width": 1400,
+      "height": 448,
+      "textNodes": 18,
+      "outside": [],
+      "valid": true,
+      "pass": true
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "scope": "Actual Chrome rendering of source-derived SVG documents; viewport text bounds and SVG validity, not formal visual accessibility certification."
+}

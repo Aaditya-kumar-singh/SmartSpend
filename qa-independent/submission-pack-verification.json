@@ -1,0 +1,324 @@
+{
+  "scope": "Fixture integrity and internal consistency only; no parser, API, browser or hosted test executed",
+  "pass": 24,
+  "total": 24,
+  "checks": [
+    {
+      "name": "Manifest bytes/hash/chunks: input/01-hdfc-inspired.pdf",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/02-icici-inspired.xlsx",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/03-icici-overlap.xls",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/04-sbi-card-inspired.pdf",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/05-axis-inspired.csv",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/06-unknown-layout.csv",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: input/07-gateway.csv",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: negative/invalid-values.csv",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: negative/conflicting-sign.csv",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: negative/invalid-signature.pdf",
+      "pass": true
+    },
+    {
+      "name": "Manifest bytes/hash/chunks: negative/over-limit.csv",
+      "pass": true
+    },
+    {
+      "name": "Seven positive files, four negative files",
+      "pass": true
+    },
+    {
+      "name": "219 unique golden IDs, 218 approved, one pending",
+      "pass": true
+    },
+    {
+      "name": "246 manifest rows, 229 candidates, 17 metadata, 10 overlap candidates",
+      "pass": true
+    },
+    {
+      "name": "Every candidate references a known golden ID",
+      "pass": true
+    },
+    {
+      "name": "Reconciliation fixture references known IDs",
+      "pass": true
+    },
+    {
+      "name": "Per-currency counts, pending magnitude and net arithmetic",
+      "pass": true
+    },
+    {
+      "name": "Parser verification metrics agree with expected metrics",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: manifest.json",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: ledger.json",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: metrics_by_currency.json",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: reconciliation.json",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: balances.json",
+      "pass": true
+    },
+    {
+      "name": "Expected fixture matches independent pack: verification.json",
+      "pass": true
+    }
+  ],
+  "accounts": [
+    {
+      "id": "bank-a",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 10000000
+    },
+    {
+      "id": "bank-b",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 8000000
+    },
+    {
+      "id": "bank-c",
+      "kind": "bank",
+      "currency": "INR",
+      "opening": 5000000
+    },
+    {
+      "id": "card-a",
+      "kind": "card",
+      "currency": "INR",
+      "opening": 0
+    },
+    {
+      "id": "bank-d",
+      "kind": "bank",
+      "currency": "USD",
+      "opening": 1000000
+    },
+    {
+      "id": "gateway",
+      "kind": "gateway",
+      "currency": "INR",
+      "opening": 0
+    }
+  ],
+  "configs": {
+    "01-hdfc-inspired.pdf": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "balance": 4,
+      "reference": 5,
+      "opening": "100000.00",
+      "closing": "94579.90",
+      "account": "bank-a",
+      "headerLocator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      }
+    },
+    "02-icici-inspired.xlsx": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "EXCEL1900",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Transaction Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "reference": 4,
+      "account": "bank-b",
+      "headerLocator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      }
+    },
+    "03-icici-overlap.xls": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "EXCEL1900",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Transaction Date",
+      "mode": "split",
+      "debit": 2,
+      "credit": 3,
+      "reference": 4,
+      "account": "bank-b",
+      "headerLocator": {
+        "kind": "excel",
+        "sheet": "Statement",
+        "row": 2
+      }
+    },
+    "04-sbi-card-inspired.pdf": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Txn Date",
+      "mode": "direction",
+      "amount": 2,
+      "direction": 3,
+      "balance": 4,
+      "reference": 5,
+      "opening": "0.00",
+      "closing": "7943.96",
+      "account": "card-a",
+      "headerLocator": {
+        "kind": "pdf",
+        "page": 1,
+        "row": 2,
+        "bbox": [
+          25,
+          542,
+          731.517,
+          551
+        ]
+      }
+    },
+    "05-axis-inspired.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "bank-c",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      }
+    },
+    "06-unknown-layout.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Booking Day",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "bank-d",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 52
+      }
+    },
+    "07-gateway.csv": {
+      "date": 0,
+      "description": 1,
+      "dateOrder": "ISO",
+      "grouping": "none",
+      "signedConvention": "outflow-negative",
+      "order": "oldest-first",
+      "headerName": "Date",
+      "mode": "signed",
+      "amount": 2,
+      "reference": 3,
+      "account": "gateway",
+      "headerLocator": {
+        "kind": "csv",
+        "record": 1,
+        "offset": 0,
+        "end": 43
+      }
+    }
+  },
+  "metrics": {
+    "INR": {
+      "canonical": 179,
+      "approved": 178,
+      "pending": 1,
+      "gross": "5933376",
+      "refunds": "200000",
+      "reversals": "12300",
+      "netExpense": "5721076",
+      "income": "6000000",
+      "merchantIncome": "900000",
+      "merchantFees": "20000",
+      "cashOutflow": "40000",
+      "pendingAbs": "43210"
+    },
+    "USD": {
+      "canonical": 40,
+      "approved": 40,
+      "pending": 0,
+      "gross": "798560",
+      "refunds": "0",
+      "reversals": "0",
+      "netExpense": "798560",
+      "income": "2000000",
+      "merchantIncome": "0",
+      "merchantFees": "0",
+      "cashOutflow": "0",
+      "pendingAbs": "0"
+    }
+  }
+}

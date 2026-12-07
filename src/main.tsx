@@ -1,0 +1,50 @@
+import React,{useEffect,useState} from "react";
+import {createRoot} from "react-dom/client";
+import "./styles.css";
+import {ImportScreen} from "./import-screen";
+import {ReportScreen} from "./report-screen";
+import {ReviewScreen} from "./review-screen";
+const pages=[
+ ["overview","Overview","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z","Your financial activity, based on approved statements."],
+ ["transactions","Transactions","M4 7h16 M4 12h16 M4 17h16","Search and inspect your canonical ledger."],
+ ["documents","Documents","M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6","Import statements, confirm mappings and approve evidence."],
+ ["review","Review","M4 4h16v16H4z M7 12l3 3 7-7","Review source documents and unresolved rows."],
+ ["reconciliation","Reconciliation","M3 7h16l-4-4 M21 17H5l4 4 M19 7l-4 4 M5 17l4-4","Link transfers, repayments, duplicates and refunds."],
+ ["analytics","Analytics","M4 20V10 M10 20V4 M16 20v-7 M22 20H2","Explore spending by month, category, account and merchant."],
+ ["accounts","Accounts","M3 7h18v13H3z M3 7l9-4 9 4 M7 11v5 M12 11v5 M17 11v5","Manage statement accounts and currency scope."],
+ ["rules","Rules & categories","M4 7h16 M4 17h16 M8 4v6 M16 14v6","Review suggestions and manage reusable classifications."],
+ ["settings","Settings","M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8","Workspace configuration and privacy."]
+] as const;
+type View=typeof pages[number][0];
+function route():View{const hash=location.hash.slice(1);return pages.some(p=>p[0]===hash)?hash as View:"overview"}
+function Icon({d}:{d:string}){return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>}
+function App(){
+ const [view,setView]=useState<View>(route),[status,setStatus]=useState<"checking"|"ready"|"unavailable">("checking"),[menu,setMenu]=useState(false),[refresh,setRefresh]=useState(0),[sessionMode,setSessionMode]=useState<"local"|"access"|"demo"|null>(null),[healthError,setHealthError]=useState(""),[healthAttempt,setHealthAttempt]=useState(0);
+ const current=pages.find(p=>p[0]===view)!;
+ useEffect(()=>{const onHash=()=>{setView(route());setMenu(false);window.scrollTo(0,0)};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);
+ useEffect(()=>{const a=new AbortController();setStatus("checking");setHealthError("");setSessionMode(null);
+  fetch("/api/v1/health/ready",{signal:a.signal,cache:"no-store",credentials:"same-origin"}).then(async r=>{
+   const data=await r.json().catch(()=>null) as {status?:string;mode?:string;code?:string}|null;
+   if(a.signal.aborted)return;
+   if(!r.ok||data?.status!=="ready"){
+    const codes=["AUTH_REQUIRED","REMOTE_DISABLED","WORKSPACE_UNAVAILABLE","MIGRATIONS_REQUIRED","WORKSPACE_REQUIRED","DATABASE_UNAVAILABLE","INTERNAL_ERROR"];
+    setHealthError(data?.code&&codes.includes(data.code)?data.code:"HTTP_"+r.status);
+    setStatus("unavailable");return;
+   }
+   setSessionMode(data.mode==="access"?"access":data.mode==="demo"?"demo":"local");setStatus("ready");
+  }).catch(()=>{if(!a.signal.aborted){setHealthError("CONNECTION_FAILED");setStatus("unavailable")}});
+  return()=>a.abort()
+ },[healthAttempt]);
+ useEffect(()=>{document.title=current[1]+" · SmartSpend"},[current]);
+ return <div className="app-shell"><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus()}}>Skip to content</a>
+ <aside id="workspace-navigation" className={"sidebar"+(menu?" open":"")}><div className="brand"><span className="brand-mark"><Icon d="M5 16l5-5 4 3 5-7 M15 7h4v4"/></span><span>SmartSpend<small>Financial workspace</small></span></div>
+ <nav aria-label="Main navigation">{pages.map(([id,label,d])=><a key={id} href={"#"+id} aria-label={label} aria-current={view===id?"page":undefined} onClick={()=>{setMenu(false);document.getElementById("main-content")?.focus({preventScroll:true})}}><Icon d={d}/><span>{label}</span></a>)}</nav>
+ <div className="sidebar-footer"><span className={"dot "+status}/><span>{sessionMode==="demo"?"Public demo":sessionMode==="access"?"Private workspace":sessionMode==="local"?"Local workspace":"Workspace not connected"}<small>No external AI enabled</small></span></div></aside>
+ <div className="app-body"><header className="topbar"><div className="topbar-left"><button type="button" className="menu-toggle secondary" aria-expanded={menu} aria-controls="workspace-navigation" aria-label="Toggle navigation" onClick={()=>{if(!menu)window.scrollTo(0,0);setMenu(v=>!v)}}><Icon d="M4 6h16 M4 12h16 M4 18h16"/></button><span className="breadcrumb">Workspace <span>/</span> <strong>{current[1]}</strong></span></div><div className="topbar-right"><span className="connection"><span className={"dot "+status}/>{status==="ready"?(sessionMode==="demo"?"Demo workspace ready":sessionMode==="access"?"Authenticated workspace ready":"Local API and database ready"):status==="checking"?"Connecting…":healthError==="AUTH_REQUIRED"?"Sign-in required":"Workspace unavailable"}</span><a href="#documents" className="primary"><Icon d="M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5"/>Import</a></div></header>
+ <main id="main-content" tabIndex={-1} className="app-main"><div className="page-heading"><h1>{current[1]}</h1><p>{current[3]}</p></div>
+ {status==="unavailable"&&<div className="panel" role="alert"><h2>Workspace unavailable</h2><p>{healthError==="AUTH_REQUIRED"?"The backend could not validate this sign-in. Sign in again using your authorized account.":healthError==="REMOTE_DISABLED"?"Remote access is not configured for this hostname.":healthError==="WORKSPACE_UNAVAILABLE"?"The authenticated workspace could not be initialized.":healthError==="MIGRATIONS_REQUIRED"?"Database migrations are incomplete.":healthError==="DATABASE_UNAVAILABLE"?"The API could not query the database.":healthError==="CONNECTION_FAILED"?"Could not reach the readiness endpoint. Check your connection or Access session.":"The readiness check did not succeed."}</p><p className="muted">Diagnostic code: {healthError}</p><div className="document-actions"><button className="secondary" onClick={()=>setHealthAttempt(n=>n+1)}>Retry connection</button>{healthError==="AUTH_REQUIRED"&&<a className="secondary" href="/cdn-cgi/access/logout">Sign in again</a>}</div></div>}
+ {sessionMode==="demo"&&<div className="panel" role="note"><strong>Public shared demo — synthetic data only.</strong><p>Anyone with this URL can view, upload, modify and export this workspace. Do not upload personal statements or sensitive information.</p></div>}
+ {status==="ready"&&<>{["overview","analytics","transactions","accounts"].includes(view)&&<ReportScreen view={view as "overview"|"analytics"|"transactions"|"accounts"} refreshKey={refresh}/>}<ImportScreen view={view} onUpdate={()=>setRefresh(n=>n+1)}/>{view==="review"&&<ReviewScreen refreshKey={refresh} onChange={()=>setRefresh(n=>n+1)}/>}{view==="settings"&&<div className="panel"><h2>Workspace privacy</h2><p>{sessionMode==="demo"?"Public shared demo. No sign-in, user isolation or privacy. Use synthetic statements only.":sessionMode==="access"?"Signed Cloudflare Access identity. This is your isolated evaluator workspace. Use synthetic statements only.":"Local-only development session."}</p>{sessionMode==="access"&&<p><a className="secondary" href="/cdn-cgi/access/logout">Sign out</a></p>}<p className="muted">Theme follows your operating system. No third-party AI or FX service is enabled. Original statements are stored in D1. {sessionMode==="demo"?"All demo visitors can access the stored data.":"The workspace is not publicly shared."}</p></div>}</>}
+ </main></div></div>;
+}
+const root=document.getElementById("root");if(!root)throw Error("Missing root");createRoot(root).render(<React.StrictMode><App/></React.StrictMode>);

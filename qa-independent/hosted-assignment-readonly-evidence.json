@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "name": "Approved contributor fields and traceable source evidence",
+      "pass": true
+    },
+    {
+      "name": "Dashboard category breakdown",
+      "pass": true
+    },
+    {
+      "name": "Dashboard merchant breakdown",
+      "pass": true
+    },
+    {
+      "name": "Dashboard account breakdown",
+      "pass": true
+    },
+    {
+      "name": "Dashboard payment breakdown",
+      "pass": true
+    },
+    {
+      "name": "Dashboard month breakdown",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors date",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors account",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors payment",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors category",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors type",
+      "pass": true
+    },
+    {
+      "name": "Filtered report and contributors search",
+      "pass": true
+    },
+    {
+      "name": "Pending value and currency separation",
+      "pass": true
+    },
+    {
+      "name": "Classification evidence visible via hosted API",
+      "pass": true
+    },
+    {
+      "name": "Invalid date range rejected",
+      "pass": true
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "calls": 29,
+  "scope": "Read-only hosted synthetic evaluator; current approved INR contributors and six filters, five breakdowns; no user data writes or full real-world accuracy claim."
+}

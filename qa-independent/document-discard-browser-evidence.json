@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "Actual API preview 50 records",
+      "pass": true
+    },
+    {
+      "name": "Actual API preview 52 records",
+      "pass": true
+    },
+    {
+      "name": "Browser imports real synthetic two-page PDF",
+      "pass": true
+    },
+    {
+      "name": "Original PDF renders nonblank canvas",
+      "pass": true
+    },
+    {
+      "name": "PDF next and previous page",
+      "pass": true
+    },
+    {
+      "name": "Mobile PDF fits viewport",
+      "pass": true
+    },
+    {
+      "name": "Row preview next previous and focus",
+      "pass": true
+    },
+    {
+      "name": "Download verified original matches bytes",
+      "pass": true
+    },
+    {
+      "name": "Unsupported layout has no preselected header or date/description",
+      "pass": true
+    },
+    {
+      "name": "Discard cancel preserves file; confirm clears original and list",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 10,
+  "total": 10,
+  "scope": "Actual built React UI, real Hono API, all migrations in isolated in-memory SQLite, synthetic files only. No hosted requests or existing DB."
+}

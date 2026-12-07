@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "name": "All 1482 Unicode simple folding classes match each member",
+      "pass": true
+    },
+    {
+      "name": "Literal glob wildcards and punctuation",
+      "pass": true
+    },
+    {
+      "name": "Literal search café étoile",
+      "pass": true
+    },
+    {
+      "name": "Literal search МОСКВА",
+      "pass": true
+    },
+    {
+      "name": "Literal search ΣΊΣΥΦΟΣ",
+      "pass": true
+    },
+    {
+      "name": "Literal search straßE",
+      "pass": true
+    },
+    {
+      "name": "Literal search strasse",
+      "pass": true
+    },
+    {
+      "name": "Literal search [literal]*?",
+      "pass": true
+    },
+    {
+      "name": "Literal search [literal]XX",
+      "pass": true
+    },
+    {
+      "name": "Literal search %_",
+      "pass": true
+    },
+    {
+      "name": "Literal search दुकान",
+      "pass": true
+    },
+    {
+      "name": "Literal search 𐐨𐐩",
+      "pass": true
+    },
+    {
+      "name": "Literal search kelvin",
+      "pass": true
+    },
+    {
+      "name": "Literal search é",
+      "pass": true
+    },
+    {
+      "name": "Literal search cafe",
+      "pass": true
+    },
+    {
+      "name": "Literal search *",
+      "pass": true
+    },
+    {
+      "name": "Literal search ?",
+      "pass": true
+    },
+    {
+      "name": "Literal search [",
+      "pass": true
+    },
+    {
+      "name": "Literal search ' OR 1=1 --",
+      "pass": true
+    },
+    {
+      "name": "Literal search iSTANBUL",
+      "pass": true
+    },
+    {
+      "name": "NUL query rejected",
+      "pass": true
+    }
+  ],
+  "passed": 21,
+  "total": 21,
+  "scope": "Actual Hono routes, local SQLite, synthetic fixtures; Unicode 17 simple common casefold; no accent stripping, normalization or multi-character expansions."
+}

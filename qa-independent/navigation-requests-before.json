@@ -1,0 +1,52 @@
+[
+  {
+    "view": "overview",
+    "count": 7,
+    "calls": [
+      "/api/v1/health/ready",
+      "/api/v1/analytics/options",
+      "/api/v1/analytics/summary",
+      "/api/v1/ledger/transactions",
+      "/api/v1/documents",
+      "/api/v1/documents/usage",
+      "/api/v1/analytics/transactions"
+    ],
+    "errors": []
+  },
+  {
+    "view": "accounts",
+    "count": 7,
+    "calls": [
+      "/api/v1/health/ready",
+      "/api/v1/analytics/options",
+      "/api/v1/analytics/summary",
+      "/api/v1/ledger/transactions",
+      "/api/v1/documents",
+      "/api/v1/documents/usage",
+      "/api/v1/analytics/transactions"
+    ],
+    "errors": []
+  },
+  {
+    "view": "settings",
+    "count": 4,
+    "calls": [
+      "/api/v1/health/ready",
+      "/api/v1/ledger/transactions",
+      "/api/v1/documents",
+      "/api/v1/documents/usage"
+    ],
+    "errors": []
+  },
+  {
+    "view": "documents",
+    "count": 4,
+    "calls": [
+      "/api/v1/health/ready",
+      "/api/v1/ledger/transactions",
+      "/api/v1/documents",
+      "/api/v1/documents/usage"
+    ],
+    "errors": []
+  }
+]

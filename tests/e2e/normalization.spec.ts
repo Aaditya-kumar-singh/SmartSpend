@@ -1,0 +1,81 @@
+import {test,expect} from "@playwright/test";
+import {randomUUID,createHash} from "node:crypto";
+import type {APIRequestContext} from "@playwright/test";
+const headers={"X-SmartSpend-Request":"1"};
+const base="/api/v1/ledger";
+async function upload(request:APIRequestContext,tag:string,values:string[][]){
+ const rows=[["Date","Description","Debit","Credit","Balance"],...values],bytes=Buffer.from(rows.map(r=>r.join(",")).join("\n"));
+ const init=await request.post("/api/v1/documents",{headers,data:{filename:tag+".csv",size:bytes.length,format:"csv",sha256:createHash("sha256").update(bytes).digest("hex")}});
+ expect(init.status()).toBe(201);const {document}=await init.json();const path="/api/v1/documents/"+document.id;
+ expect((await request.put(path+"/chunks/0",{headers,data:bytes})).status()).toBe(201);
+ expect((await request.post(path+"/finalize",{headers})).status()).toBe(200);
+ expect((await request.post(path+"/staging",{headers,data:rows.map((cells,i)=>({locator:{kind:"csv",record:i+1,offset:i,end:i+1},cells,issues:[]}))})).status()).toBe(200);
+ expect((await request.post(path+"/staging/complete",{headers,data:{count:rows.length}})).status()).toBe(200);
+ return await (await request.get(path+"/preview")).json();
+}
+async function normalize(request:APIRequestContext,id:string,version:number){
+ for(let i=0;i<5;i++){const r=await request.post(base+"/documents/"+id+"/normalize",{headers,data:{version}});expect(r.status()).toBe(200);const data=await r.json();if(data.done)return data.balance}
+ throw Error("Normalization did not complete");
+}
+test("browser confirms account, mapping and balance, then explicitly approves one row",async({page,request})=>{
+ const tag=randomUUID().slice(0,8);
+ await page.goto("/#documents");
+ await expect(page.getByText("Local API and database ready")).toBeVisible();
+ await page.getByLabel("Choose statement files").setInputFiles({name:"normalization-"+tag+".csv",mimeType:"text/csv",buffer:Buffer.from("Date,Description,Debit,Credit,Balance\n15/11/2026,Purchase "+tag+",120.05,,879.95\n16/11/2026,Salary "+tag+",,200,1079.95")});
+ await expect(page.getByText("Import batch finished.")).toBeVisible({timeout:40000});
+ const region=page.getByRole("region",{name:"Financial normalization"});
+ await region.getByLabel("Account name").fill("Synthetic "+tag);
+ await region.getByLabel("Institution").fill("Synthetic bank");
+ await region.getByLabel("Account currency").selectOption("INR");
+ await region.getByText("I confirm this account belongs to this workspace.").click();
+ await region.getByRole("button",{name:"Create account"}).click();
+ await expect(region.getByLabel("Statement account")).not.toHaveValue("");
+ await region.getByLabel("Date format").selectOption("DMY");
+ await region.getByLabel("Running balance column").selectOption("4");
+ await region.getByLabel("Opening balance (optional)").fill("1000.00");
+ await region.getByLabel("Closing balance (optional)").fill("1079.95");
+ await region.getByRole("button",{name:"Confirm and normalize"}).click();
+ await expect(region.getByText("Statement balance: passed")).toBeVisible({timeout:25000});
+ const review=region.getByRole("region",{name:"Normalized transactions"});
+ const row=review.getByRole("row").filter({hasText:"Purchase "+tag});
+ await expect(row).toContainText("INR -120.05");
+ await expect(page.getByRole("region",{name:"Approved ledger"})).not.toContainText("Purchase "+tag);
+ await row.getByLabel("Economic type").selectOption("purchase");
+ await row.getByLabel("Review reason").fill("Confirmed synthetic purchase");
+ await row.getByRole("button",{name:"Approve row"}).click();
+ await expect(row).toContainText("Approved · purchase");
+ await expect(page.getByRole("region",{name:"Approved ledger"})).toContainText("Purchase "+tag);
+ await expect(page.getByRole("region",{name:"Approved ledger"})).not.toContainText("Salary "+tag);
+ const ledger=await (await request.get(base+"/transactions")).json();expect(ledger.transactions.filter((r:{description:string})=>r.description==="Purchase "+tag)).toHaveLength(1);
+});
+test("API blocks stale mappings, failed balances, wrong types and possible overlapping transactions",async({request})=>{
+ const tag=randomUUID().slice(0,8),accountId=randomUUID();
+ expect((await request.post(base+"/accounts",{headers,data:{id:accountId,name:"API "+tag,institution:"Synthetic",type:"bank",currency:"INR",ownerConfirmed:true}})).status()).toBe(201);
+ const doc=await upload(request,"ledger-"+tag,[["15/11/2026","Repeat "+tag,"100","","900"],["15/11/2026","Repeat "+tag,"100","","800"]]);
+ const id=doc.document.id,path=base+"/documents/"+id;
+ const config={accountId,headerId:doc.rows[0].id,date:0,description:1,mode:"split",debit:2,credit:3,balance:4,dateOrder:"DMY",grouping:"indian",signedConvention:"outflow-negative",order:"oldest-first",opening:"1000",closing:"799"};
+ expect((await request.post(path+"/mapping",{headers,data:{revision:doc.document.revision,config}})).status()).toBe(201);
+ const check=await normalize(request,id,1);expect(check.status).toBe("mismatch");
+ const a={version:1,rawId:doc.rows[1].id,type:"purchase",reason:"Confirmed synthetic"};
+ expect((await request.post(path+"/approve",{headers,data:a})).status()).toBe(409);
+ expect((await request.post(path+"/mapping",{headers,data:{revision:doc.document.revision,config:{...config,closing:"800"}}})).status()).toBe(409);
+ const latest=await (await request.get("/api/v1/documents/"+id)).json();
+ expect((await request.post(path+"/mapping",{headers,data:{revision:latest.document.revision,config:{...config,closing:"800"}}})).status()).toBe(201);
+ expect((await request.post(path+"/normalize",{headers,data:{version:1}})).status()).toBe(409);
+ expect((await normalize(request,id,2)).status).toBe("passed");
+ const approved={...a,version:2};
+ expect((await request.post(path+"/approve",{headers,data:{...approved,type:"income"}})).status()).toBe(422);
+ const simultaneous=await Promise.all([request.post(path+"/approve",{headers,data:approved}),request.post(path+"/approve",{headers,data:approved})]);
+ expect(simultaneous.map(r=>r.status()).sort()).toEqual([200,201]);
+ const first=await simultaneous[0]!.json(),second=await simultaneous[1]!.json();expect(first.transactionId).toBe(second.transactionId);
+ expect((await request.post(path+"/approve",{headers,data:{...approved,type:"fee"}})).status()).toBe(409);
+ expect((await request.post(path+"/approve",{headers,data:{...approved,rawId:doc.rows[2].id}})).status()).toBe(201);
+ const after=await (await request.get("/api/v1/documents/"+id)).json();expect(after.document.status).toBe("committed");
+ expect((await request.post(path+"/mapping",{headers,data:{revision:after.document.revision,config:{...config,closing:"801"}}})).status()).toBe(409);
+ const overlap=await upload(request,"overlap-"+tag,[["15/11/2026","Repeat "+tag,"100","","900"]]);
+ const other=base+"/documents/"+overlap.document.id;
+ expect((await request.post(other+"/mapping",{headers,data:{revision:overlap.document.revision,config:{...config,headerId:overlap.rows[0].id,opening:"1000",closing:"900"}}})).status()).toBe(201);
+ expect((await normalize(request,overlap.document.id,1)).status).toBe("passed");
+ expect((await request.post(other+"/approve",{headers,data:{...approved,version:1,rawId:overlap.rows[1].id}})).status()).toBe(409);
+ const ledger=await (await request.get(base+"/transactions")).json();expect(ledger.transactions.filter((r:{description:string})=>r.description==="Repeat "+tag)).toHaveLength(2);
+});

@@ -1,0 +1,23 @@
+# 15 — Test strategy and acceptance
+Vitest, fast-check, Cloudflare Workers Vitest integration with local D1, Playwright E2E, accessibility/manual visual. Verify deployed synthetic smoke separately. Golden synthetic fixtures independent of parser; no tests run yet.
+| Test | Acceptance |
+|---|---|
+| T01 | multi CSV/XLS/XLSX/PDF status, malformed/unsupported |
+| T02 | type/account override, unknown review |
+| T03 | A/B/C/D mappings, CSV delimiter/BOM/quotes, sheets/serial dates, multiline/repeated PDF header, ambiguous signs/date block |
+| T04 | preview, partial approval, disposition counts, invalid excluded |
+| T05 | hash, raw/locators and immutable source despite edit |
+| T06 | exact common schema, checked minor-unit integers, currency/type/sign |
+| T07 | aliases, opaque UPI abstain, user rules future/bulk/conflict |
+| T08 | golden metrics and drilldown/filter per currency, pending values |
+| T09 | tracker edit/search/bulk/export/stale revision/formula safety |
+| T10 | reupload, retries/crash/concurrent, overlap and genuine repeats |
+| T11 | card -25000/+25000 settlement neutral; purchases 25000; owned transfer; P2P review |
+| T12 | partial/multiple/refund-only/reversal income and expense, cap/undo/late match |
+| T13 | clean migration, OpenAPI, readiness, logs, verified runbook |
+| T14 | mixed 100–300 unique fixture ledger and independent expected totals |
+| T15 | recurring/anomaly explanations, AI provider failure/no mutation |
+| T16 | separate FX currencies, billed amount no duplicate, historical/missing |
+| T17 | monthly report same scope/version (bonus) |
+
+Properties: exact minor-unit roundtrip, retry idempotency, transfer contribution zero, merge/undo inverse, refund cap, aggregate=contributors, invalid excluded. Concurrency stale generation, zero-row revision update must roll back whole batch, approval double-click, competing match/rollback. Adversarial corrupted/encrypted, missing cache, malformed grouping, different last4 accounts, Unicode, dates/month boundaries. Security limits/traversal/cross-workspace/injection/redacted logs. UI keyboard, 360/768/1024/1440, light/dark/zoom. Metrics extraction precision/recall/amount/date accuracy, false merges, category per-class and abstain, review rate, latency/memory. Targets exact golden money, zero false auto merges/retry duplicates, all source traceable. Report actual results only, no bank-wide generalization. CI lint/typecheck/build/unit/Workers+D1 integration/E2E/migration/security gates. Test chunk missing/out-of-order/conflict/hash mismatch, full source digest and byte-identical download, quota reservation race, pause/reload/resume, rejected staging before finalize, API 404 vs SPA fallback, auth bypass, ledger-version export restart. Measure remote CPU and D1 reads/writes on synthetic fixtures; local emulator does not prove Free CPU compliance. Test <=50 D1 queries and <=100 params/query, tune bounded requests, handle quota exhaustion and error 1102.

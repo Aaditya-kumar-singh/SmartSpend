@@ -1,0 +1,13 @@
+# 19 — Implementation roadmap
+72-hour assignment window from issuance; exact deadline not assumed. Indicative 42 working hours; planning is not implementation.
+| Stage | Hours | Gate |
+|---|---:|---|
+| 1 | 4 | Vite/Hono/Wrangler scaffold, local D1 migrations, contracts, exact money tests; free-tier CPU/storage spike |
+| 2 | 9 | Browser CSV/XLS/XLSX/PDF registry, chunk integrity, resumable staging/preview T01–T05 |
+| 3 | 5 | Normalize/validate/approve/balance golden ledger T06 |
+| 4 | 6 | Reconciliation/undo/idempotency T10–T12 |
+| 5 | 4 | Category rules/corrections T07; optional AI after core |
+| 6 | 7 | Reference-led UI/tracker/review/analytics/export T08–T09 |
+| 7 | 5 | D1 races/security/E2E/accessibility/holdout, synthetic remote CPU/quota checks T13–T14 |
+| 8 | 2 | Free deployment, README/diagram/demo/limitations/submission |
+Total 42h. Defer bonus recurring/anomaly/AI/FX/IFSC/report/advanced OCR before compromising correctness. One vertical slice before all screens; design system before polish. Gate failures block dependent features. If digest/CPU spike fails, reduce tested file/batch limit transparently; do not enable paid services. Actual time/scope and tests recorded; update ADRs if assumptions change. Stage 1 local scaffold, core migration and exact-money tests passed. Remote CPU/storage spike and command-level D1 integration tests remain pending before deployment. Stage 2 raw ingestion vertical slice passes local browser/API tests; see 24. Stage 3 local normalization/approval vertical slice passed, see 25. Stage 4 manual reconciliation, linked reversals and reference-based gateway batch validation passed local scenarios; see 26. Stage 5 deterministic categorization, merchant aliases and reviewed bulk corrections verified locally; see 27. Stage 6 implemented shared reporting/filtering, split refund/reversal allocation inheritance, exports and reference-led navigation. Golden ledger/serialization, categorization and allocation checks passed; browser navigation/download/responsive and final build regressions remain open (see 28). Stage 7 gate follows browser verification. Full seven-file golden workflow and sample placement now verified. Stage 6B audited corrections and dedicated review queue implemented (see 29); correction API verified, UI/build retest pending. Reusable profiles, bulk approval/rejection, corrections requiring balance revalidation, live authentication and remote resource measurements remain open. Stage 7A signed Access identity and all 47 route scopes implemented, 21 isolated auth checks and full golden regression passed (30). Next address abandoned upload cleanup, aggregate raw/staging storage limits, operational safeguards and release/build gates before live deployment.

@@ -1,0 +1,22 @@
+{
+  "reconciliationChecks": [
+    "duplicate confirm, replay, undo and reconfirm",
+    "refund link, replay and candidate remaining",
+    "reversal confirm, replay, undo and reconfirm",
+    "gateway payout, components, batch replay and dependent undo",
+    "financial invariants and history",
+    "New discard and usage routes, replay, protected/stale/malformed cases"
+  ],
+  "responseSchemaValidation": "Observed JSON response bodies validated against source-reviewed schema subset; all documented success statuses exercised",
+  "routeCoverage": 51,
+  "uniquePaths": 46,
+  "requests": 140,
+  "lockedChecks": 51,
+  "demoGuardChecks": 6,
+  "observedOperations": 51,
+  "successfulOperations": 51,
+  "successNotObserved": [],
+  "statusExamples": 70,
+  "gaps": [],
+  "scope": "Actual Hono app in unauthenticated explicit demo mode, synthetic CSV and in-memory SQLite D1-shaped adapter, 13 migrations. Request and response schema subset validation; not a general OpenAPI validator."
+}

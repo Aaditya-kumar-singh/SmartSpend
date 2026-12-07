@@ -1,0 +1,106 @@
+import { useEffect,useRef,useState } from "react";
+import { findHeader } from "../shared/mapping";
+import { OriginalPreview } from "./original-preview";
+import { NormalizationScreen, LedgerList } from "./normalization-screen";
+import { ReconciliationScreen } from "./reconciliation-screen";
+import { ClassificationScreen } from "./classification-screen";
+import { importFile,listDocuments,preview,resumeDocument,downloadOriginal,discardDocument,storageUsage,type StorageUsage,type DocumentInfo,type Preview } from "./import-client";
+function locator(row:Preview["rows"][number]){
+ const p=row.locator;return p.kind==="csv"?"Record "+p.record:p.kind==="excel"?p.sheet+" · row "+p.row:"Page "+p.page+" · row "+p.row;
+}
+function prettyStatus(status:string){return status==="needs_mapping"?"Ready for mapping":status==="verified"?"Source verified":status==="uploading"?"Upload incomplete":status.replaceAll("_"," ")}
+export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
+ const [docs,setDocs]=useState<DocumentInfo[]>([]),[active,setActive]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[results,setResults]=useState<string[]>([]);
+ const controller=useRef<AbortController|null>(null),previewRequest=useRef<AbortController|null>(null),previewHeading=useRef<HTMLHeadingElement>(null);
+ const [previewBusy,setPreviewBusy]=useState(false),[previewOffset,setPreviewOffset]=useState(0),[previewError,setPreviewError]=useState(""),[original,setOriginal]=useState<DocumentInfo|null>(null),[mappingSource,setMappingSource]=useState<Preview|null>(null),[discardTarget,setDiscardTarget]=useState<DocumentInfo|null>(null);
+ const [ledgerRefresh,setLedgerRefresh]=useState(0);
+ const [docCursors,setDocCursors]=useState<(string|null)[]>([null]),[docNext,setDocNext]=useState<string|null>(null),[docsLoading,setDocsLoading]=useState(false),[usage,setUsage]=useState<StorageUsage|null>(null);
+ const docsRequest=useRef<AbortController|null>(null);
+ async function refresh(cursors:(string|null)[]=[null]){
+  docsRequest.current?.abort();const a=new AbortController();docsRequest.current=a;setDocsLoading(true);
+  try{const [r,u]=await Promise.all([listDocuments(a.signal,cursors.at(-1)??null),storageUsage(a.signal).catch(()=>null)]);if(!a.signal.aborted){setUsage(u);setDocs(r.documents);setDocNext(r.next);setDocCursors(cursors)}}
+  catch(e){if(!a.signal.aborted)throw e}finally{if(!a.signal.aborted)setDocsLoading(false)}
+ }
+ useEffect(()=>()=>{controller.current?.abort();previewRequest.current?.abort();docsRequest.current?.abort()},[]);
+ useEffect(()=>{if(view==="documents")void refresh().catch(e=>setError(String(e.message)));return()=>docsRequest.current?.abort()},[view]);
+ useEffect(()=>{if(view!=="documents"){previewRequest.current?.abort();setOriginal(null);setPreviewBusy(false)}},[view]);
+ async function show(doc:DocumentInfo,offset=0,focus=false){
+  previewRequest.current?.abort();const abort=new AbortController();previewRequest.current=abort;setPreviewBusy(true);setPreviewError("");
+  try{const p=await preview(doc.id,offset,abort.signal);if(abort.signal.aborted||previewRequest.current!==abort)return;setActive(p);setPreviewOffset(offset);if(offset===0)setMappingSource(p);
+   if(focus)requestAnimationFrame(()=>{if(previewRequest.current===abort&&!abort.signal.aborted){previewHeading.current?.focus({preventScroll:true});previewHeading.current?.scrollIntoView({block:"start",behavior:"auto"})}})
+  }catch(e){if(!abort.signal.aborted&&previewRequest.current===abort)setPreviewError(e instanceof Error?e.message:"Preview failed")}
+  finally{if(previewRequest.current===abort)setPreviewBusy(false)}
+ }
+ async function run(files:File[]){
+  if(!files.length||busy)return;if(files.length>10){setError("Select at most 10 files.");return}
+  const abort=new AbortController();controller.current=abort;setBusy(true);setError("");setResults([]);
+  try{
+   for(const file of files){
+    if(abort.signal.aborted)break;
+    try{const doc=await importFile(file,m=>setMessage(file.name+": "+m),abort.signal);setResults(old=>[...old,file.name+": ready for mapping"]);await show(doc)}
+    catch(e){setResults(old=>[...old,file.name+": "+(e instanceof Error?e.message:"Import failed")])}
+   }
+  }finally{setBusy(false);setMessage(abort.signal.aborted?"Import paused. Reselect a file or resume a verified source.":"Import batch finished.");await refresh().catch(e=>setError(e.message));onUpdate()}
+ }
+ async function resume(doc:DocumentInfo){
+  if(busy)return;const abort=new AbortController();controller.current=abort;setBusy(true);setError("");
+  try{const done=await resumeDocument(doc,setMessage,abort.signal);await show(done);setMessage("Source rows ready for mapping.")}
+  catch(e){setError(e instanceof Error?e.message:"Resume failed")}
+  finally{setBusy(false);await refresh().catch(e=>setError(e.message));onUpdate()}
+ }
+ async function discard(){
+  if(!discardTarget||busy)return;
+  const doc=discardTarget;setBusy(true);setError("");
+  try{await discardDocument(doc);previewRequest.current?.abort();setPreviewBusy(false);if(active?.document.id===doc.id){setActive(null);setMappingSource(null)}if(original?.id===doc.id)setOriginal(null);
+   setDocs(old=>old.filter(d=>d.id!==doc.id));setDiscardTarget(null);setMessage("Uncommitted document discarded.");setResults([]);await refresh();setLedgerRefresh(n=>n+1);onUpdate()
+  }catch(e){const code=e instanceof Error?e.message:"Discard failed";setError(code==="DISCARD_PROTECTED_OR_STALE"?"This document changed or contains financial review history. Refresh the list; protected evidence cannot be discarded.":code);setDiscardTarget(null);await refresh().catch(()=>{})}
+  finally{setBusy(false)}
+ }
+ async function download(doc:DocumentInfo){try{const file=await downloadOriginal(doc);const url=URL.createObjectURL(file);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){setError(e instanceof Error?e.message:"Download failed")}}
+ const suggested=active?findHeader(active.rows):null;
+ return <><section hidden={view!=="documents"} className="import-area" aria-labelledby="import-heading">
+  <div className="section-heading"><div><h2 id="import-heading">Import statements</h2><p className="muted">CSV, XLS, XLSX or text-based PDF. Up to 5 MiB each. Original files are retained.</p></div></div>
+  <div className="panel upload-panel">
+   <label htmlFor="statement-files" className="upload-label">Choose statement files</label>
+   <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
+   <p className="muted">Extraction runs in your browser. Review source rows before any ledger approval.</p>
+   {usage&&<div className="mapping-note" aria-label="Workspace storage usage"><p>Originals: {(usage.usage.source_bytes/1048576).toFixed(2)} / {usage.limits.source_bytes/1048576} MiB · Extracted evidence: {(usage.usage.raw_bytes/1048576).toFixed(2)} / {usage.limits.raw_bytes/1048576} MiB</p><p>Source rows: {usage.usage.raw_rows.toLocaleString()} / {usage.limits.raw_rows.toLocaleString()} · Approved ledger capacity: {usage.usage.canonical_rows.toLocaleString()} / {usage.limits.canonical_rows.toLocaleString()}</p></div>}
+   {busy&&<button type="button" className="secondary" onClick={()=>controller.current?.abort()}>Pause import</button>}
+   {message&&<p role="status" className="progress-text">{message}</p>}
+   {results.length>0&&<ul className="results">{results.map((r,i)=><li key={i}>{r}</li>)}</ul>}
+   {error&&<p role="alert" className="error">{error}</p>}
+  </div>
+  <h2 className="list-heading">Documents</h2>
+  <div className="document-actions"><button className="secondary" disabled={busy||docsLoading||docCursors.length<=1} onClick={()=>void refresh(docCursors.slice(0,-1)).catch(e=>setError(e.message))}>Previous documents</button><span role="status">{docsLoading?"Loading documents…":"Page "+docCursors.length+" · "+docs.length+" documents"}</span><button className="secondary" disabled={busy||docsLoading||!docNext} onClick={()=>{if(docNext)void refresh([...docCursors,docNext]).catch(e=>setError(e.message))}}>Next documents</button><button className="secondary" disabled={busy||docsLoading} onClick={()=>void refresh().catch(e=>setError(e.message))}>Refresh documents</button></div>
+  {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}
+  <div className="panel documents-panel">
+   {docs.length===0?<p className="muted">No uploaded documents yet.</p>:docs.map(doc=><div className="document-row" key={doc.id}>
+    <div className="document-name"><strong>{doc.filename}</strong><span className="muted">{prettyStatus(doc.status)} · {(doc.byte_size/1024).toFixed(1)} KiB</span></div>
+    <div className="document-actions">
+     {doc.sha256&&<button className="secondary" disabled={busy} onClick={()=>void download(doc)}>Download original</button>}
+     {doc.sha256&&doc.mime==="application/pdf"&&<button className="secondary" disabled={busy} onClick={()=>setOriginal(doc)}>View PDF</button>}
+     {doc.sha256&&doc.status==="verified"&&<button className="secondary" disabled={busy} onClick={()=>void resume(doc)}>Resume</button>}
+     <button className="secondary" disabled={busy||previewBusy||!doc.sha256} onClick={()=>void show(doc,0,true)}>Preview rows</button>
+     {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(doc)}>Discard</button>}
+    </div>
+   </div>)}
+  </div>
+  {original&&<OriginalPreview key={original.id} document={original} onClose={()=>setOriginal(null)}/>}
+  {previewBusy&&<p role="status">Loading source preview…</p>}{previewError&&<p role="alert" className="error">Preview failed: {previewError}</p>}
+  {active&&<section className="preview-section" aria-label="Source preview">
+   <div className="section-heading"><h2 ref={previewHeading} tabIndex={-1}>Source preview — {active.document.filename}</h2><button className="secondary" onClick={()=>{previewRequest.current?.abort();setPreviewBusy(false);setActive(null)}}>Close rows</button></div>
+   <p className="muted">Raw extracted evidence. Review the original and confirm financial mappings before approving individual ledger entries.</p>
+   {suggested&&<p className="mapping-note">Suggested header: {locator(suggested.row as Preview["rows"][number])}. Verify this suggestion in the mapping form below.</p>}
+   <div className="table-scroll" tabIndex={0} role="region" aria-label="Raw statement records"><table><thead><tr><th scope="col">Source</th><th scope="col">Extracted cells</th><th scope="col">Extraction issues</th></tr></thead><tbody>
+    {active.rows.map(row=><tr key={row.id}><td>{locator(row)}</td><td className="cell-list">{row.cells.map((cell,i)=><span key={i}>{cell||"—"}</span>)}</td><td>{row.issues.length?row.issues.join("; "):"—"}</td></tr>)}
+   </tbody></table></div>
+   {active.rows.length===0&&<p className="muted">No staged source records.</p>}
+   <div className="document-actions"><button className="secondary" disabled={previewBusy||previewOffset===0} onClick={()=>void show(active.document,Math.max(0,previewOffset-50),true)}>Previous rows</button><span role="status">{active.rows.length?"Rows "+(previewOffset+1)+"–"+(previewOffset+active.rows.length):"No rows"}</span><button className="secondary" disabled={previewBusy||active.next===null} onClick={()=>{if(active.next!==null)void show(active.document,active.next,true)}}>Next rows</button></div>
+   {!suggested&&previewOffset===0&&<p className="mapping-note">No recognized statement header. This may be a non-statement document. Confirm the actual date, description and amount columns before mapping; do not approve unrelated values.</p>}
+   {["needs_mapping","processing","preview_ready","partially_committed","committed"].includes(active.document.status)&&<NormalizationScreen key={active.document.id+":"+active.document.revision} source={mappingSource?.document.id===active.document.id&&mappingSource.document.revision===active.document.revision?mappingSource:active} onChange={async()=>{await refresh();await show(active.document);setLedgerRefresh(n=>n+1);onUpdate()}}/>}
+  </section>}
+  {view==="documents"&&<LedgerList refreshKey={ledgerRefresh}/>}
+ </section>
+ {view==="rules"&&<ClassificationScreen refreshKey={ledgerRefresh} onChange={()=>{setLedgerRefresh(n=>n+1);onUpdate()}}/>}
+ {view==="reconciliation"&&<ReconciliationScreen refreshKey={ledgerRefresh} onChange={async()=>{setActive(null);setMappingSource(null);setLedgerRefresh(n=>n+1);onUpdate()}}/>}</>;
+}

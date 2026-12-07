@@ -1,0 +1,26 @@
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const db=new DatabaseSync(':memory:');
+db.exec('PRAGMA foreign_keys=ON');
+db.exec(readFileSync(new URL('../migrations/0001_core.sql',import.meta.url),'utf8'));
+let n=0;
+function check(name,fn){fn();n++;console.log('PASS',name)}
+db.exec("INSERT INTO workspaces(id,name,reporting_currency) VALUES('w','Synthetic','INR'),('w2','Other','INR'); INSERT INTO accounts(workspace_id,id,institution,name,type,currency) VALUES('w','a','Synthetic','Bank','bank','INR'),('w2','b','Other','Bank','bank','INR')");
+const insert=db.prepare("INSERT INTO transactions(workspace_id,id,account_id,transaction_date,description,amount_minor,currency,type,payment_method,review_status) VALUES(?,?,?,'2026-11-15','Synthetic',?,?,'purchase','UPI','approved')");
+check('exact integers and genuine equal purchases retained',()=>{insert.run('w','t1','a',-10,'INR');insert.run('w','t2','a',-20,'INR');insert.run('w','t3','a',-20,'INR');assert.equal(db.prepare('SELECT sum(amount_minor) AS total FROM transactions').get().total,-50)});
+check('cross-workspace account denied',()=>assert.throws(()=>insert.run('w','bad','b',-10,'INR')));
+check('account currency mismatch denied',()=>assert.throws(()=>insert.run('w','bad','a',-10,'USD')));
+check('positive purchase, zero, fraction, overflow denied',()=>{for(const v of [1,0,-1.5,-100000000001])assert.throws(()=>insert.run('w','bad','a',v,'INR'))});
+check('canonical count matches inserts',()=>assert.equal(db.prepare("SELECT canonical_rows FROM workspace_usage WHERE workspace_id='w'").get().canonical_rows,3));
+const d=db.prepare("INSERT INTO documents(workspace_id,id,filename,mime,byte_size,expected_sha256) VALUES('w',?,'test.csv','text/csv',?,?)");
+const hash='a'.repeat(64);
+check('source reservation and file limit',()=>{d.run('d',3,hash);assert.equal(db.prepare("SELECT source_bytes FROM workspace_usage WHERE workspace_id='w'").get().source_bytes,3);assert.throws(()=>d.run('large',5242881,hash))});
+check('incomplete source cannot finalize',()=>assert.throws(()=>db.prepare("UPDATE documents SET sha256=? WHERE workspace_id='w' AND id='d'").run(hash)));
+check('chunk size and ordinal checked',()=>{const c=db.prepare("INSERT INTO document_chunks VALUES('w','d',?,?,?)");assert.throws(()=>c.run(1,Buffer.from('abc'),hash));assert.throws(()=>c.run(0,Buffer.from('ab'),hash));c.run(0,Buffer.from('abc'),hash)});
+check('finalization and digest immutability',()=>{db.prepare("UPDATE documents SET sha256=? WHERE workspace_id='w' AND id='d'").run(hash);assert.throws(()=>db.exec("UPDATE documents SET sha256=NULL WHERE workspace_id='w' AND id='d'"));assert.throws(()=>db.exec("UPDATE document_chunks SET bytes=X'010203' WHERE workspace_id='w' AND document_id='d'"))});
+check('duplicate verified hash denied',()=>{d.run('d2',3,hash);db.prepare("INSERT INTO document_chunks VALUES('w','d2',0,?,?)").run(Buffer.from('abc'),hash);assert.throws(()=>db.prepare("UPDATE documents SET sha256=? WHERE workspace_id='w' AND id='d2'").run(hash))});
+check('raw source immutable and scoped',()=>{db.exec("INSERT INTO import_jobs(workspace_id,document_id,generation,state) VALUES('w','d',1,'staging'); INSERT INTO raw_transactions VALUES('w','r','d',1,'row1','{}','{}','candidate',NULL); INSERT INTO transaction_sources VALUES('w','r','t1','approved')");assert.throws(()=>db.exec("UPDATE raw_transactions SET raw_json='{\"edited\":true}' WHERE workspace_id='w' AND id='r'"));assert.throws(()=>db.exec("INSERT INTO transaction_sources VALUES('w','r','t2','duplicate')"))});
+check('source cap rolls back reservation',()=>{db.exec("UPDATE workspace_usage SET source_bytes=104857600 WHERE workspace_id='w'");assert.throws(()=>d.run('full',1,hash));assert.equal(db.prepare("SELECT count(*) AS n FROM documents WHERE id='full'").get().n,0)});
+check('canonical cap rolls back insert',()=>{db.exec("UPDATE workspace_usage SET canonical_rows=10000 WHERE workspace_id='w'");assert.throws(()=>insert.run('w','full','a',-1,'INR'));assert.equal(db.prepare("SELECT count(*) AS n FROM transactions WHERE id='full'").get().n,0)});
+db.close();console.log(n+' schema checks passed (Node SQLite, not remote D1).');

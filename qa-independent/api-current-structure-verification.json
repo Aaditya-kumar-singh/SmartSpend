@@ -1,0 +1,7 @@
+{
+  "operations": 51,
+  "successStatuses": 62,
+  "observedSuccessStatuses": 62,
+  "errors": [],
+  "scope": "Structural checks only; not full standards validation."
+}

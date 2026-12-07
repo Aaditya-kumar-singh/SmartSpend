@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "file": "01-hdfc-inspired.pdf",
+      "candidates": 43,
+      "metadata": 3,
+      "status": "PASS"
+    },
+    {
+      "file": "02-icici-inspired.xlsx",
+      "candidates": 44,
+      "metadata": 4,
+      "status": "PASS"
+    },
+    {
+      "file": "03-icici-overlap.xls",
+      "candidates": 10,
+      "metadata": 4,
+      "status": "PASS"
+    },
+    {
+      "file": "04-sbi-card-inspired.pdf",
+      "candidates": 44,
+      "metadata": 3,
+      "status": "PASS"
+    },
+    {
+      "file": "05-axis-inspired.csv",
+      "candidates": 44,
+      "metadata": 1,
+      "status": "PASS"
+    },
+    {
+      "file": "06-unknown-layout.csv",
+      "candidates": 40,
+      "metadata": 1,
+      "status": "PASS"
+    },
+    {
+      "file": "07-gateway.csv",
+      "candidates": 4,
+      "metadata": 1,
+      "status": "PASS"
+    }
+  ],
+  "metrics": {
+    "INR": {
+      "canonical": 179,
+      "approved": 178,
+      "pending": 1,
+      "gross": "5933376",
+      "refunds": "200000",
+      "reversals": "12300",
+      "netExpense": "5721076",
+      "income": "6000000",
+      "merchantIncome": "900000",
+      "merchantFees": "20000",
+      "cashOutflow": "40000",
+      "pendingAbs": "43210"
+    },
+    "USD": {
+      "canonical": 40,
+      "approved": 40,
+      "pending": 0,
+      "gross": "798560",
+      "refunds": "0",
+      "reversals": "0",
+      "netExpense": "798560",
+      "income": "2000000",
+      "merchantIncome": "0",
+      "merchantFees": "0",
+      "cashOutflow": "0",
+      "pendingAbs": "0"
+    }
+  },
+  "negativeFilesPrepared": 4,
+  "scope": "Actual project parsers and normalizer with node PDF.js extraction; no application API ingestion or browser test"
+}

@@ -1,0 +1,4839 @@
+{
+  "migrations": [
+    "0001_core.sql",
+    "0002_import_sessions.sql",
+    "0003_staging_guards.sql",
+    "0004_normalization.sql",
+    "0005_reconciliation.sql",
+    "0006_linked_reversals_settlements.sql",
+    "0007_review_status_guard.sql",
+    "0008_classification.sql",
+    "0009_analytics.sql",
+    "0010_review_corrections.sql",
+    "0011_access_workspaces.sql",
+    "0012_document_discard.sql",
+    "0013_staging_budget.sql"
+  ],
+  "objects": [
+    {
+      "type": "index",
+      "name": "document_expected_hash",
+      "tbl_name": "documents",
+      "sql": "CREATE UNIQUE INDEX document_expected_hash ON documents(workspace_id,expected_sha256)"
+    },
+    {
+      "type": "index",
+      "name": "gateway_active_member",
+      "tbl_name": "gateway_batch_members",
+      "sql": "CREATE UNIQUE INDEX gateway_active_member ON gateway_batch_members(workspace_id,transaction_id) WHERE active=1"
+    },
+    {
+      "type": "index",
+      "name": "gateway_active_payout",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE UNIQUE INDEX gateway_active_payout ON gateway_batches(workspace_id,payout_link_id) WHERE state='confirmed'"
+    },
+    {
+      "type": "index",
+      "name": "overlap_active_duplicate",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE UNIQUE INDEX overlap_active_duplicate ON overlap_decisions(workspace_id,raw_id) WHERE state='confirmed' AND decision='duplicate'"
+    },
+    {
+      "type": "index",
+      "name": "overlap_active_pair",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE UNIQUE INDEX overlap_active_pair ON overlap_decisions(workspace_id,raw_id,transaction_id) WHERE state='confirmed'"
+    },
+    {
+      "type": "index",
+      "name": "reconciliation_active_pair",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE UNIQUE INDEX reconciliation_active_pair ON reconciliation_links(workspace_id,left_id,right_id) WHERE state='confirmed'"
+    },
+    {
+      "type": "index",
+      "name": "reconciliation_left",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE INDEX reconciliation_left ON reconciliation_links(workspace_id,left_id,state)"
+    },
+    {
+      "type": "index",
+      "name": "reconciliation_right",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE INDEX reconciliation_right ON reconciliation_links(workspace_id,right_id,state)"
+    },
+    {
+      "type": "index",
+      "name": "report_date",
+      "tbl_name": "transactions",
+      "sql": "CREATE INDEX report_date ON transactions(workspace_id,currency,transaction_date,id)"
+    },
+    {
+      "type": "index",
+      "name": "reversal_active_source",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE UNIQUE INDEX reversal_active_source ON reversal_decisions(workspace_id,raw_id) WHERE state='confirmed'"
+    },
+    {
+      "type": "index",
+      "name": "reversal_original",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE INDEX reversal_original ON reversal_decisions(workspace_id,original_id,state)"
+    },
+    {
+      "type": "index",
+      "name": "sources_by_transaction",
+      "tbl_name": "transaction_sources",
+      "sql": "CREATE INDEX sources_by_transaction ON transaction_sources(workspace_id,transaction_id)"
+    },
+    {
+      "type": "index",
+      "name": "tx_account_date",
+      "tbl_name": "transactions",
+      "sql": "CREATE INDEX tx_account_date ON transactions(workspace_id,account_id,transaction_date,id)"
+    },
+    {
+      "type": "index",
+      "name": "tx_match",
+      "tbl_name": "transactions",
+      "sql": "CREATE INDEX tx_match ON transactions(workspace_id,currency,amount_minor,transaction_date)"
+    },
+    {
+      "type": "index",
+      "name": "tx_status_date",
+      "tbl_name": "transactions",
+      "sql": "CREATE INDEX tx_status_date ON transactions(workspace_id,review_status,transaction_date,id)"
+    },
+    {
+      "type": "table",
+      "name": "accounts",
+      "tbl_name": "accounts",
+      "sql": "CREATE TABLE accounts (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL,\n  institution TEXT NOT NULL, name TEXT NOT NULL, masked_identifier TEXT,\n  type TEXT NOT NULL CHECK(type IN ('bank','card','cash','wallet','gateway')),\n  currency TEXT NOT NULL REFERENCES currencies(code),\n  owner_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(owner_confirmed IN(0,1)),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,id,currency)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "audit_events",
+      "tbl_name": "audit_events",
+      "sql": "CREATE TABLE audit_events (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL, actor TEXT NOT NULL,\n  entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL,\n  before_json TEXT CHECK(before_json IS NULL OR json_valid(before_json)),\n  after_json TEXT CHECK(after_json IS NULL OR json_valid(after_json)),\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  PRIMARY KEY(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "categories",
+      "tbl_name": "categories",
+      "sql": "CREATE TABLE categories (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL, name TEXT NOT NULL,\n  normalized_name TEXT NOT NULL, archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN(0,1)),\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,normalized_name)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "classification_commands",
+      "tbl_name": "classification_commands",
+      "sql": "CREATE TABLE classification_commands (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,settings_version INTEGER NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json) AND json_type(changes_json)='array' AND json_array_length(changes_json) BETWEEN 1 AND 10),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "classification_rules",
+      "tbl_name": "classification_rules",
+      "sql": "CREATE TABLE classification_rules (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,pattern TEXT NOT NULL CHECK(length(pattern) BETWEEN 3 AND 120),\n mode TEXT NOT NULL CHECK(mode IN ('exact','contains')),account_id TEXT,type TEXT NOT NULL,\n priority INTEGER NOT NULL CHECK(priority BETWEEN 1 AND 100),\n category_id TEXT,merchant_name TEXT,enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN(0,1)),\n reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),FOREIGN KEY(workspace_id,account_id) REFERENCES accounts(workspace_id,id),\n FOREIGN KEY(workspace_id,category_id) REFERENCES categories(workspace_id,id),\n CHECK(category_id IS NOT NULL OR merchant_name IS NOT NULL)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "classification_settings",
+      "tbl_name": "classification_settings",
+      "sql": "CREATE TABLE classification_settings (\n workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id),version INTEGER NOT NULL DEFAULT 1\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "classification_state",
+      "tbl_name": "classification_state",
+      "sql": "CREATE TABLE classification_state (\n workspace_id TEXT NOT NULL,transaction_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),\n source TEXT NOT NULL CHECK(source IN ('manual','rule','alias','pattern','inherited')),reason TEXT NOT NULL,\n PRIMARY KEY(workspace_id,transaction_id),FOREIGN KEY(workspace_id,transaction_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "currencies",
+      "tbl_name": "currencies",
+      "sql": "CREATE TABLE currencies (\n  code TEXT PRIMARY KEY CHECK(length(code)=3),\n  exponent INTEGER NOT NULL CHECK(exponent BETWEEN 0 AND 3)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "document_chunks",
+      "tbl_name": "document_chunks",
+      "sql": "CREATE TABLE document_chunks (\n  workspace_id TEXT NOT NULL, document_id TEXT NOT NULL,\n  ordinal INTEGER NOT NULL CHECK(ordinal BETWEEN 0 AND 39),\n  bytes BLOB NOT NULL CHECK(length(bytes) BETWEEN 1 AND 131072),\n  sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),\n  PRIMARY KEY(workspace_id,document_id,ordinal),\n  FOREIGN KEY(workspace_id,document_id) REFERENCES documents(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "document_discards",
+      "tbl_name": "document_discards",
+      "sql": "CREATE TABLE document_discards (\n workspace_id TEXT NOT NULL REFERENCES workspaces(id),\n document_id TEXT NOT NULL,\n expected_revision INTEGER NOT NULL CHECK(expected_revision>0),\n discarded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,document_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "document_mappings",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TABLE document_mappings (\n workspace_id TEXT NOT NULL, document_id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 5),\n account_id TEXT NOT NULL, header_id TEXT NOT NULL, config_json TEXT NOT NULL CHECK(json_valid(config_json)),\n expected_revision INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'normalizing' CHECK(state IN ('normalizing','ready')),\n balance_status TEXT CHECK(balance_status IN ('unavailable','passed','mismatch','incomplete')),\n balance_json TEXT CHECK(balance_json IS NULL OR json_valid(balance_json)),\n PRIMARY KEY(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,document_id) REFERENCES documents(workspace_id,id),\n FOREIGN KEY(workspace_id,account_id) REFERENCES accounts(workspace_id,id),\n FOREIGN KEY(workspace_id,header_id) REFERENCES raw_transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "documents",
+      "tbl_name": "documents",
+      "sql": "CREATE TABLE documents (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL,\n  account_id TEXT, filename TEXT NOT NULL CHECK(length(filename) BETWEEN 1 AND 255),\n  mime TEXT NOT NULL, byte_size INTEGER NOT NULL CHECK(byte_size BETWEEN 1 AND 5242880),\n  expected_sha256 TEXT NOT NULL CHECK(length(expected_sha256)=64 AND expected_sha256 NOT GLOB '*[^0-9a-f]*'),\n  sha256 TEXT CHECK(sha256 IS NULL OR sha256=expected_sha256),\n  type TEXT CHECK(type IN ('bank','card','payment')),\n  status TEXT NOT NULL DEFAULT 'uploading' CHECK(status IN ('uploading','verified','processing','needs_mapping','needs_password','preview_ready','partially_committed','committed','failed','paused')),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,sha256),\n  FOREIGN KEY(workspace_id,account_id) REFERENCES accounts(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "gateway_batch_members",
+      "tbl_name": "gateway_batch_members",
+      "sql": "CREATE TABLE gateway_batch_members (\n workspace_id TEXT NOT NULL,batch_id TEXT NOT NULL,transaction_id TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)),\n PRIMARY KEY(workspace_id,batch_id,transaction_id),FOREIGN KEY(workspace_id,batch_id) REFERENCES gateway_batches(workspace_id,id),FOREIGN KEY(workspace_id,transaction_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "gateway_batches",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE TABLE gateway_batches (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,payout_link_id TEXT NOT NULL,component_ids TEXT NOT NULL CHECK(json_valid(component_ids) AND json_type(component_ids)='array' AND json_array_length(component_ids) BETWEEN 1 AND 20),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),state TEXT NOT NULL DEFAULT 'confirmed' CHECK(state IN ('confirmed','reversed')),undo_reason TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),FOREIGN KEY(workspace_id,payout_link_id) REFERENCES reconciliation_links(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "idempotency_requests",
+      "tbl_name": "idempotency_requests",
+      "sql": "CREATE TABLE idempotency_requests (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), operation TEXT NOT NULL, key TEXT NOT NULL,\n  payload_hash TEXT NOT NULL, response_json TEXT NOT NULL CHECK(json_valid(response_json)),\n  PRIMARY KEY(workspace_id,operation,key)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "import_jobs",
+      "tbl_name": "import_jobs",
+      "sql": "CREATE TABLE import_jobs (\n  workspace_id TEXT NOT NULL, document_id TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0),\n  profile_id TEXT, profile_version INTEGER,\n  state TEXT NOT NULL CHECK(state IN ('uploading','extracting','staging','ready','paused','failed','complete')),\n  expected_rows INTEGER CHECK(expected_rows BETWEEN 0 AND 10000),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  PRIMARY KEY(workspace_id,document_id,generation),\n  FOREIGN KEY(workspace_id,document_id) REFERENCES documents(workspace_id,id),\n  FOREIGN KEY(workspace_id,profile_id,profile_version) REFERENCES parser_profiles(workspace_id,id,version),\n  CHECK((profile_id IS NULL)=(profile_version IS NULL))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "ledger_approvals",
+      "tbl_name": "ledger_approvals",
+      "sql": "CREATE TABLE ledger_approvals (\n workspace_id TEXT NOT NULL, document_id TEXT NOT NULL, version INTEGER NOT NULL, raw_id TEXT NOT NULL,\n transaction_id TEXT NOT NULL, type TEXT NOT NULL, reason TEXT NOT NULL,\n PRIMARY KEY(workspace_id,raw_id), UNIQUE(workspace_id,transaction_id),\n FOREIGN KEY(workspace_id,document_id,version,raw_id) REFERENCES normalized_rows(workspace_id,document_id,version,raw_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "merchants",
+      "tbl_name": "merchants",
+      "sql": "CREATE TABLE merchants (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL, name TEXT NOT NULL,\n  PRIMARY KEY(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "normalized_rows",
+      "tbl_name": "normalized_rows",
+      "sql": "CREATE TABLE normalized_rows (\n workspace_id TEXT NOT NULL, document_id TEXT NOT NULL, version INTEGER NOT NULL, raw_id TEXT NOT NULL,\n disposition TEXT NOT NULL CHECK(disposition IN ('candidate','metadata','invalid')),\n transaction_date TEXT, description TEXT, amount_minor INTEGER CHECK(amount_minor BETWEEN -100000000000 AND 100000000000 AND amount_minor<>0),\n reference_number TEXT, balance_minor INTEGER CHECK(balance_minor BETWEEN -100000000000 AND 100000000000),reason TEXT,\n PRIMARY KEY(workspace_id,document_id,version,raw_id),\n FOREIGN KEY(workspace_id,document_id,version) REFERENCES document_mappings(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,raw_id) REFERENCES raw_transactions(workspace_id,id),\n CHECK(disposition<>'candidate' OR (transaction_date IS NOT NULL AND description IS NOT NULL AND amount_minor IS NOT NULL))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "overlap_decisions",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE TABLE overlap_decisions (\n workspace_id TEXT NOT NULL, id TEXT NOT NULL, document_id TEXT NOT NULL, version INTEGER NOT NULL, raw_id TEXT NOT NULL,\n transaction_id TEXT NOT NULL, transaction_revision INTEGER NOT NULL, decision TEXT NOT NULL CHECK(decision IN ('duplicate','distinct')),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300), state TEXT NOT NULL DEFAULT 'confirmed' CHECK(state IN ('confirmed','reversed')),\n undo_reason TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id), FOREIGN KEY(workspace_id,document_id,version,raw_id) REFERENCES normalized_rows(workspace_id,document_id,version,raw_id),\n FOREIGN KEY(workspace_id,transaction_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "parser_profiles",
+      "tbl_name": "parser_profiles",
+      "sql": "CREATE TABLE parser_profiles (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version>0),\n  name TEXT NOT NULL, mapping_json TEXT NOT NULL CHECK(json_valid(mapping_json)),\n  PRIMARY KEY(workspace_id,id,version)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "raw_transactions",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TABLE raw_transactions (\n  workspace_id TEXT NOT NULL, id TEXT NOT NULL, document_id TEXT NOT NULL, generation INTEGER NOT NULL,\n  locator_key TEXT NOT NULL, locator_json TEXT NOT NULL CHECK(json_valid(locator_json)),\n  raw_json TEXT NOT NULL CHECK(json_valid(raw_json)),\n  disposition TEXT NOT NULL CHECK(disposition IN ('candidate','metadata','invalid')),\n  reason TEXT,\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,document_id,generation,locator_key),\n  FOREIGN KEY(workspace_id,document_id,generation) REFERENCES import_jobs(workspace_id,document_id,generation)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "reconciliation_links",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TABLE reconciliation_links (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('internal_transfer','card_payment','purchase_refund','gateway_settlement')),\n left_id TEXT NOT NULL,right_id TEXT NOT NULL,left_revision INTEGER NOT NULL,right_revision INTEGER NOT NULL,\n allocated_minor INTEGER NOT NULL CHECK(allocated_minor BETWEEN 1 AND 100000000000),reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),\n state TEXT NOT NULL DEFAULT 'confirmed' CHECK(state IN ('confirmed','reversed')),undo_reason TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),FOREIGN KEY(workspace_id,left_id) REFERENCES transactions(workspace_id,id),FOREIGN KEY(workspace_id,right_id) REFERENCES transactions(workspace_id,id),\n CHECK(left_id<>right_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "reversal_decisions",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE TABLE reversal_decisions (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL,raw_id TEXT NOT NULL,\n original_id TEXT NOT NULL,original_revision INTEGER NOT NULL,reversal_id TEXT NOT NULL,\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),state TEXT NOT NULL DEFAULT 'confirmed' CHECK(state IN ('confirmed','reversed')),\n undo_reason TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),FOREIGN KEY(workspace_id,document_id,version,raw_id) REFERENCES normalized_rows(workspace_id,document_id,version,raw_id),\n FOREIGN KEY(workspace_id,original_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "source_corrections",
+      "tbl_name": "source_corrections",
+      "sql": "CREATE TABLE source_corrections (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL,raw_id TEXT NOT NULL,transaction_id TEXT NOT NULL,\n corrected_date TEXT NOT NULL,corrected_description TEXT NOT NULL,amount_minor INTEGER NOT NULL,type TEXT NOT NULL,\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),UNIQUE(workspace_id,raw_id),FOREIGN KEY(workspace_id,document_id,version,raw_id) REFERENCES normalized_rows(workspace_id,document_id,version,raw_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "staged_transactions",
+      "tbl_name": "staged_transactions",
+      "sql": "CREATE TABLE staged_transactions (\n  workspace_id TEXT NOT NULL, id TEXT NOT NULL, raw_id TEXT NOT NULL,\n  candidate_json TEXT NOT NULL CHECK(json_valid(candidate_json)), issues_json TEXT NOT NULL CHECK(json_valid(issues_json)),\n  state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','approved','rejected')),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,raw_id),\n  FOREIGN KEY(workspace_id,raw_id) REFERENCES raw_transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "transaction_corrections",
+      "tbl_name": "transaction_corrections",
+      "sql": "CREATE TABLE transaction_corrections (\n workspace_id TEXT NOT NULL,id TEXT NOT NULL,transaction_id TEXT NOT NULL,expected_revision INTEGER NOT NULL,\n corrected_date TEXT NOT NULL,corrected_description TEXT NOT NULL,amount_minor INTEGER NOT NULL,type TEXT NOT NULL,payment_method TEXT NOT NULL,\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 300),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY(workspace_id,id),FOREIGN KEY(workspace_id,transaction_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "transaction_sources",
+      "tbl_name": "transaction_sources",
+      "sql": "CREATE TABLE transaction_sources (\n  workspace_id TEXT NOT NULL, raw_id TEXT NOT NULL, transaction_id TEXT NOT NULL, link_reason TEXT NOT NULL,\n  PRIMARY KEY(workspace_id,raw_id),\n  FOREIGN KEY(workspace_id,raw_id) REFERENCES raw_transactions(workspace_id,id),\n  FOREIGN KEY(workspace_id,transaction_id) REFERENCES transactions(workspace_id,id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "transactions",
+      "tbl_name": "transactions",
+      "sql": "CREATE TABLE transactions (\n  workspace_id TEXT NOT NULL, id TEXT NOT NULL, account_id TEXT NOT NULL,\n  transaction_date TEXT NOT NULL CHECK(length(transaction_date)=10 AND transaction_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(transaction_date) IS NOT NULL AND date(transaction_date)=transaction_date AND substr(transaction_date,1,4)<>'0000'),\n  posting_date TEXT, value_date TEXT,\n  description TEXT NOT NULL, effective_description TEXT, merchant_id TEXT,\n  amount_minor INTEGER NOT NULL CHECK(amount_minor BETWEEN -100000000000 AND 100000000000 AND amount_minor<>0),\n  currency TEXT NOT NULL REFERENCES currencies(code),\n  type TEXT NOT NULL CHECK(type IN ('purchase','fee','interest_charge','income','interest_income','purchase_refund','reversal','internal_transfer','card_payment','cash_withdrawal','gateway_sale','gateway_refund','gateway_fee','gateway_settlement','unknown')),\n  category_id TEXT, payment_method TEXT NOT NULL, reference_number TEXT,\n  review_status TEXT NOT NULL CHECK(review_status IN ('pending','approved','rejected')),\n  extraction_confidence REAL CHECK(extraction_confidence BETWEEN 0 AND 1),\n  classification_confidence REAL CHECK(classification_confidence BETWEEN 0 AND 1),\n  superseded_by TEXT, revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  PRIMARY KEY(workspace_id,id),\n  FOREIGN KEY(workspace_id,account_id,currency) REFERENCES accounts(workspace_id,id,currency),\n  FOREIGN KEY(workspace_id,category_id) REFERENCES categories(workspace_id,id),\n  FOREIGN KEY(workspace_id,merchant_id) REFERENCES merchants(workspace_id,id),\n  FOREIGN KEY(workspace_id,superseded_by) REFERENCES transactions(workspace_id,id),\n  CHECK(superseded_by IS NULL OR superseded_by<>id),\n  CHECK(type<>'unknown' OR review_status<>'approved'),\n  CHECK(type NOT IN ('purchase','fee','interest_charge','cash_withdrawal','gateway_refund','gateway_fee') OR amount_minor<0),\n  CHECK(type NOT IN ('income','interest_income','purchase_refund','gateway_sale') OR amount_minor>0)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "workspace_usage",
+      "tbl_name": "workspace_usage",
+      "sql": "CREATE TABLE workspace_usage (\n  workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id),\n  source_bytes INTEGER NOT NULL DEFAULT 0 CHECK(source_bytes BETWEEN 0 AND 104857600),\n  canonical_rows INTEGER NOT NULL DEFAULT 0 CHECK(canonical_rows BETWEEN 0 AND 10000),\n  ledger_version INTEGER NOT NULL DEFAULT 0 CHECK(ledger_version >= 0)\n, raw_rows INTEGER NOT NULL DEFAULT 0 CHECK(raw_rows>=0), raw_bytes INTEGER NOT NULL DEFAULT 0 CHECK(raw_bytes>=0)) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "workspaces",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TABLE workspaces (\n  id TEXT PRIMARY KEY, name TEXT NOT NULL, reporting_currency TEXT NOT NULL REFERENCES currencies(code),\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n) STRICT"
+    },
+    {
+      "type": "trigger",
+      "name": "access_audit_actor",
+      "tbl_name": "audit_events",
+      "sql": "CREATE TRIGGER access_audit_actor AFTER INSERT ON audit_events WHEN NEW.workspace_id GLOB 'access-*' AND NEW.actor='local-user' BEGIN\n UPDATE audit_events SET actor=NEW.workspace_id WHERE workspace_id=NEW.workspace_id AND id=NEW.id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "access_workspace_cap",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TRIGGER access_workspace_cap BEFORE INSERT ON workspaces WHEN NEW.id GLOB 'access-*' AND NOT EXISTS(SELECT 1 FROM workspaces WHERE id=NEW.id) BEGIN\n SELECT CASE WHEN length(NEW.id)<>71 OR substr(NEW.id,8) GLOB '*[^0-9a-f]*' OR (SELECT count(*) FROM workspaces WHERE id GLOB 'access-*')>=2 THEN RAISE(ABORT,'evaluator workspace cap') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "access_workspace_defaults",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TRIGGER access_workspace_defaults AFTER INSERT ON workspaces WHEN NEW.id GLOB 'access-*' BEGIN\n INSERT INTO classification_settings(workspace_id) VALUES(NEW.id);\n INSERT INTO categories(workspace_id,id,name,normalized_name) VALUES\n (NEW.id,'food','Food & Dining','food dining'),(NEW.id,'travel','Travel & Transportation','travel transportation'),\n (NEW.id,'shopping','Shopping','shopping'),(NEW.id,'entertainment','Entertainment','entertainment'),\n (NEW.id,'utilities','Utilities & Bills','utilities bills'),(NEW.id,'health','Healthcare','healthcare'),\n (NEW.id,'subscriptions','Subscriptions','subscriptions'),(NEW.id,'housing','Rent & Housing','rent housing'),\n (NEW.id,'charges','Financial Charges','financial charges'),(NEW.id,'cash','Cash Withdrawals','cash withdrawals'),\n (NEW.id,'transfers','Transfers','transfers'),(NEW.id,'groceries','Groceries','groceries'),\n (NEW.id,'income','Income','income'),(NEW.id,'others','Others','others'),(NEW.id,'uncategorized','Uncategorized','uncategorized');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "approval_apply",
+      "tbl_name": "ledger_approvals",
+      "sql": "CREATE TRIGGER approval_apply AFTER INSERT ON ledger_approvals BEGIN\n INSERT INTO transactions(workspace_id,id,account_id,transaction_date,description,amount_minor,currency,type,payment_method,reference_number,review_status)\n SELECT n.workspace_id,NEW.transaction_id,m.account_id,n.transaction_date,n.description,n.amount_minor,a.currency,NEW.type,'unknown',n.reference_number,'approved'\n FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id;\n INSERT INTO transaction_sources(workspace_id,raw_id,transaction_id,link_reason) VALUES(NEW.workspace_id,NEW.raw_id,NEW.transaction_id,'approved');\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.transaction_id,'local-user','transaction',NEW.transaction_id,'approve',NEW.reason,json_object('raw_id',NEW.raw_id,'version',NEW.version,'type',NEW.type));\n UPDATE documents SET status=CASE WHEN NOT EXISTS(SELECT 1 FROM normalized_rows n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND (n.disposition='invalid' OR (n.disposition='candidate' AND NOT EXISTS(SELECT 1 FROM transaction_sources s WHERE s.workspace_id=n.workspace_id AND s.raw_id=n.raw_id)))) THEN 'committed' ELSE 'partially_committed' END,revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "approval_guard",
+      "tbl_name": "ledger_approvals",
+      "sql": "CREATE TRIGGER approval_guard BEFORE INSERT ON ledger_approvals BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN documents d ON d.workspace_id=m.workspace_id AND d.id=m.document_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id AND n.disposition='candidate' AND m.state='ready' AND m.balance_status IN ('passed','unavailable') AND d.status IN ('preview_ready','partially_committed','committed') AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=m.workspace_id AND document_id=m.document_id)) THEN RAISE(ABORT,'approval blocked') END;\n SELECT CASE WHEN EXISTS(SELECT 1 FROM transaction_sources WHERE workspace_id=NEW.workspace_id AND raw_id=NEW.raw_id) THEN RAISE(ABORT,'source already linked') END;\n SELECT CASE WHEN EXISTS(SELECT 1 FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id JOIN transactions t ON t.workspace_id=m.workspace_id AND t.account_id=m.account_id AND t.currency=a.currency AND t.amount_minor=n.amount_minor AND t.transaction_date BETWEEN date(n.transaction_date,'-3 days') AND date(n.transaction_date,'+3 days') JOIN transaction_sources s ON s.workspace_id=t.workspace_id AND s.transaction_id=t.id JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id AND r.document_id<>NEW.document_id AND t.superseded_by IS NULL AND NOT EXISTS(SELECT 1 FROM overlap_decisions o WHERE o.workspace_id=n.workspace_id AND o.raw_id=n.raw_id AND o.version=n.version AND o.transaction_id=t.id AND o.transaction_revision=t.revision AND o.decision='distinct' AND o.state='confirmed')) THEN RAISE(ABORT,'possible overlapping transaction') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "category_cap",
+      "tbl_name": "categories",
+      "sql": "CREATE TRIGGER category_cap BEFORE INSERT ON categories BEGIN\n SELECT CASE WHEN (SELECT count(*) FROM categories WHERE workspace_id=NEW.workspace_id)>=100 THEN RAISE(ABORT,'category limit') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "category_version_archive",
+      "tbl_name": "categories",
+      "sql": "CREATE TRIGGER category_version_archive AFTER UPDATE OF archived ON categories WHEN NEW.archived<>OLD.archived BEGIN\n UPDATE classification_settings SET version=version+1 WHERE workspace_id=NEW.workspace_id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(NEW.workspace_id,NEW.id||':archived','local-user','category',NEW.id,'archive','User archived category');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "category_version_insert",
+      "tbl_name": "categories",
+      "sql": "CREATE TRIGGER category_version_insert AFTER INSERT ON categories BEGIN\n UPDATE classification_settings SET version=version+1 WHERE workspace_id=NEW.workspace_id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(NEW.workspace_id,NEW.id||':category','local-user','category',NEW.id,'create','User created category');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "chunks_insert_guard",
+      "tbl_name": "document_chunks",
+      "sql": "CREATE TRIGGER chunks_insert_guard BEFORE INSERT ON document_chunks BEGIN\n  SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM documents d WHERE d.workspace_id=NEW.workspace_id AND d.id=NEW.document_id AND d.sha256 IS NULL AND NEW.ordinal*131072<d.byte_size AND length(NEW.bytes)=min(131072,d.byte_size-NEW.ordinal*131072)) THEN RAISE(ABORT,'invalid chunk or finalized document') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "chunks_no_update",
+      "tbl_name": "document_chunks",
+      "sql": "CREATE TRIGGER chunks_no_update BEFORE UPDATE ON document_chunks BEGIN SELECT RAISE(ABORT,'immutable chunk'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "classification_command_apply",
+      "tbl_name": "classification_commands",
+      "sql": "CREATE TRIGGER classification_command_apply AFTER INSERT ON classification_commands BEGIN\n INSERT INTO merchants(workspace_id,id,name) SELECT NEW.workspace_id,json_extract(value,'$.merchantKey'),json_extract(value,'$.merchant') FROM json_each(NEW.changes_json) WHERE json_extract(value,'$.merchantKey') IS NOT NULL ON CONFLICT(workspace_id,id) DO NOTHING;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,before_json,after_json)\n SELECT NEW.workspace_id,NEW.id||':'||t.id,'local-user','transaction',t.id,'classify',NEW.reason,json_object('category_id',t.category_id,'merchant_id',t.merchant_id,'payment_method',t.payment_method,'revision',coalesce(s.revision,0)),j.value FROM json_each(NEW.changes_json) j JOIN transactions t ON t.workspace_id=NEW.workspace_id AND t.id=json_extract(j.value,'$.id') LEFT JOIN classification_state s ON s.workspace_id=t.workspace_id AND s.transaction_id=t.id;\n UPDATE transactions SET category_id=(SELECT json_extract(value,'$.categoryId') FROM json_each(NEW.changes_json) WHERE json_extract(value,'$.id')=transactions.id),merchant_id=(SELECT json_extract(value,'$.merchantKey') FROM json_each(NEW.changes_json) WHERE json_extract(value,'$.id')=transactions.id),payment_method=(SELECT json_extract(value,'$.paymentMethod') FROM json_each(NEW.changes_json) WHERE json_extract(value,'$.id')=transactions.id) WHERE workspace_id=NEW.workspace_id AND id IN (SELECT json_extract(value,'$.id') FROM json_each(NEW.changes_json));\n INSERT INTO classification_state(workspace_id,transaction_id,revision,source,reason) SELECT NEW.workspace_id,json_extract(value,'$.id'),json_extract(value,'$.revision')+1,json_extract(value,'$.source'),json_extract(value,'$.explanation') FROM json_each(NEW.changes_json) WHERE 1 ON CONFLICT(workspace_id,transaction_id) DO UPDATE SET revision=excluded.revision,source=excluded.source,reason=excluded.reason;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "classification_command_guard",
+      "tbl_name": "classification_commands",
+      "sql": "CREATE TRIGGER classification_command_guard BEFORE INSERT ON classification_commands BEGIN\n SELECT CASE WHEN NEW.settings_version<>(SELECT version FROM classification_settings WHERE workspace_id=NEW.workspace_id) OR (SELECT count(DISTINCT json_extract(value,'$.id')) FROM json_each(NEW.changes_json))<>json_array_length(NEW.changes_json) OR (SELECT count(*) FROM json_each(NEW.changes_json) j JOIN transactions t ON t.workspace_id=NEW.workspace_id AND t.id=json_extract(j.value,'$.id') LEFT JOIN classification_state s ON s.workspace_id=t.workspace_id AND s.transaction_id=t.id JOIN categories c ON c.workspace_id=t.workspace_id AND c.id=json_extract(j.value,'$.categoryId') AND c.archived=0 WHERE t.review_status='approved' AND t.superseded_by IS NULL AND t.revision=json_extract(j.value,'$.transactionRevision') AND coalesce(s.revision,0)=json_extract(j.value,'$.revision') AND (json_extract(j.value,'$.source')='manual' OR coalesce(s.source,'')<>'manual'))<>json_array_length(NEW.changes_json) THEN RAISE(ABORT,'stale or invalid classification batch') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "discard_apply",
+      "tbl_name": "document_discards",
+      "sql": "CREATE TRIGGER discard_apply AFTER INSERT ON document_discards BEGIN\n DELETE FROM staged_transactions WHERE workspace_id=NEW.workspace_id AND raw_id IN (SELECT id FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id);\n DELETE FROM normalized_rows WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id;\n DELETE FROM document_mappings WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id;\n DELETE FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id;\n DELETE FROM import_jobs WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id;\n DELETE FROM document_chunks WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id;\n DELETE FROM documents WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "discard_guard",
+      "tbl_name": "document_discards",
+      "sql": "CREATE TRIGGER discard_guard BEFORE INSERT ON document_discards BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM documents d WHERE d.workspace_id=NEW.workspace_id AND d.id=NEW.document_id AND d.revision=NEW.expected_revision AND d.status NOT IN ('committed','partially_committed')) THEN RAISE(ABORT,'discard stale or protected') END;\n SELECT CASE WHEN EXISTS(SELECT 1 FROM ledger_approvals WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id)\n OR EXISTS(SELECT 1 FROM overlap_decisions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id)\n OR EXISTS(SELECT 1 FROM reversal_decisions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id)\n OR EXISTS(SELECT 1 FROM source_corrections WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id)\n OR EXISTS(SELECT 1 FROM transaction_sources s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE r.workspace_id=NEW.workspace_id AND r.document_id=NEW.document_id)\n OR EXISTS(SELECT 1 FROM staged_transactions s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE r.workspace_id=NEW.workspace_id AND r.document_id=NEW.document_id AND s.state='approved')\n THEN RAISE(ABORT,'discard protected evidence') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "document_committed_requires_approved_sources",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER document_committed_requires_approved_sources AFTER UPDATE OF status ON documents\nWHEN NEW.status='committed' AND EXISTS(SELECT 1 FROM normalized_rows n LEFT JOIN transaction_sources s ON s.workspace_id=n.workspace_id AND s.raw_id=n.raw_id LEFT JOIN transactions t ON t.workspace_id=s.workspace_id AND t.id=s.transaction_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.id AND n.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=n.workspace_id AND document_id=n.document_id) AND n.disposition IN ('candidate','invalid') AND (t.id IS NULL OR t.review_status<>'approved'))\nBEGIN UPDATE documents SET status='partially_committed' WHERE workspace_id=NEW.workspace_id AND id=NEW.id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "document_partial_can_complete",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER document_partial_can_complete AFTER UPDATE OF status ON documents\nWHEN NEW.status='partially_committed' AND EXISTS(SELECT 1 FROM normalized_rows WHERE workspace_id=NEW.workspace_id AND document_id=NEW.id AND disposition IN ('candidate','invalid')) AND NOT EXISTS(SELECT 1 FROM normalized_rows n LEFT JOIN transaction_sources s ON s.workspace_id=n.workspace_id AND s.raw_id=n.raw_id LEFT JOIN transactions t ON t.workspace_id=s.workspace_id AND t.id=s.transaction_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.id AND n.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=n.workspace_id AND document_id=n.document_id) AND n.disposition IN ('candidate','invalid') AND (t.id IS NULL OR t.review_status<>'approved'))\nBEGIN UPDATE documents SET status='committed' WHERE workspace_id=NEW.workspace_id AND id=NEW.id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "documents_finalize_guard",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER documents_finalize_guard BEFORE UPDATE OF sha256 ON documents WHEN NEW.sha256 IS NOT NULL AND OLD.sha256 IS NULL BEGIN\n  SELECT CASE WHEN (SELECT coalesce(sum(length(bytes)),0) FROM document_chunks WHERE workspace_id=NEW.workspace_id AND document_id=NEW.id)<>NEW.byte_size THEN RAISE(ABORT,'incomplete source') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "documents_hash_immutable",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER documents_hash_immutable BEFORE UPDATE OF sha256 ON documents WHEN OLD.sha256 IS NOT NULL AND NEW.sha256 IS NOT OLD.sha256 BEGIN SELECT RAISE(ABORT,'immutable verified digest'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "documents_release",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER documents_release AFTER DELETE ON documents BEGIN\n  UPDATE workspace_usage SET source_bytes=source_bytes-OLD.byte_size WHERE workspace_id=OLD.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "documents_reserve",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER documents_reserve AFTER INSERT ON documents BEGIN\n  UPDATE workspace_usage SET source_bytes=source_bytes+NEW.byte_size WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "documents_size_immutable",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER documents_size_immutable BEFORE UPDATE OF byte_size,workspace_id,id,expected_sha256 ON documents\nWHEN NEW.byte_size<>OLD.byte_size OR NEW.workspace_id<>OLD.workspace_id OR NEW.id<>OLD.id OR NEW.expected_sha256<>OLD.expected_sha256\nBEGIN SELECT RAISE(ABORT,'immutable document identity'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "gateway_batch_apply",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE TRIGGER gateway_batch_apply AFTER INSERT ON gateway_batches BEGIN\n INSERT INTO gateway_batch_members(workspace_id,batch_id,transaction_id) SELECT NEW.workspace_id,NEW.id,value FROM json_each(NEW.component_ids);\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.id,'local-user','gateway_batch',NEW.id,'confirm',NEW.reason,json_object('payout_link_id',NEW.payout_link_id,'components',json(NEW.component_ids)));\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "gateway_batch_guard",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE TRIGGER gateway_batch_guard BEFORE INSERT ON gateway_batches BEGIN\n SELECT CASE WHEN NEW.state<>'confirmed' OR NOT EXISTS(SELECT 1 FROM reconciliation_links l JOIN transactions p ON p.workspace_id=l.workspace_id AND p.id=l.left_id WHERE l.workspace_id=NEW.workspace_id AND l.id=NEW.payout_link_id AND l.kind='gateway_settlement' AND l.state='confirmed' AND p.reference_number IS NOT NULL AND length(trim(p.reference_number))>0 AND\n (SELECT count(*) FROM json_each(NEW.component_ids) j JOIN transactions t ON t.workspace_id=l.workspace_id AND t.id=j.value WHERE t.account_id=p.account_id AND t.currency=p.currency AND t.review_status='approved' AND t.superseded_by IS NULL AND t.type IN ('gateway_sale','gateway_refund','gateway_fee') AND t.reference_number=p.reference_number AND t.transaction_date BETWEEN date(p.transaction_date,'-90 days') AND p.transaction_date)=json_array_length(NEW.component_ids)\n AND (SELECT count(DISTINCT value) FROM json_each(NEW.component_ids))=json_array_length(NEW.component_ids)\n AND (SELECT sum(t.amount_minor) FROM json_each(NEW.component_ids) j JOIN transactions t ON t.workspace_id=l.workspace_id AND t.id=j.value)=l.allocated_minor\n AND EXISTS(SELECT 1 FROM json_each(NEW.component_ids) j JOIN transactions t ON t.workspace_id=l.workspace_id AND t.id=j.value WHERE t.type='gateway_sale')\n ) THEN RAISE(ABORT,'settlement components do not balance or match reference') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "gateway_batch_undo",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE TRIGGER gateway_batch_undo AFTER UPDATE OF state ON gateway_batches BEGIN\n UPDATE gateway_batch_members SET active=0 WHERE workspace_id=OLD.workspace_id AND batch_id=OLD.id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(OLD.workspace_id,OLD.id||':undo','local-user','gateway_batch',OLD.id,'undo',NEW.undo_reason);\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=OLD.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "gateway_batch_undo_guard",
+      "tbl_name": "gateway_batches",
+      "sql": "CREATE TRIGGER gateway_batch_undo_guard BEFORE UPDATE OF state ON gateway_batches BEGIN\n SELECT CASE WHEN OLD.state<>'confirmed' OR NEW.state<>'reversed' OR length(trim(coalesce(NEW.undo_reason,'')))<3 THEN RAISE(ABORT,'invalid undo') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "gateway_payout_undo_guard",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER gateway_payout_undo_guard BEFORE UPDATE OF state ON reconciliation_links WHEN NEW.state='reversed' BEGIN\n SELECT CASE WHEN EXISTS(SELECT 1 FROM gateway_batches WHERE workspace_id=OLD.workspace_id AND payout_link_id=OLD.id AND state='confirmed') THEN RAISE(ABORT,'undo settlement batch first') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "mapping_insert_apply",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TRIGGER mapping_insert_apply AFTER INSERT ON document_mappings BEGIN\n UPDATE documents SET account_id=NEW.account_id,status='processing',revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "mapping_insert_guard",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TRIGGER mapping_insert_guard BEFORE INSERT ON document_mappings BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM documents d JOIN import_jobs j ON j.workspace_id=d.workspace_id AND j.document_id=d.id AND j.generation=1 JOIN raw_transactions r ON r.workspace_id=d.workspace_id AND r.document_id=d.id AND r.id=NEW.header_id WHERE d.workspace_id=NEW.workspace_id AND d.id=NEW.document_id AND d.sha256 IS NOT NULL AND d.revision=NEW.expected_revision AND d.status IN ('needs_mapping','processing','preview_ready') AND j.state='ready') THEN RAISE(ABORT,'stale mapping') END;\n SELECT CASE WHEN NEW.version<>1+coalesce((SELECT max(version) FROM document_mappings WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id),0) THEN RAISE(ABORT,'stale mapping version') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "mapping_ready_apply",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TRIGGER mapping_ready_apply AFTER UPDATE OF state ON document_mappings WHEN NEW.state='ready' BEGIN\n UPDATE documents SET status='preview_ready',revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "mapping_ready_guard",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TRIGGER mapping_ready_guard BEFORE UPDATE OF state ON document_mappings WHEN NEW.state='ready' BEGIN\n SELECT CASE WHEN OLD.state<>'normalizing' OR NEW.balance_status IS NULL OR NEW.version<>(SELECT max(version) FROM document_mappings WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id) OR (SELECT count(*) FROM normalized_rows WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND version=NEW.version)<>(SELECT count(*) FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND generation=1) THEN RAISE(ABORT,'normalization incomplete') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "normalize_insert_guard",
+      "tbl_name": "normalized_rows",
+      "sql": "CREATE TRIGGER normalize_insert_guard BEFORE INSERT ON normalized_rows BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM document_mappings m JOIN raw_transactions r ON r.workspace_id=m.workspace_id AND r.document_id=m.document_id AND r.id=NEW.raw_id WHERE m.workspace_id=NEW.workspace_id AND m.document_id=NEW.document_id AND m.version=NEW.version AND m.state='normalizing' AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=m.workspace_id AND document_id=m.document_id)) THEN RAISE(ABORT,'stale normalization') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "normalized_no_update",
+      "tbl_name": "normalized_rows",
+      "sql": "CREATE TRIGGER normalized_no_update BEFORE UPDATE ON normalized_rows BEGIN SELECT RAISE(ABORT,'immutable normalized snapshot'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "overlap_apply",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE TRIGGER overlap_apply AFTER INSERT ON overlap_decisions BEGIN\n INSERT INTO transaction_sources(workspace_id,raw_id,transaction_id,link_reason) SELECT NEW.workspace_id,NEW.raw_id,NEW.transaction_id,'reconciled duplicate' WHERE NEW.decision='duplicate';\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.id,'local-user','overlap',NEW.id,NEW.decision,NEW.reason,json_object('raw_id',NEW.raw_id,'transaction_id',NEW.transaction_id));\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id;\n UPDATE documents SET status=CASE WHEN NOT EXISTS(SELECT 1 FROM normalized_rows n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND (n.disposition='invalid' OR (n.disposition='candidate' AND NOT EXISTS(SELECT 1 FROM transaction_sources s WHERE s.workspace_id=n.workspace_id AND s.raw_id=n.raw_id)))) THEN 'committed' ELSE 'partially_committed' END,revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id AND NEW.decision='duplicate';\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "overlap_guard",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE TRIGGER overlap_guard BEFORE INSERT ON overlap_decisions BEGIN\n SELECT CASE WHEN NEW.state<>'confirmed' OR NOT EXISTS(\n SELECT 1 FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN documents d ON d.workspace_id=n.workspace_id AND d.id=n.document_id JOIN transactions t ON t.workspace_id=n.workspace_id AND t.id=NEW.transaction_id\n JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id\n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id AND n.disposition='candidate' AND m.state='ready' AND m.balance_status IN ('passed','unavailable') AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=n.workspace_id AND document_id=n.document_id) AND d.status IN ('preview_ready','partially_committed','committed') AND t.revision=NEW.transaction_revision AND t.account_id=m.account_id AND t.currency=a.currency AND t.amount_minor=n.amount_minor AND t.transaction_date BETWEEN date(n.transaction_date,'-3 days') AND date(n.transaction_date,'+3 days') AND t.review_status='approved' AND t.superseded_by IS NULL\n AND EXISTS(SELECT 1 FROM transaction_sources s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE s.workspace_id=t.workspace_id AND s.transaction_id=t.id AND r.document_id<>NEW.document_id)\n AND NOT EXISTS(SELECT 1 FROM transaction_sources WHERE workspace_id=n.workspace_id AND raw_id=n.raw_id)\n AND (NEW.decision='distinct' OR ((n.reference_number IS NULL OR t.reference_number IS NULL OR n.reference_number=t.reference_number) AND NOT EXISTS(SELECT 1 FROM transaction_sources s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE s.workspace_id=t.workspace_id AND s.transaction_id=t.id AND r.document_id=NEW.document_id)))\n ) THEN RAISE(ABORT,'invalid overlap decision') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "overlap_undo",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE TRIGGER overlap_undo AFTER UPDATE OF state ON overlap_decisions WHEN NEW.state='reversed' BEGIN\n DELETE FROM transaction_sources WHERE workspace_id=OLD.workspace_id AND raw_id=OLD.raw_id AND transaction_id=OLD.transaction_id AND link_reason='reconciled duplicate' AND OLD.decision='duplicate';\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(OLD.workspace_id,OLD.id||':undo','local-user','overlap',OLD.id,'undo',NEW.undo_reason);\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=OLD.workspace_id;\n UPDATE documents SET status=CASE WHEN EXISTS(SELECT 1 FROM transaction_sources s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE r.workspace_id=OLD.workspace_id AND r.document_id=OLD.document_id) THEN 'partially_committed' ELSE 'preview_ready' END,revision=revision+1 WHERE workspace_id=OLD.workspace_id AND id=OLD.document_id AND OLD.decision='duplicate';\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "overlap_undo_guard",
+      "tbl_name": "overlap_decisions",
+      "sql": "CREATE TRIGGER overlap_undo_guard BEFORE UPDATE OF state ON overlap_decisions BEGIN\n SELECT CASE WHEN OLD.state<>'confirmed' OR NEW.state<>'reversed' OR length(trim(coalesce(NEW.undo_reason,'')))<3 OR (OLD.decision='distinct' AND EXISTS(SELECT 1 FROM transaction_sources WHERE workspace_id=OLD.workspace_id AND raw_id=OLD.raw_id)) THEN RAISE(ABORT,'cannot undo overlap') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_budget_delete",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_budget_delete AFTER DELETE ON raw_transactions BEGIN\n UPDATE workspace_usage SET raw_rows=raw_rows-1,raw_bytes=raw_bytes-length(CAST(OLD.locator_key AS BLOB))-length(CAST(OLD.locator_json AS BLOB))-length(CAST(OLD.raw_json AS BLOB))-length(CAST(coalesce(OLD.reason,'') AS BLOB)) WHERE workspace_id=OLD.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_budget_guard",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_budget_guard BEFORE INSERT ON raw_transactions BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM workspace_usage u WHERE u.workspace_id=NEW.workspace_id AND u.raw_rows<50000 AND u.raw_bytes+length(CAST(NEW.locator_key AS BLOB))+length(CAST(NEW.locator_json AS BLOB))+length(CAST(NEW.raw_json AS BLOB))+length(CAST(coalesce(NEW.reason,'') AS BLOB))<=104857600) THEN RAISE(ABORT,'raw evidence budget exceeded') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_budget_insert",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_budget_insert AFTER INSERT ON raw_transactions BEGIN\n UPDATE workspace_usage SET raw_rows=raw_rows+1,raw_bytes=raw_bytes+length(CAST(NEW.locator_key AS BLOB))+length(CAST(NEW.locator_json AS BLOB))+length(CAST(NEW.raw_json AS BLOB))+length(CAST(coalesce(NEW.reason,'') AS BLOB)) WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_insert_verified",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_insert_verified BEFORE INSERT ON raw_transactions BEGIN\n  SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM documents WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id AND sha256 IS NOT NULL) THEN RAISE(ABORT,'source not verified') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_no_update",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_no_update BEFORE UPDATE ON raw_transactions BEGIN SELECT RAISE(ABORT,'immutable raw source'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "raw_stage_guard",
+      "tbl_name": "raw_transactions",
+      "sql": "CREATE TRIGGER raw_stage_guard BEFORE INSERT ON raw_transactions BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM import_jobs WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND generation=NEW.generation AND state='staging') THEN RAISE(ABORT,'staging closed') END;\n SELECT CASE WHEN (SELECT count(*) FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND generation=NEW.generation)>=10000 THEN RAISE(ABORT,'row limit') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reconciliation_apply",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER reconciliation_apply AFTER INSERT ON reconciliation_links BEGIN\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.id,'local-user','reconciliation',NEW.id,'confirm',NEW.reason,json_object('kind',NEW.kind,'left_id',NEW.left_id,'right_id',NEW.right_id,'allocated_minor',NEW.allocated_minor));\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reconciliation_guard",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER reconciliation_guard BEFORE INSERT ON reconciliation_links BEGIN\n SELECT CASE WHEN NEW.state<>'confirmed' OR NOT EXISTS(SELECT 1 FROM transactions l JOIN transactions r ON r.workspace_id=l.workspace_id AND r.id=NEW.right_id JOIN accounts a ON a.workspace_id=l.workspace_id AND a.id=l.account_id JOIN accounts b ON b.workspace_id=r.workspace_id AND b.id=r.account_id WHERE l.workspace_id=NEW.workspace_id AND l.id=NEW.left_id AND l.revision=NEW.left_revision AND r.revision=NEW.right_revision AND l.review_status='approved' AND r.review_status='approved' AND l.superseded_by IS NULL AND r.superseded_by IS NULL AND l.currency=r.currency AND l.amount_minor<0 AND r.amount_minor>0 AND (\n (NEW.kind='purchase_refund' AND l.type='purchase' AND r.type='purchase_refund' AND l.account_id=r.account_id AND r.transaction_date BETWEEN l.transaction_date AND date(l.transaction_date,'+90 days') AND NEW.allocated_minor<=-l.amount_minor AND NEW.allocated_minor<=r.amount_minor)\n OR (NEW.kind IN ('internal_transfer','card_payment','gateway_settlement') AND l.type=NEW.kind AND r.type=NEW.kind AND l.account_id<>r.account_id AND a.owner_confirmed=1 AND b.owner_confirmed=1 AND -l.amount_minor=r.amount_minor AND NEW.allocated_minor=r.amount_minor AND r.transaction_date BETWEEN date(l.transaction_date,'-5 days') AND date(l.transaction_date,'+5 days') AND (NEW.kind<>'card_payment' OR (a.type='bank' AND b.type='card')) AND (NEW.kind<>'internal_transfer' OR (a.type NOT IN ('card','gateway') AND b.type NOT IN ('card','gateway'))) AND (NEW.kind<>'gateway_settlement' OR (a.type='gateway' AND b.type='bank')))\n )) THEN RAISE(ABORT,'incompatible reconciliation evidence') END;\n SELECT CASE WHEN NEW.allocated_minor+coalesce((SELECT sum(allocated_minor) FROM reconciliation_links WHERE workspace_id=NEW.workspace_id AND state='confirmed' AND (left_id=NEW.left_id OR right_id=NEW.left_id)),0)>(SELECT abs(amount_minor) FROM transactions WHERE workspace_id=NEW.workspace_id AND id=NEW.left_id) OR NEW.allocated_minor+coalesce((SELECT sum(allocated_minor) FROM reconciliation_links WHERE workspace_id=NEW.workspace_id AND state='confirmed' AND (left_id=NEW.right_id OR right_id=NEW.right_id)),0)>(SELECT abs(amount_minor) FROM transactions WHERE workspace_id=NEW.workspace_id AND id=NEW.right_id) THEN RAISE(ABORT,'allocation exceeds remaining amount') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reconciliation_undo",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER reconciliation_undo AFTER UPDATE OF state ON reconciliation_links WHEN NEW.state='reversed' BEGIN\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(OLD.workspace_id,OLD.id||':undo','local-user','reconciliation',OLD.id,'undo',NEW.undo_reason);\n UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=OLD.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reconciliation_undo_guard",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER reconciliation_undo_guard BEFORE UPDATE OF state ON reconciliation_links BEGIN\n SELECT CASE WHEN OLD.state<>'confirmed' OR NEW.state<>'reversed' OR length(trim(coalesce(NEW.undo_reason,'')))<3 THEN RAISE(ABORT,'cannot undo link') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "refund_reversal_cap",
+      "tbl_name": "reconciliation_links",
+      "sql": "CREATE TRIGGER refund_reversal_cap BEFORE INSERT ON reconciliation_links WHEN NEW.kind='purchase_refund' BEGIN\n SELECT CASE WHEN NEW.allocated_minor+coalesce((SELECT sum(abs(v.amount_minor)) FROM reversal_decisions x JOIN transactions v ON v.workspace_id=x.workspace_id AND v.id=x.reversal_id WHERE x.workspace_id=NEW.workspace_id AND x.original_id=NEW.left_id AND x.state='confirmed'),0)+coalesce((SELECT sum(allocated_minor) FROM reconciliation_links WHERE workspace_id=NEW.workspace_id AND left_id=NEW.left_id AND state='confirmed' AND kind='purchase_refund'),0)>(SELECT abs(amount_minor) FROM transactions WHERE workspace_id=NEW.workspace_id AND id=NEW.left_id) THEN RAISE(ABORT,'refund plus reversal exceeds purchase') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "report_doc_delete",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER report_doc_delete AFTER DELETE ON documents BEGIN UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=OLD.workspace_id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "report_doc_insert",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER report_doc_insert AFTER INSERT ON documents BEGIN UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "report_doc_update",
+      "tbl_name": "documents",
+      "sql": "CREATE TRIGGER report_doc_update AFTER UPDATE ON documents BEGIN UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "reversal_apply",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE TRIGGER reversal_apply AFTER INSERT ON reversal_decisions BEGIN\n INSERT INTO ledger_approvals(workspace_id,document_id,version,raw_id,transaction_id,type,reason)\n SELECT NEW.workspace_id,NEW.document_id,NEW.version,NEW.raw_id,NEW.reversal_id,'reversal',NEW.reason\n WHERE NOT EXISTS(SELECT 1 FROM ledger_approvals WHERE workspace_id=NEW.workspace_id AND raw_id=NEW.raw_id);\n UPDATE transactions SET review_status='approved',revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.reversal_id AND review_status='pending';\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.id,'local-user','reversal',NEW.id,'confirm',NEW.reason,json_object('original_id',NEW.original_id,'reversal_id',NEW.reversal_id,'raw_id',NEW.raw_id));\n UPDATE documents SET status=CASE WHEN EXISTS(SELECT 1 FROM normalized_rows n LEFT JOIN transaction_sources s ON s.workspace_id=n.workspace_id AND s.raw_id=n.raw_id LEFT JOIN transactions t ON t.workspace_id=s.workspace_id AND t.id=s.transaction_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND (n.disposition='invalid' OR (n.disposition='candidate' AND (t.id IS NULL OR t.review_status<>'approved')))) THEN 'partially_committed' ELSE 'committed' END,revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reversal_guard",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE TRIGGER reversal_guard BEFORE INSERT ON reversal_decisions BEGIN\n SELECT CASE WHEN NEW.state<>'confirmed' OR NOT EXISTS(\n SELECT 1 FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id JOIN documents d ON d.workspace_id=n.workspace_id AND d.id=n.document_id JOIN transactions t ON t.workspace_id=n.workspace_id AND t.id=NEW.original_id\n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id AND n.disposition='candidate' AND m.state='ready' AND m.balance_status IN ('passed','unavailable') AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=n.workspace_id AND document_id=n.document_id) AND d.status IN ('preview_ready','partially_committed','committed') AND t.revision=NEW.original_revision AND t.review_status='approved' AND t.superseded_by IS NULL AND t.type IN ('purchase','fee','interest_charge','income','interest_income') AND t.account_id=m.account_id AND t.currency=a.currency AND ((t.amount_minor<0 AND n.amount_minor>0) OR (t.amount_minor>0 AND n.amount_minor<0)) AND n.transaction_date BETWEEN t.transaction_date AND date(t.transaction_date,'+90 days')\n AND abs(n.amount_minor)+coalesce((SELECT sum(abs(v.amount_minor)) FROM reversal_decisions x JOIN transactions v ON v.workspace_id=x.workspace_id AND v.id=x.reversal_id WHERE x.workspace_id=t.workspace_id AND x.original_id=t.id AND x.state='confirmed'),0)+coalesce((SELECT sum(l.allocated_minor) FROM reconciliation_links l WHERE l.workspace_id=t.workspace_id AND l.left_id=t.id AND l.kind='purchase_refund' AND l.state='confirmed'),0)<=abs(t.amount_minor)\n AND (NOT EXISTS(SELECT 1 FROM transaction_sources WHERE workspace_id=n.workspace_id AND raw_id=n.raw_id) OR EXISTS(SELECT 1 FROM ledger_approvals l JOIN transactions v ON v.workspace_id=l.workspace_id AND v.id=l.transaction_id WHERE l.workspace_id=n.workspace_id AND l.raw_id=n.raw_id AND l.version=n.version AND l.type='reversal' AND v.id=NEW.reversal_id AND v.review_status='pending'))\n ) THEN RAISE(ABORT,'invalid reversal evidence or excess allocation') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reversal_undo",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE TRIGGER reversal_undo AFTER UPDATE OF state ON reversal_decisions BEGIN\n UPDATE transactions SET review_status='pending',revision=revision+1 WHERE workspace_id=OLD.workspace_id AND id=OLD.reversal_id;\n UPDATE documents SET status='partially_committed',revision=revision+1 WHERE workspace_id=OLD.workspace_id AND id=OLD.document_id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(OLD.workspace_id,OLD.id||':undo','local-user','reversal',OLD.id,'undo',NEW.undo_reason);\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "reversal_undo_guard",
+      "tbl_name": "reversal_decisions",
+      "sql": "CREATE TRIGGER reversal_undo_guard BEFORE UPDATE OF state ON reversal_decisions BEGIN\n SELECT CASE WHEN OLD.state<>'confirmed' OR NEW.state<>'reversed' OR length(trim(coalesce(NEW.undo_reason,'')))<3 OR (SELECT count(*) FROM transaction_sources WHERE workspace_id=OLD.workspace_id AND transaction_id=OLD.reversal_id)<>1 THEN RAISE(ABORT,'cannot undo reversal with dependent sources') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "rule_cap",
+      "tbl_name": "classification_rules",
+      "sql": "CREATE TRIGGER rule_cap BEFORE INSERT ON classification_rules BEGIN\n SELECT CASE WHEN (SELECT count(*) FROM classification_rules WHERE workspace_id=NEW.workspace_id)>=100 THEN RAISE(ABORT,'rule limit') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "rule_version_disable",
+      "tbl_name": "classification_rules",
+      "sql": "CREATE TRIGGER rule_version_disable AFTER UPDATE OF enabled ON classification_rules WHEN NEW.enabled<>OLD.enabled BEGIN\n UPDATE classification_settings SET version=version+1 WHERE workspace_id=NEW.workspace_id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason) VALUES(NEW.workspace_id,NEW.id||':disabled','local-user','rule',NEW.id,'disable','User disabled rule');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "rule_version_insert",
+      "tbl_name": "classification_rules",
+      "sql": "CREATE TRIGGER rule_version_insert AFTER INSERT ON classification_rules BEGIN\n UPDATE classification_settings SET version=version+1 WHERE workspace_id=NEW.workspace_id;\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,after_json) VALUES(NEW.workspace_id,NEW.id||':rule','local-user','rule',NEW.id,'create',NEW.reason,json_object('pattern',NEW.pattern,'category_id',NEW.category_id,'merchant_name',NEW.merchant_name));\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "source_correction_apply",
+      "tbl_name": "source_corrections",
+      "sql": "CREATE TRIGGER source_correction_apply AFTER INSERT ON source_corrections BEGIN\n INSERT INTO transactions(workspace_id,id,account_id,transaction_date,description,effective_description,amount_minor,currency,type,payment_method,reference_number,review_status)\n SELECT NEW.workspace_id,NEW.transaction_id,m.account_id,NEW.corrected_date,coalesce(n.description,'Invalid source row (see original evidence)'),NEW.corrected_description,NEW.amount_minor,a.currency,NEW.type,'unknown',n.reference_number,'approved' FROM normalized_rows n JOIN raw_transactions r ON r.workspace_id=n.workspace_id AND r.id=n.raw_id JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id;\n INSERT INTO transaction_sources(workspace_id,raw_id,transaction_id,link_reason) VALUES(NEW.workspace_id,NEW.raw_id,NEW.transaction_id,'reviewed correction');\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,before_json,after_json)\n SELECT NEW.workspace_id,NEW.id,'local-user','transaction',NEW.transaction_id,'correct source and approve',NEW.reason,json_object('raw_id',NEW.raw_id,'disposition',n.disposition,'date',n.transaction_date,'amount_minor',n.amount_minor,'description',n.description),json_object('date',NEW.corrected_date,'amount_minor',NEW.amount_minor,'description',NEW.corrected_description,'type',NEW.type) FROM normalized_rows n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id;\n UPDATE documents SET status='committed',revision=revision+1 WHERE workspace_id=NEW.workspace_id AND id=NEW.document_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "source_correction_guard",
+      "tbl_name": "source_corrections",
+      "sql": "CREATE TRIGGER source_correction_guard BEFORE INSERT ON source_corrections BEGIN\n SELECT CASE WHEN NEW.type IN ('unknown','reversal') OR NOT EXISTS(SELECT 1 FROM normalized_rows n JOIN document_mappings m ON m.workspace_id=n.workspace_id AND m.document_id=n.document_id AND m.version=n.version JOIN documents d ON d.workspace_id=n.workspace_id AND d.id=n.document_id JOIN accounts a ON a.workspace_id=m.workspace_id AND a.id=m.account_id\n WHERE n.workspace_id=NEW.workspace_id AND n.document_id=NEW.document_id AND n.version=NEW.version AND n.raw_id=NEW.raw_id AND n.disposition IN ('invalid','candidate') AND m.state='ready' AND m.balance_status='unavailable' AND d.status IN ('preview_ready','partially_committed') AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=m.workspace_id AND document_id=m.document_id)\n AND NOT EXISTS(SELECT 1 FROM transaction_sources WHERE workspace_id=n.workspace_id AND raw_id=n.raw_id)\n AND NOT EXISTS(SELECT 1 FROM transactions t JOIN transaction_sources s ON s.workspace_id=t.workspace_id AND s.transaction_id=t.id JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id WHERE t.workspace_id=n.workspace_id AND t.account_id=m.account_id AND t.currency=a.currency AND t.amount_minor=NEW.amount_minor AND t.transaction_date BETWEEN date(NEW.corrected_date,'-3 days') AND date(NEW.corrected_date,'+3 days') AND t.superseded_by IS NULL AND r.document_id<>n.document_id)\n ) THEN RAISE(ABORT,'source correction blocked: balance, overlap or stale source') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "stage_complete_guard",
+      "tbl_name": "import_jobs",
+      "sql": "CREATE TRIGGER stage_complete_guard BEFORE UPDATE OF state,expected_rows ON import_jobs WHEN NEW.state='ready' BEGIN\n SELECT CASE WHEN NEW.expected_rows IS NULL OR NEW.expected_rows<1 OR NEW.expected_rows<>(SELECT count(*) FROM raw_transactions WHERE workspace_id=NEW.workspace_id AND document_id=NEW.document_id AND generation=NEW.generation) THEN RAISE(ABORT,'row count mismatch') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "transaction_correction_apply",
+      "tbl_name": "transaction_corrections",
+      "sql": "CREATE TRIGGER transaction_correction_apply AFTER INSERT ON transaction_corrections BEGIN\n INSERT INTO audit_events(workspace_id,id,actor,entity_type,entity_id,action,reason,before_json,after_json)\n SELECT NEW.workspace_id,NEW.id,'local-user','transaction',t.id,'correct',NEW.reason,json_object('date',t.transaction_date,'description',coalesce(t.effective_description,t.description),'amount_minor',t.amount_minor,'type',t.type,'payment_method',t.payment_method,'revision',t.revision),json_object('date',NEW.corrected_date,'description',NEW.corrected_description,'amount_minor',NEW.amount_minor,'type',NEW.type,'payment_method',NEW.payment_method,'revision',t.revision+1) FROM transactions t WHERE t.workspace_id=NEW.workspace_id AND t.id=NEW.transaction_id;\n UPDATE transactions SET transaction_date=NEW.corrected_date,effective_description=NEW.corrected_description,amount_minor=NEW.amount_minor,type=NEW.type,payment_method=NEW.payment_method,revision=revision+1,\n category_id=CASE WHEN type<>NEW.type THEN NULL ELSE category_id END,merchant_id=CASE WHEN type<>NEW.type THEN NULL ELSE merchant_id END\n WHERE workspace_id=NEW.workspace_id AND id=NEW.transaction_id;\n DELETE FROM classification_state WHERE workspace_id=NEW.workspace_id AND transaction_id=NEW.transaction_id AND EXISTS(SELECT 1 FROM audit_events a WHERE a.workspace_id=NEW.workspace_id AND a.id=NEW.id AND json_extract(a.before_json,'$.type')<>NEW.type);\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "transaction_correction_guard",
+      "tbl_name": "transaction_corrections",
+      "sql": "CREATE TRIGGER transaction_correction_guard BEFORE INSERT ON transaction_corrections BEGIN\n SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM transactions t WHERE t.workspace_id=NEW.workspace_id AND t.id=NEW.transaction_id AND t.revision=NEW.expected_revision AND t.review_status='approved' AND t.superseded_by IS NULL AND t.type<>'reversal' AND NEW.type NOT IN ('reversal','unknown')\n AND NOT EXISTS(SELECT 1 FROM reconciliation_links l WHERE l.workspace_id=t.workspace_id AND l.state='confirmed' AND (l.left_id=t.id OR l.right_id=t.id))\n AND NOT EXISTS(SELECT 1 FROM reversal_decisions r WHERE r.workspace_id=t.workspace_id AND r.state='confirmed' AND (r.original_id=t.id OR r.reversal_id=t.id))\n AND NOT EXISTS(SELECT 1 FROM overlap_decisions o WHERE o.workspace_id=t.workspace_id AND o.state='confirmed' AND o.transaction_id=t.id)\n AND NOT EXISTS(SELECT 1 FROM gateway_batch_members b WHERE b.workspace_id=t.workspace_id AND b.transaction_id=t.id AND b.active=1)\n AND (SELECT count(*) FROM transaction_sources s WHERE s.workspace_id=t.workspace_id AND s.transaction_id=t.id)=1\n AND ((NEW.amount_minor=t.amount_minor AND NEW.corrected_date=t.transaction_date) OR (\n NOT EXISTS(SELECT 1 FROM transaction_sources s JOIN raw_transactions r ON r.workspace_id=s.workspace_id AND r.id=s.raw_id JOIN document_mappings m ON m.workspace_id=r.workspace_id AND m.document_id=r.document_id WHERE s.workspace_id=t.workspace_id AND s.transaction_id=t.id AND m.version=(SELECT max(version) FROM document_mappings WHERE workspace_id=m.workspace_id AND document_id=m.document_id) AND m.balance_status IS NOT 'unavailable')\n AND NOT EXISTS(SELECT 1 FROM transactions other JOIN transaction_sources os ON os.workspace_id=other.workspace_id AND os.transaction_id=other.id JOIN raw_transactions rr ON rr.workspace_id=os.workspace_id AND rr.id=os.raw_id JOIN transaction_sources own ON own.workspace_id=t.workspace_id AND own.transaction_id=t.id JOIN raw_transactions sr ON sr.workspace_id=own.workspace_id AND sr.id=own.raw_id WHERE other.workspace_id=t.workspace_id AND other.id<>t.id AND other.account_id=t.account_id AND other.currency=t.currency AND other.amount_minor=NEW.amount_minor AND other.transaction_date BETWEEN date(NEW.corrected_date,'-3 days') AND date(NEW.corrected_date,'+3 days') AND other.superseded_by IS NULL AND rr.document_id<>sr.document_id)\n ))) THEN RAISE(ABORT,'correction blocked by stale revision, balance or reconciliation evidence') END;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "transactions_count_delete",
+      "tbl_name": "transactions",
+      "sql": "CREATE TRIGGER transactions_count_delete AFTER DELETE ON transactions BEGIN\n  UPDATE workspace_usage SET canonical_rows=canonical_rows-1,ledger_version=ledger_version+1 WHERE workspace_id=OLD.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "transactions_count_insert",
+      "tbl_name": "transactions",
+      "sql": "CREATE TRIGGER transactions_count_insert AFTER INSERT ON transactions BEGIN\n  UPDATE workspace_usage SET canonical_rows=canonical_rows+1,ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "transactions_identity",
+      "tbl_name": "transactions",
+      "sql": "CREATE TRIGGER transactions_identity BEFORE UPDATE OF workspace_id,id,description ON transactions\nWHEN NEW.workspace_id<>OLD.workspace_id OR NEW.id<>OLD.id OR NEW.description<>OLD.description BEGIN SELECT RAISE(ABORT,'immutable transaction source identity'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "transactions_version_update",
+      "tbl_name": "transactions",
+      "sql": "CREATE TRIGGER transactions_version_update AFTER UPDATE ON transactions BEGIN\n  UPDATE workspace_usage SET ledger_version=ledger_version+1 WHERE workspace_id=NEW.workspace_id;\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "verified_chunks_no_delete",
+      "tbl_name": "document_chunks",
+      "sql": "CREATE TRIGGER verified_chunks_no_delete BEFORE DELETE ON document_chunks\nWHEN EXISTS(SELECT 1 FROM documents WHERE workspace_id=OLD.workspace_id AND id=OLD.document_id AND sha256 IS NOT NULL)\n AND NOT EXISTS(SELECT 1 FROM document_discards WHERE workspace_id=OLD.workspace_id AND document_id=OLD.document_id)\nBEGIN SELECT RAISE(ABORT,'verified source deletion requires dedicated service'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "workspace_usage_init",
+      "tbl_name": "workspaces",
+      "sql": "CREATE TRIGGER workspace_usage_init AFTER INSERT ON workspaces BEGIN\n  INSERT INTO workspace_usage(workspace_id) VALUES(NEW.id);\nEND"
+    },
+    {
+      "type": "view",
+      "name": "ledger_metric_rows",
+      "tbl_name": "ledger_metric_rows",
+      "sql": "CREATE VIEW ledger_metric_rows AS\n SELECT t.*,CASE WHEN t.type IN ('purchase','fee','interest_charge','gateway_fee') THEN -t.amount_minor ELSE 0 END AS gross_expense_minor,\n CASE WHEN t.type='purchase_refund' THEN t.amount_minor ELSE 0 END AS refund_minor,\n CASE WHEN t.type='reversal' AND o.type IN ('purchase','fee','interest_charge') THEN t.amount_minor ELSE 0 END AS expense_reversal_minor,\n CASE WHEN t.type IN ('income','interest_income') THEN t.amount_minor WHEN t.type='reversal' AND o.type IN ('income','interest_income') THEN t.amount_minor ELSE 0 END AS income_minor,\n CASE WHEN t.type='reversal' AND o.type IN ('income','interest_income') THEN -t.amount_minor ELSE 0 END AS income_reversal_minor\n FROM transactions t LEFT JOIN reversal_decisions d ON d.workspace_id=t.workspace_id AND d.reversal_id=t.id AND d.state='confirmed' LEFT JOIN transactions o ON o.workspace_id=d.workspace_id AND o.id=d.original_id\n WHERE t.review_status='approved' AND t.superseded_by IS NULL AND (t.type<>'reversal' OR d.id IS NOT NULL)"
+    },
+    {
+      "type": "view",
+      "name": "reporting_allocations",
+      "tbl_name": "reporting_allocations",
+      "sql": "CREATE VIEW reporting_allocations AS\n -- Non-refunds: linked reversals inherit the original category and merchant.\n SELECT t.workspace_id,t.id,coalesce(CASE WHEN t.type='reversal' THEN o.category_id ELSE t.category_id END,'uncategorized') category_id,\n CASE WHEN t.type='reversal' THEN o.merchant_id ELSE t.merchant_id END merchant_id,\n t.gross_expense_minor gross,t.refund_minor refund,t.expense_reversal_minor reversal,t.income_minor income,\n CASE WHEN t.type IN ('gateway_sale','gateway_refund') THEN t.amount_minor ELSE 0 END merchant_income,\n CASE WHEN t.type='gateway_fee' THEN -t.amount_minor ELSE 0 END merchant_fee\n FROM ledger_metric_rows t LEFT JOIN reversal_decisions d ON d.workspace_id=t.workspace_id AND d.reversal_id=t.id AND d.state='confirmed' LEFT JOIN transactions o ON o.workspace_id=d.workspace_id AND o.id=d.original_id WHERE t.type<>'purchase_refund'\n UNION ALL\n SELECT t.workspace_id,t.id,coalesce(o.category_id,'uncategorized'),o.merchant_id,0,l.allocated_minor,0,0,0,0\n FROM ledger_metric_rows t JOIN reconciliation_links l ON l.workspace_id=t.workspace_id AND l.right_id=t.id AND l.state='confirmed' AND l.kind='purchase_refund' JOIN transactions o ON o.workspace_id=l.workspace_id AND o.id=l.left_id WHERE t.type='purchase_refund'\n UNION ALL\n SELECT t.workspace_id,t.id,coalesce(t.category_id,'uncategorized'),t.merchant_id,0,t.amount_minor-coalesce(sum(l.allocated_minor),0),0,0,0,0\n FROM ledger_metric_rows t LEFT JOIN reconciliation_links l ON l.workspace_id=t.workspace_id AND l.right_id=t.id AND l.kind='purchase_refund' AND l.state='confirmed' WHERE t.type='purchase_refund' GROUP BY t.workspace_id,t.id HAVING t.amount_minor>coalesce(sum(l.allocated_minor),0)"
+    }
+  ],
+  "tables": [
+    {
+      "name": "accounts",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "institution",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "masked_identifier",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "currency",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "owner_confirmed",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id",
+          "currency"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "currencies",
+          "from": [
+            "currency"
+          ],
+          "to": [
+            "code"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "audit_events",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "actor",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "entity_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "entity_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "action",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "before_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "after_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "normalized_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "archived",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "normalized_name"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "classification_commands",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "settings_version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "changes_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": []
+    },
+    {
+      "name": "classification_rules",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "pattern",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "mode",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "account_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "priority",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "category_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "merchant_name",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "enabled",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "categories",
+          "from": [
+            "workspace_id",
+            "category_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "accounts",
+          "from": [
+            "workspace_id",
+            "account_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "classification_settings",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id"
+        ],
+        [
+          "workspace_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "classification_state",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "source",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "transaction_id"
+        ],
+        [
+          "workspace_id",
+          "transaction_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "transaction_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "currencies",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "code",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "exponent",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "code"
+      ],
+      "uniqueKeys": [
+        [
+          "code"
+        ],
+        [
+          "code"
+        ]
+      ],
+      "foreignKeys": []
+    },
+    {
+      "name": "document_chunks",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "ordinal",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "bytes",
+          "type": "BLOB",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "sha256",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "document_id",
+        "ordinal"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id",
+          "ordinal"
+        ],
+        [
+          "workspace_id",
+          "document_id",
+          "ordinal"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "documents",
+          "from": [
+            "workspace_id",
+            "document_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "document_discards",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "expected_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "discarded_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "document_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id"
+        ],
+        [
+          "workspace_id",
+          "document_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "document_mappings",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "account_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "header_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "config_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "expected_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'normalizing'",
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "balance_status",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "balance_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "document_id",
+        "version"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id",
+          "version"
+        ],
+        [
+          "workspace_id",
+          "document_id",
+          "version"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "raw_transactions",
+          "from": [
+            "workspace_id",
+            "header_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "accounts",
+          "from": [
+            "workspace_id",
+            "account_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "documents",
+          "from": [
+            "workspace_id",
+            "document_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "documents",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "account_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "filename",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "mime",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "byte_size",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "expected_sha256",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "sha256",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'uploading'",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "expected_sha256"
+        ],
+        [
+          "workspace_id",
+          "sha256"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "accounts",
+          "from": [
+            "workspace_id",
+            "account_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "gateway_batch_members",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "batch_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "batch_id",
+        "transaction_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "batch_id",
+          "transaction_id"
+        ],
+        [
+          "workspace_id",
+          "batch_id",
+          "transaction_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "transaction_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "gateway_batches",
+          "from": [
+            "workspace_id",
+            "batch_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "gateway_batches",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "payout_link_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "component_ids",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'confirmed'",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "undo_reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "reconciliation_links",
+          "from": [
+            "workspace_id",
+            "payout_link_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "idempotency_requests",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "operation",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "key",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "payload_hash",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "response_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "operation",
+        "key"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "operation",
+          "key"
+        ],
+        [
+          "workspace_id",
+          "operation",
+          "key"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "import_jobs",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "generation",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "profile_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "profile_version",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "expected_rows",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "document_id",
+        "generation"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id",
+          "generation"
+        ],
+        [
+          "workspace_id",
+          "document_id",
+          "generation"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "parser_profiles",
+          "from": [
+            "workspace_id",
+            "profile_id",
+            "profile_version"
+          ],
+          "to": [
+            "workspace_id",
+            "id",
+            "version"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "documents",
+          "from": [
+            "workspace_id",
+            "document_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "ledger_approvals",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 4,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "raw_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "transaction_id"
+        ],
+        [
+          "workspace_id",
+          "raw_id"
+        ],
+        [
+          "workspace_id",
+          "raw_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "normalized_rows",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "merchants",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "normalized_rows",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 4
+        },
+        {
+          "cid": 4,
+          "name": "disposition",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "transaction_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "reference_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "balance_minor",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id",
+          "version",
+          "raw_id"
+        ],
+        [
+          "workspace_id",
+          "document_id",
+          "version",
+          "raw_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "raw_transactions",
+          "from": [
+            "workspace_id",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "document_mappings",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "version"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "version"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "overlap_decisions",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "transaction_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "decision",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'confirmed'",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "undo_reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "transaction_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "normalized_rows",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "parser_profiles",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        },
+        {
+          "cid": 3,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "mapping_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id",
+        "version"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id",
+          "version"
+        ],
+        [
+          "workspace_id",
+          "id",
+          "version"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "raw_transactions",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "generation",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "locator_key",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "locator_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "raw_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "disposition",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "document_id",
+          "generation",
+          "locator_key"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "import_jobs",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "generation"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "generation"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "reconciliation_links",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "left_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "right_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "left_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "right_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "allocated_minor",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'confirmed'",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "undo_reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "right_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "left_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "reversal_decisions",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "original_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "original_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "reversal_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'confirmed'",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "undo_reason",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "original_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "normalized_rows",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "source_corrections",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "document_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "corrected_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "corrected_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "raw_id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "normalized_rows",
+          "from": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "document_id",
+            "version",
+            "raw_id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "staged_transactions",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "candidate_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "issues_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "state",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'pending'",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "raw_id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "raw_transactions",
+          "from": [
+            "workspace_id",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "transaction_corrections",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "expected_revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "corrected_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "corrected_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "payment_method",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "transaction_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "transaction_sources",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "raw_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "link_reason",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "raw_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "raw_id"
+        ],
+        [
+          "workspace_id",
+          "raw_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "transaction_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "raw_transactions",
+          "from": [
+            "workspace_id",
+            "raw_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "account_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "transaction_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "posting_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "value_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "effective_description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "merchant_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "currency",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "category_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "payment_method",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "reference_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "review_status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "extraction_confidence",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "classification_confidence",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "superseded_by",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id",
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "transactions",
+          "from": [
+            "workspace_id",
+            "superseded_by"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "merchants",
+          "from": [
+            "workspace_id",
+            "merchant_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "categories",
+          "from": [
+            "workspace_id",
+            "category_id"
+          ],
+          "to": [
+            "workspace_id",
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": true,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "accounts",
+          "from": [
+            "workspace_id",
+            "account_id",
+            "currency"
+          ],
+          "to": [
+            "workspace_id",
+            "id",
+            "currency"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        },
+        {
+          "parent": "currencies",
+          "from": [
+            "currency"
+          ],
+          "to": [
+            "code"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    },
+    {
+      "name": "workspace_usage",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "workspace_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "source_bytes",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "canonical_rows",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "ledger_version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "raw_rows",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "raw_bytes",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "workspace_id"
+      ],
+      "uniqueKeys": [
+        [
+          "workspace_id"
+        ],
+        [
+          "workspace_id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "workspaces",
+          "from": [
+            "workspace_id"
+          ],
+          "to": [
+            "id"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": true,
+          "optional": false,
+          "atMostOneChild": true
+        }
+      ]
+    },
+    {
+      "name": "workspaces",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "reporting_currency",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "uniqueKeys": [
+        [
+          "id"
+        ],
+        [
+          "id"
+        ]
+      ],
+      "foreignKeys": [
+        {
+          "parent": "currencies",
+          "from": [
+            "reporting_currency"
+          ],
+          "to": [
+            "code"
+          ],
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "identifying": false,
+          "optional": false,
+          "atMostOneChild": false
+        }
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "parent": "currencies",
+      "from": [
+        "currency"
+      ],
+      "to": [
+        "code"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "accounts"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "accounts"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "audit_events"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "categories"
+    },
+    {
+      "parent": "categories",
+      "from": [
+        "workspace_id",
+        "category_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "classification_rules"
+    },
+    {
+      "parent": "accounts",
+      "from": [
+        "workspace_id",
+        "account_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "classification_rules"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "classification_settings"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "classification_state"
+    },
+    {
+      "parent": "documents",
+      "from": [
+        "workspace_id",
+        "document_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "document_chunks"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "document_discards"
+    },
+    {
+      "parent": "raw_transactions",
+      "from": [
+        "workspace_id",
+        "header_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "document_mappings"
+    },
+    {
+      "parent": "accounts",
+      "from": [
+        "workspace_id",
+        "account_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "document_mappings"
+    },
+    {
+      "parent": "documents",
+      "from": [
+        "workspace_id",
+        "document_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "document_mappings"
+    },
+    {
+      "parent": "accounts",
+      "from": [
+        "workspace_id",
+        "account_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "documents"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "documents"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "gateway_batch_members"
+    },
+    {
+      "parent": "gateway_batches",
+      "from": [
+        "workspace_id",
+        "batch_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "gateway_batch_members"
+    },
+    {
+      "parent": "reconciliation_links",
+      "from": [
+        "workspace_id",
+        "payout_link_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "gateway_batches"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "idempotency_requests"
+    },
+    {
+      "parent": "parser_profiles",
+      "from": [
+        "workspace_id",
+        "profile_id",
+        "profile_version"
+      ],
+      "to": [
+        "workspace_id",
+        "id",
+        "version"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "import_jobs"
+    },
+    {
+      "parent": "documents",
+      "from": [
+        "workspace_id",
+        "document_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "import_jobs"
+    },
+    {
+      "parent": "normalized_rows",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "ledger_approvals"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "merchants"
+    },
+    {
+      "parent": "raw_transactions",
+      "from": [
+        "workspace_id",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "normalized_rows"
+    },
+    {
+      "parent": "document_mappings",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "version"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "version"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "normalized_rows"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "overlap_decisions"
+    },
+    {
+      "parent": "normalized_rows",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "overlap_decisions"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "parser_profiles"
+    },
+    {
+      "parent": "import_jobs",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "generation"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "generation"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "raw_transactions"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "right_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "reconciliation_links"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "left_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "reconciliation_links"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "original_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "reversal_decisions"
+    },
+    {
+      "parent": "normalized_rows",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "reversal_decisions"
+    },
+    {
+      "parent": "normalized_rows",
+      "from": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "document_id",
+        "version",
+        "raw_id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "source_corrections"
+    },
+    {
+      "parent": "raw_transactions",
+      "from": [
+        "workspace_id",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "staged_transactions"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "transaction_corrections"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "transaction_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "transaction_sources"
+    },
+    {
+      "parent": "raw_transactions",
+      "from": [
+        "workspace_id",
+        "raw_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "transaction_sources"
+    },
+    {
+      "parent": "transactions",
+      "from": [
+        "workspace_id",
+        "superseded_by"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "transactions"
+    },
+    {
+      "parent": "merchants",
+      "from": [
+        "workspace_id",
+        "merchant_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "transactions"
+    },
+    {
+      "parent": "categories",
+      "from": [
+        "workspace_id",
+        "category_id"
+      ],
+      "to": [
+        "workspace_id",
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": true,
+      "atMostOneChild": false,
+      "child": "transactions"
+    },
+    {
+      "parent": "accounts",
+      "from": [
+        "workspace_id",
+        "account_id",
+        "currency"
+      ],
+      "to": [
+        "workspace_id",
+        "id",
+        "currency"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "transactions"
+    },
+    {
+      "parent": "currencies",
+      "from": [
+        "currency"
+      ],
+      "to": [
+        "code"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "transactions"
+    },
+    {
+      "parent": "workspaces",
+      "from": [
+        "workspace_id"
+      ],
+      "to": [
+        "id"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": true,
+      "optional": false,
+      "atMostOneChild": true,
+      "child": "workspace_usage"
+    },
+    {
+      "parent": "currencies",
+      "from": [
+        "reporting_currency"
+      ],
+      "to": [
+        "code"
+      ],
+      "onDelete": "NO ACTION",
+      "onUpdate": "NO ACTION",
+      "identifying": false,
+      "optional": false,
+      "atMostOneChild": false,
+      "child": "workspaces"
+    }
+  ],
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "foreignKeyCheck": [],
+  "checks": []
+}

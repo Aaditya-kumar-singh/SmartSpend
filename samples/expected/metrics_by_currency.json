@@ -1,0 +1,30 @@
+{
+  "INR": {
+    "canonical": 179,
+    "approved": 178,
+    "pending": 1,
+    "gross": "5933376",
+    "refunds": "200000",
+    "reversals": "12300",
+    "netExpense": "5721076",
+    "income": "6000000",
+    "merchantIncome": "900000",
+    "merchantFees": "20000",
+    "cashOutflow": "40000",
+    "pendingAbs": "43210"
+  },
+  "USD": {
+    "canonical": 40,
+    "approved": 40,
+    "pending": 0,
+    "gross": "798560",
+    "refunds": "0",
+    "reversals": "0",
+    "netExpense": "798560",
+    "income": "2000000",
+    "merchantIncome": "0",
+    "merchantFees": "0",
+    "cashOutflow": "0",
+    "pendingAbs": "0"
+  }
+}

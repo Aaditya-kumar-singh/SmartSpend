@@ -1,0 +1,18 @@
+import {describe,it,expect} from "vitest";
+import {suggest,normalizeText,type Rule,type ClassInput} from "../../shared/classification";
+const active=new Set(["food","groceries","travel","subscriptions","charges","income","cash","transfers","uncategorized","health","entertainment","shopping","custom"]);
+const row=(description:string,type="purchase",account_id="a"):ClassInput=>({description,type,account_id,account_type:"bank",payment_method:"unknown"});
+const rule=(overrides:Partial<Rule>={}):Rule=>({id:"r1",pattern:"swiggy",mode:"contains",account_id:null,type:"purchase",priority:50,category_id:"custom",merchant_name:"Swiggy",enabled:1,...overrides});
+describe("deterministic categorization",()=>{
+ it.each([["UPI-SWIGGY ORDER 01","food","Swiggy"],["UPI/SWIGGY INSTAMART","groceries","Swiggy Instamart"],["NETFLIX MONTHLY","subscriptions","Netflix"],["POS INDIAN OIL","travel","Indian Oil"],["IRCTC TICKET","travel","IRCTC"],["UBER EATS","food","Uber Eats"],["UBER TRIP","travel","Uber"]])("classifies %s", (text,categoryId,merchant)=>expect(suggest(row(text),[],active)).toMatchObject({categoryId,merchant,review:false}));
+ it.each(["AMAZON PAY WALLET TOPUP","UPI/AMAZON PAY/9831","UPI 4815162342","PAYTM WALLET","SUPERUBER","UBER","SWIGGY","ZOMATO NETFLIX","ZOMATO SWIGGY ORDER"])("abstains on %s",text=>expect(suggest(row(text),[],active)).toMatchObject({categoryId:"uncategorized",review:true}));
+ it("suggests Shopping for the assignment example without treating a payment intermediary as confirmed",()=>expect(suggest(row("AMAZON PAY"),[],active)).toMatchObject({categoryId:"shopping",merchant:null,review:true}));
+ it("classifies the assignment card payment only after economic type confirmation",()=>expect(suggest(row("HDFC CREDIT CARD PAYMENT","card_payment"),[],active)).toMatchObject({categoryId:"transfers",review:false}));
+ it("does not infer economic meaning from merchant",()=>expect(suggest(row("SWIGGY ORDER","card_payment"),[],active)).toMatchObject({categoryId:"transfers"}));
+ it("scopes rules to account and type",()=>{const r=rule({account_id:"b"});expect(suggest(row("SWIGGY ORDER"),[r],active).categoryId).toBe("food");expect(suggest(row("SWIGGY ORDER","purchase","b"),[r],active).categoryId).toBe("custom");expect(suggest(row("SWIGGY ORDER","purchase_refund","b"),[r],active).categoryId).toBe("food")});
+ it("higher priority wins and equal conflicts abstain",()=>{expect(suggest(row("SWIGGY ORDER"),[rule(),rule({id:"r2",priority:60,category_id:"food"})],active).categoryId).toBe("food");expect(suggest(row("SWIGGY ORDER"),[rule(),rule({id:"r2",category_id:"food"})],active).review).toBe(true)});
+ it("ignores disabled and archived targets",()=>expect(suggest(row("SWIGGY ORDER"),[rule({enabled:0}),rule({category_id:"archived"})],active).categoryId).toBe("food"));
+ it("normalizes alias to canonical merchant",()=>expect(suggest(row("UPI-SWG-ORDER"),[rule({pattern:"swg order",category_id:null,merchant_name:"Swiggy Order"})],active)).toMatchObject({categoryId:"food",merchant:"Swiggy Order",source:"alias"}));
+ it("supports exact normalized matching and word boundaries",()=>{expect(normalizeText("UPI/ＳＷＧ  - ORDER")).toBe("upi swg order");expect(suggest(row("UPI SWG ORDER"),[rule({mode:"exact",pattern:"upi swg order"})],active).categoryId).toBe("custom");expect(suggest(row("UPI SWG ORDER 3"),[rule({mode:"exact",pattern:"upi swg order"})],active).review).toBe(true)});
+ it("preserves known payment method and detects explicit UPI",()=>{expect(suggest(row("UPI SWIGGY ORDER"),[],active).paymentMethod).toBe("UPI");expect(suggest({...row("UPI SWIGGY ORDER"),payment_method:"Card"},[],active).paymentMethod).toBe("Card")});
+});

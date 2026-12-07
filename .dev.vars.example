@@ -1,0 +1,2 @@
+# Copy to .dev.vars only for local development. Never deploy this file.
+APP_MODE=local

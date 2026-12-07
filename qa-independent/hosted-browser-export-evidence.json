@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "INR dashboard scope",
+      "pass": true
+    },
+    {
+      "name": "INR real browser csv download",
+      "pass": true
+    },
+    {
+      "name": "INR real browser xlsx download",
+      "pass": true
+    },
+    {
+      "name": "USD dashboard scope",
+      "pass": true
+    },
+    {
+      "name": "USD real browser csv download",
+      "pass": true
+    },
+    {
+      "name": "USD real browser xlsx download",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 6,
+  "total": 6,
+  "scope": "Real hosted separate synthetic worker, Chrome download events, CSV and XLSX parsed independently; no write requests allowed"
+}

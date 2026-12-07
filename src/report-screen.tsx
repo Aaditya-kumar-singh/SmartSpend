@@ -1,0 +1,91 @@
+import {useEffect,useLayoutEffect,useState,useRef} from "react";
+import type {ExportRow} from "../shared/export";
+import {TransactionEditor} from "./review-screen";
+import {transactionTypeSchema} from "../shared/contracts";
+type Metrics={count:number;gross:string;refunds:string;reversals:string;netExpense:string;income:string;merchantIncome:string;merchantFees:string;cashOutflow:string;surplus:string};
+type Group=Metrics&{key?:string;label:string};
+type Summary={version:number;currency:string;summary:Metrics&{neutral_legs:number;first_date:string|null;last_date:string|null};breakdown:Group[];months:Group[];breakdownTruncated:boolean;monthsTruncated:boolean;review:{pending:number;pendingValue:string;invalid:number;unprocessedDocuments:number;scope:string}};
+type Tx=ExportRow&Metrics;
+type Page={version:number;rows:Tx[];next:number|null};
+type Options={accounts:{id:string;name:string;masked_identifier:string|null;currency:string;type:string}[];categories:{id:string;name:string;archived:number}[];payments:string[];currencies:string[]};
+type Filter={currency:string;from:string;to:string;account:string;category:string;type:string;payment:string;q:string;dimension:string};
+const defaultFilter:Filter={currency:"INR",from:"",to:"",account:"",category:"",type:"",payment:"",q:"",dimension:"category"};
+const fmt=(currency:string,v:string)=>{const [whole,fraction]=v.split(".");return currency+" "+whole!.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction===undefined?"":"."+fraction)};
+async function api<T>(path:string,signal?:AbortSignal):Promise<T>{const r=await fetch("/api/v1/analytics"+path,{signal,cache:"no-store"});if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string};throw Error(e.code==="STALE_SNAPSHOT"?"Ledger changed. Refresh the report before continuing.":e.code??"Report unavailable")}return r.json()}
+function params(f:Filter,extra:Record<string,string>={}){return new URLSearchParams(Object.entries({...f,...extra}).filter(([,v])=>v!=="")).toString()}
+function validatePage(p:Page,version:number,currency:string,at:number,count:number){
+ if(p.version!==version)throw Error("Ledger changed. Refresh the report before continuing.");
+ if(!Number.isSafeInteger(at)||at<0||at>count||!Number.isSafeInteger(count)||count<0||count>10000||!Array.isArray(p.rows)||p.rows.length>50||at+p.rows.length>count)throw Error("Invalid report page");
+ if(new Set(p.rows.map(r=>r.id)).size!==p.rows.length||p.rows.some(r=>!r.id||r.currency!==currency))throw Error("Invalid report rows");
+ if(p.next===null){if(at+p.rows.length!==count)throw Error("Snapshot row count mismatch")}
+ else if(!Number.isSafeInteger(p.next)||p.next<=at||p.next!==at+p.rows.length||p.next>=count||p.rows.length!==50)throw Error("Invalid report page cursor");
+}
+function Breakdown({rows,currency,monthly=false}:{rows:Group[];currency:string;monthly?:boolean}){
+ const max=Math.max(1,...rows.flatMap(r=>monthly?[Math.abs(Number(r.income)),Math.abs(Number(r.netExpense))]:[Math.abs(Number(r.netExpense))]));
+ if(!rows.length)return <p className="empty">No approved transactions in this scope.</p>;
+ return <><div className="report-bars" aria-hidden="true">{rows.slice(0,monthly?12:8).map((r,i)=><div className="bar-row" key={r.key??r.label+i}><div className="bar-label"><span>{r.label}</span><strong>{fmt(currency,r.netExpense)}</strong></div><div className="bar-track"><span className={Number(r.netExpense)<0?"negative":"expense"} style={{width:Math.abs(Number(r.netExpense))/max*100+"%"}}/></div>{monthly&&<div className="bar-track"><span className={Number(r.income)<0?"negative":"income"} style={{width:Math.abs(Number(r.income))/max*100+"%"}}/></div>}</div>)}</div><details className="chart-data"><summary>View exact data ({rows.length} groups)</summary><div className="table-scroll" role="region" aria-label="Chart exact values" tabIndex={0}><table><thead><tr><th>Group</th><th>Net expenses</th><th>Net income</th><th>Transactions</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.key??r.label+i}><td>{r.label}</td><td>{fmt(currency,r.netExpense)}</td><td>{fmt(currency,r.income)}</td><td>{r.count}</td></tr>)}</tbody></table></div></details></>;
+}
+export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"transactions"|"accounts";refreshKey:number}){
+ const [options,setOptions]=useState<Options|null>(null),[draft,setDraft]=useState<Filter>(defaultFilter),[filter,setFilter]=useState<Filter>(defaultFilter),[summary,setSummary]=useState<Summary|null>(null),[page,setPage]=useState<Page|null>(null),[offset,setOffset]=useState(0),[error,setError]=useState(""),[loading,setLoading]=useState(true),[exporting,setExporting]=useState(""),[refresh,setRefresh]=useState(0);
+ const abort=useRef<AbortController|null>(null),pageRequest=useRef<AbortController|null>(null);
+ useLayoutEffect(()=>()=>{pageRequest.current?.abort();abort.current?.abort()},[filter,refresh,refreshKey,view]);
+ useEffect(()=>{const a=new AbortController();setLoading(true);setError("");setSummary(null);setPage(null);setOffset(0);
+  void (async()=>{try{if(view==="accounts"){const o=await api<Options>("/options",a.signal);if(!a.signal.aborted)setOptions(o);return}const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);setOptions(o);setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
+ },[filter,refresh,refreshKey,view]);
+
+ const change=(k:keyof Filter,v:string)=>setDraft(old=>({...old,[k]:v,...(k==="currency"?{account:""}:{})}));
+ const apply=()=>{setFilter({...draft});setOffset(0)};
+ async function go(at:number){
+  if(!summary)return;pageRequest.current?.abort();const controller=new AbortController();pageRequest.current=controller;setError("");
+  try{const p=await api<Page>("/transactions?"+params(filter,{offset:String(at),version:String(summary.version)}),controller.signal);
+   if(controller.signal.aborted||pageRequest.current!==controller)return;
+   validatePage(p,summary.version,filter.currency,at,summary.summary.count);setPage(p);setOffset(at)
+  }catch(e){if(!controller.signal.aborted&&pageRequest.current===controller)setError((e as Error).message)}
+  finally{if(pageRequest.current===controller)pageRequest.current=null}
+ }
+ async function download(format:"csv"|"xlsx"){
+  if(!summary||exporting||abort.current)return;const controller=new AbortController();abort.current=controller;setExporting("Collecting report…");setError("");
+  try{let at=0;const rows:ExportRow[]=[],seen=new Set<string>();while(true){const p=await api<Page>("/transactions?"+params(filter,{offset:String(at),version:String(summary.version)}),controller.signal);if(controller.signal.aborted)return;validatePage(p,summary.version,filter.currency,at,summary.summary.count);for(const row of p.rows){if(seen.has(row.id))throw Error("Duplicate report transaction");seen.add(row.id);rows.push(row)}if(rows.length>10000)throw Error("Export exceeds limit");setExporting("Preparing "+rows.length+" transactions…");if(p.next===null)break;at=p.next}
+   if(rows.length!==summary.summary.count)throw Error("Snapshot row count mismatch");
+   const bytes=await new Promise<ArrayBuffer>((resolve,reject)=>{
+    if(controller.signal.aborted){reject(Error("Export cancelled"));return}
+    const w=new Worker(new URL("./export.worker.ts",import.meta.url),{type:"module"});
+    const cleanup=()=>{controller.signal.removeEventListener("abort",stop);w.terminate()};
+    const stop=()=>{cleanup();reject(Error("Export cancelled"))};
+    controller.signal.addEventListener("abort",stop,{once:true});
+    w.onmessage=e=>{cleanup();e.data.error?reject(Error(e.data.error)):resolve(e.data.bytes)};
+    w.onerror=()=>{cleanup();reject(Error("Export worker failed"))};
+    try{w.postMessage({rows,version:summary.version,format,scope:params(filter)})}catch(e){cleanup();reject(e)}
+   });
+   if(controller.signal.aborted)return;
+   const url=URL.createObjectURL(new Blob([bytes],{type:format==="csv"?"text/csv;charset=utf-8":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=url;a.download="smartspend-"+filter.currency+"-v"+summary.version+"."+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }catch(e){if(!controller.signal.aborted)setError((e as Error).message)}finally{if(abort.current===controller){abort.current=null;setExporting("")}}
+ }
+ const s=summary?.summary;
+ return <section aria-label={view==="transactions"?"Transaction tracker":view==="accounts"?"Account overview":"Financial report"} className="report-screen">
+ {view==="accounts"?<div className="panel"><h2>Accounts</h2><p className="muted">Account identity and currency. Statement coverage does not imply a current balance.</p>{options?.accounts.map(a=><div className="document-row" key={a.id}><div className="document-name"><strong>{a.name}</strong><span className="muted">{a.type} · {a.currency}{a.masked_identifier?" · •••• "+a.masked_identifier.slice(-4):""}</span></div><a className="secondary" href="#documents">Import statement</a></div>)}{!options?.accounts.length&&<p className="empty">Create an account during document mapping.</p>}</div>:<>
+ <form className="filter-bar" onSubmit={e=>{e.preventDefault();apply()}}>
+ <label>Currency<select value={draft.currency} onChange={e=>change("currency",e.target.value)}>{(options?.currencies??["INR"]).map(c=><option key={c}>{c}</option>)}</select></label>
+ <label>From<input type="date" value={draft.from} onChange={e=>change("from",e.target.value)}/></label><label>To<input type="date" value={draft.to} onChange={e=>change("to",e.target.value)}/></label>
+ <label>Account<select value={draft.account} onChange={e=>change("account",e.target.value)}><option value="">All accounts</option>{options?.accounts.filter(a=>a.currency===draft.currency).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+ <label>Category<select value={draft.category} onChange={e=>change("category",e.target.value)}><option value="">All categories</option>{options?.categories.map(c=><option key={c.id} value={c.id}>{c.name}{c.archived?" (archived)":""}</option>)}</select></label>
+ <label>Type<select value={draft.type} onChange={e=>change("type",e.target.value)}><option value="">All types</option>{transactionTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
+ <label>Payment<select value={draft.payment} onChange={e=>change("payment",e.target.value)}><option value="">All methods</option>{options?.payments.map(p=><option key={p}>{p}</option>)}</select></label>
+ <label>Search<input type="search" value={draft.q} maxLength={120} placeholder="Merchant or narration" onChange={e=>change("q",e.target.value)}/></label>
+ <div className="filter-actions"><button className="primary">Apply filters</button><button type="button" className="secondary" onClick={()=>{setDraft(defaultFilter);setFilter({...defaultFilter})}}>Reset</button></div></form>
+ {error&&<div role="alert" className="report-error">{error} <button className="secondary" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>}
+ {loading&&<p role="status">Loading financial report…</p>}
+ {summary&&s&&<>
+ <div className="scope-line"><span>Approved ledger · {summary.currency} · {s.first_date??"No dates"} to {s.last_date??"—"} · v{summary.version}</span><button className="secondary" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
+ {view!=="transactions"&&<><div className="metric-grid">
+ {([["Net income",s.income],["Net expenses",s.netExpense],["Income less expenses",s.surplus],["Approved transactions",String(s.count)]] as const).map(([label,value],i)=><div className="metric" key={label}><span>{label}</span><strong>{i===3?value:fmt(summary.currency,value)}</strong><small>{i===0?"After linked income reversals":i===1?"After refunds and reversals":i===2?"Not a bank balance":"Canonical records in scope"}</small></div>)}</div>
+ <div className="report-grid"><div className="panel"><div className="report-heading"><h2>Monthly activity</h2><span className="muted">Expenses / income</span></div><div className="legend"><span>Expenses</span><span>Income</span><span>Negative adjustments</span></div><Breakdown rows={summary.months.slice(-12)} currency={summary.currency} monthly/>{summary.monthsTruncated&&<p className="muted">Monthly history capped at 120 groups.</p>}</div>
+ <div className="panel"><div className="report-heading"><h2>Expense breakdown</h2><select aria-label="Breakdown dimension" value={filter.dimension} onChange={e=>{const dimension=e.target.value;setDraft(old=>({...old,dimension}));setFilter(old=>({...old,dimension}))}}>{["category","merchant","account","payment","month"].map(v=><option key={v}>{v}</option>)}</select></div><Breakdown rows={summary.breakdown} currency={summary.currency}/>{summary.breakdownTruncated&&<p>Only the first 100 groups are shown. Narrow the filters for full detail.</p>}</div></div>
+ <div className="report-grid"><div className="panel"><h2>Explain my total</h2><dl className="metric-detail"><dt>Gross expenses (includes gateway fees)</dt><dd>{fmt(summary.currency,s.gross)}</dd><dt>Less refunds</dt><dd>{fmt(summary.currency,s.refunds)}</dd><dt>Less expense reversals</dt><dd>{fmt(summary.currency,s.reversals)}</dd><dt>Net expenses</dt><dd>{fmt(summary.currency,s.netExpense)}</dd><dt>Unallocated cash withdrawals (separate)</dt><dd>{fmt(summary.currency,s.cashOutflow)}</dd><dt>Neutral transfer/payment legs</dt><dd>{s.neutral_legs}</dd><dt>Merchant net income (separate)</dt><dd>{fmt(summary.currency,s.merchantIncome)}</dd><dt>Merchant fees (already in gross)</dt><dd>{fmt(summary.currency,s.merchantFees)}</dd></dl><p className="muted">Refund and reversal allocations inherit original categories. Category filters select allocated contributions, not duplicated whole transactions.</p></div><div className="panel"><h2>Needs review</h2><dl className="metric-detail"><dt>Pending normalized source rows</dt><dd>{summary.review.pending}</dd><dt>Absolute pending amount</dt><dd>{fmt(summary.currency,summary.review.pendingValue)}</dd><dt>Invalid / unknown amount rows</dt><dd>{summary.review.invalid}</dd><dt>Unprocessed documents</dt><dd>{summary.review.unprocessedDocuments}</dd></dl><p className="muted">{summary.review.scope}. Pending rows are not included in approved totals.</p><a href="#review" className="secondary">Review statements</a></div></div></>}
+ <div className="panel tracker-panel"><div className="report-heading"><h2>{view==="transactions"?"Transactions":"Contributing transactions"}</h2><div className="document-actions"><button className="secondary" disabled={!!exporting} onClick={()=>void download("csv")}>Export CSV</button><button className="secondary" disabled={!!exporting} onClick={()=>void download("xlsx")}>Export Excel</button></div></div>{exporting&&<p role="status">{exporting} <button className="secondary" onClick={()=>abort.current?.abort()}>Cancel export</button></p>}
+ <p className="muted">Signed account amount is the whole transaction. Scoped net expenses and income reflect the current filters. Edit categories in <a href="#rules">Rules & categories</a>.</p>
+ <div className="table-scroll tracker-table" tabIndex={0} role="region" aria-label="Transaction evidence table"><table><thead><tr><th>Date / description</th><th>Merchant / category</th><th>Account / type</th><th>Signed amount</th><th>Scoped net expense</th><th>Scoped income</th><th>Evidence</th></tr></thead><tbody>{page?.rows.map(r=><tr key={r.id}><td><span className="muted">{r.transaction_date}</span><br/>{r.effective_description??r.description}</td><td>{r.merchants}<br/><span className="muted">{r.categories}</span></td><td>{r.account_name}<br/><span className="muted">{r.type.replaceAll("_"," ")} · {r.payment_method}</span></td><td className="money">{fmt(r.currency,r.amount)}</td><td className="money">{fmt(r.currency,r.netExpense)}</td><td className="money">{fmt(r.currency,r.income)}</td><td><details><summary>{r.source_count} sources</summary>{r.sources.map((x,i)=><p key={i}>{JSON.stringify(x)}</p>)}{r.source_count>20&&<p>First 20 sources shown.</p>}</details>{view==="transactions"&&<TransactionEditor id={r.id} onChange={()=>setRefresh(n=>n+1)}/>}</td></tr>)}</tbody></table></div>{!page?.rows.length&&<p className="empty">No approved transactions match these filters. <a href="#documents">Import a statement</a>.</p>}
+ <div className="scope-line"><span>{s.count?offset+1:0}–{offset+(page?.rows.length??0)} of {s.count}</span><div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void go(Math.max(0,offset-50))}>Previous page</button>}{page?.next!=null&&<button className="secondary" onClick={()=>void go(page.next!)}>Next page</button>}</div></div></div>
+ </>}</>}
+ </section>;
+}

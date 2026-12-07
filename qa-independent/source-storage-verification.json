@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "name": "All 13 migrations ready and exact storage usage reported",
+      "pass": true
+    },
+    {
+      "name": "Reject CSV out of file",
+      "pass": true
+    },
+    {
+      "name": "Reject CSV reversed",
+      "pass": true
+    },
+    {
+      "name": "Reject CSV zero length",
+      "pass": true
+    },
+    {
+      "name": "Reject CSV too many records",
+      "pass": true
+    },
+    {
+      "name": "Mixed invalid batch and duplicate locators rejected atomically",
+      "pass": true
+    },
+    {
+      "name": "Real Unicode, BOM and multiline CSV accepted; replay does not charge quota",
+      "pass": true
+    },
+    {
+      "name": "xls format row upper bound and actual parser evidence",
+      "pass": true
+    },
+    {
+      "name": "xlsx format row upper bound and actual parser evidence",
+      "pass": true
+    },
+    {
+      "name": "PDF shape, reversed bbox and inconsistent positions rejected",
+      "pass": true
+    },
+    {
+      "name": "Row limit atomic batch rollback and exact boundary",
+      "pass": true
+    },
+    {
+      "name": "Byte limit exact boundary, replay and rejection",
+      "pass": true
+    },
+    {
+      "name": "Discard releases original and actual extracted evidence quota",
+      "pass": true
+    },
+    {
+      "name": "Workspace-scoped accounting and integrity",
+      "pass": true
+    }
+  ],
+  "pass": 14,
+  "total": 14,
+  "requests": 50,
+  "scope": "Actual Hono API and isolated SQLite; real parser CSV/XLS/XLSX, PDF shape fixture; quota edge counters seeded only inside test, then restored from actual rows. No remote writes."
+}

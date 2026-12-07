@@ -1,0 +1,49 @@
+[
+  {
+    "kind": "card_payment",
+    "original": "TX-0202",
+    "counterpart": "TX-0203",
+    "allocatedMinor": "2500000"
+  },
+  {
+    "kind": "purchase_refund",
+    "original": "TX-0201",
+    "counterpart": "TX-0204",
+    "allocatedMinor": "200000"
+  },
+  {
+    "kind": "internal_transfer",
+    "original": "TX-0205",
+    "counterpart": "TX-0206",
+    "allocatedMinor": "123450"
+  },
+  {
+    "kind": "reversal",
+    "original": "TX-0207",
+    "counterpart": "TX-0208",
+    "allocatedMinor": "12300"
+  },
+  {
+    "kind": "genuine_repeat",
+    "ids": [
+      "TX-0209",
+      "TX-0210"
+    ],
+    "expected": "retain both"
+  },
+  {
+    "kind": "gateway_settlement",
+    "original": "TX-0214",
+    "counterpart": "TX-0215",
+    "allocatedMinor": "880000"
+  },
+  {
+    "kind": "gateway_batch",
+    "payout": "TX-0214",
+    "components": [
+      "TX-0211",
+      "TX-0212",
+      "TX-0213"
+    ]
+  }
+]

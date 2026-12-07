@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bank-a",
+    "kind": "bank",
+    "currency": "INR",
+    "opening": "10000000",
+    "closing": "9457990"
+  },
+  {
+    "id": "bank-b",
+    "kind": "bank",
+    "currency": "INR",
+    "opening": "8000000",
+    "closing": "9201490"
+  },
+  {
+    "id": "bank-c",
+    "kind": "bank",
+    "currency": "INR",
+    "opening": "5000000",
+    "closing": "6193650"
+  },
+  {
+    "id": "card-a",
+    "kind": "card",
+    "currency": "INR",
+    "opening": "0",
+    "closing": "794396"
+  },
+  {
+    "id": "bank-d",
+    "kind": "bank",
+    "currency": "USD",
+    "opening": "1000000",
+    "closing": "2201440"
+  },
+  {
+    "id": "gateway",
+    "kind": "gateway",
+    "currency": "INR",
+    "opening": "0",
+    "closing": "0"
+  }
+]

@@ -1,0 +1,5 @@
+"Date","Description","Amount","Reference"
+"2026-11-15","Sale SET01","10000.00","SET01"
+"2026-11-15","Refund SET01","-1000.00","SET01"
+"2026-11-15","Fee SET01","-200.00","SET01"
+"2026-11-16","Settlement SET01","-8800.00","SET01"

@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "name": "Document page navigation and return",
+      "pass": true
+    },
+    {
+      "name": "Audit history loads older entries without losing edit values",
+      "pass": true
+    },
+    {
+      "name": "Excess allocation disables confirmation",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 3,
+  "total": 3,
+  "scope": "Built React UI, real Hono APIs, synthetic seeded SQLite fixture; no hosted data"
+}

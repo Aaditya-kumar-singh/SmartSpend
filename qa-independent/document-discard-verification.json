@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "name": "ready includes new migration",
+      "pass": true
+    },
+    {
+      "name": "incomplete reservation releases quota and retry is idempotent",
+      "pass": true
+    },
+    {
+      "name": "verified source cannot be deleted directly, explicit discard releases bytes",
+      "pass": true
+    },
+    {
+      "name": "staged document discard removes all raw rows and permits fresh import",
+      "pass": true
+    },
+    {
+      "name": "normalized but unapproved document discarded atomically",
+      "pass": true
+    },
+    {
+      "name": "stale revision rejected without deleting any data",
+      "pass": true
+    },
+    {
+      "name": "approved document and original bytes protected",
+      "pass": true
+    },
+    {
+      "name": "foreign-workspace document invisible and cannot be discarded",
+      "pass": true
+    },
+    {
+      "name": "same-origin mutation marker required; invalid body rejected",
+      "pass": true
+    },
+    {
+      "name": "refund totals and approved ledger unchanged after discard",
+      "pass": true
+    },
+    {
+      "name": "header mapping supports new aliases and optional reference/balance",
+      "pass": true
+    }
+  ],
+  "pass": 11,
+  "total": 11,
+  "requests": 80,
+  "scope": "Actual Hono public-demo routes, all 12 migrations, synthetic isolated SQLite D1 adapter; no live data or hosted writes."
+}
