@@ -141,4 +141,39 @@ td.money{text-align:right;font-weight:600}
 @media(max-width:700px){.auth-page.auth-layout{grid-template-columns:minmax(0,1fr)}.auth-art{min-height:0;height:clamp(140px,29vh,220px);padding:16px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px}.auth-art-top{display:none}.auth-art-scene{grid-column:2;grid-row:1;height:100%;max-height:180px}.auth-illustration{max-height:180px}.auth-art-caption{grid-column:1;grid-row:1;margin:0;padding:0}.art-rule{margin-bottom:10px;width:27px}.auth-art-caption h2{font-size:clamp(24px,5.3vw,38px);margin:0}.auth-art-caption p{display:none}.auth-side{min-height:0;padding:28px 24px 36px;justify-content:flex-start}.auth-panel .brand{padding-bottom:22px}.auth-panel h1{font-size:29px}.auth-footnote{margin-top:22px}}
 @media(max-width:600px){.sidebar{position:static;width:100%;padding:12px}.sidebar.open nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sidebar.open .nav-label{display:block}.sidebar.open nav a{justify-content:flex-start;padding:9px 10px}.sidebar.open .brand{padding:0 8px 12px}.app-body{margin-left:0}.topbar{height:60px;padding:0 12px}.topbar-right{gap:6px}.topbar .primary,.topbar .secondary{padding:8px 10px}.app-main{padding:16px}.page-heading{margin-bottom:20px}.page-heading h1{font-size:27px}.metric{padding:14px}.metric strong{font-size:21px}.metric small{font-size:11px}.filter-bar{padding:12px;gap:10px}.filter-bar .filter-actions{justify-content:stretch}.filter-actions button{flex:1}.panel,.report-grid>.panel,.tracker-panel{padding:16px}.documents-panel{padding:0}.document-row{padding:14px}.document-actions{justify-content:flex-start;gap:7px}.fx-panel .filter-bar{grid-template-columns:minmax(0,1fr)}.report-heading{gap:8px}.report-heading .secondary{max-width:100%}.demo-notice{padding:10px 12px}.monthly-bars .bar-row{grid-template-columns:56px minmax(0,1fr)}}
 @media(max-width:360px){.filter-bar,.sidebar.open nav{grid-template-columns:minmax(0,1fr)}.auth-side{padding-inline:18px}.auth-links{justify-content:flex-start}.metric strong{font-size:18px}.topbar .breadcrumb{font-size:11px}}
+/* Fit the actual browser viewport, including short laptop windows and zoom.
+   Only the decorative pane is height-bounded; forms may grow for errors/signup. */
+@media(min-width:701px){
+ .auth-art{position:sticky;top:0;align-self:start;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,2dvh,20px);padding:clamp(18px,4dvh,46px) clamp(24px,3.2vw,54px)}
+ .auth-art-scene{height:100%;min-width:0;min-height:0;overflow:hidden}
+ .auth-illustration{width:100%;height:100%;max-height:100%;max-width:710px}
+ .auth-art-caption{margin:0;padding:0}
+ .auth-art-caption h2{font-size:clamp(30px,min(4vw,6.8dvh),66px)}
+ .art-rule{margin-bottom:clamp(8px,2dvh,20px)}
+ .auth-side{padding-block:clamp(16px,4dvh,40px)}
+}
+@media(min-width:701px) and (max-height:800px){
+ .auth-panel .brand{padding-bottom:20px}
+ .auth-panel h1{font-size:29px;margin-bottom:6px}
+ .auth-panel .auth-intro{margin-bottom:14px}
+ .auth-panel .auth-divider{margin-block:12px}
+ .auth-panel .auth-form{gap:12px}
+ .auth-form input,.auth-full{min-height:44px}
+ .auth-eye{top:0}
+ .auth-links{margin-top:8px}
+ .auth-footnote{margin-top:14px;padding-top:12px}
+}
+@media(min-width:701px) and (max-height:640px){
+ .auth-side{padding-block:14px}
+ .auth-panel .brand{padding-bottom:12px}
+ .auth-panel h1{font-size:27px}
+ .auth-panel .auth-intro{margin-bottom:10px}
+ .auth-panel .auth-divider{margin-block:8px}
+ .auth-panel .auth-form{gap:9px}
+ .auth-field{gap:4px}
+ .auth-links{margin-top:4px}
+ .auth-footnote{margin-top:8px;padding-top:8px}
+ .auth-art-caption h2{margin-bottom:8px}
+ .auth-art-caption p{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

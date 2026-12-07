@@ -24,6 +24,21 @@ try{
   await p.goto(url,{waitUntil:"domcontentloaded"});await p.getByRole("heading",{name:"Welcome back"}).waitFor();
   await check("auth desktop "+theme,async()=>{assert.equal(await p.locator(".auth-art svg").count(),1);assert.ok((await p.locator(".auth-art").boundingBox()).width>400);await p.screenshot({path:out+"/login-desktop-"+theme+".png",fullPage:true});});
   for(const width of [320,390,768,1024,1440])await check("login "+theme+" "+width,()=>layout(p,width));
+  for(const [width,height] of [[1920,1080],[1649,814],[1366,650],[1280,630],[1024,576],[800,600]]){
+   await check("login viewport fit "+theme+" "+width+"x"+height,async()=>{
+    await p.setViewportSize({width,height});
+    const bounds=await p.evaluate(()=>({scroll:document.documentElement.scrollHeight,height:innerHeight,width:document.documentElement.scrollWidth,viewport:innerWidth,footer:document.querySelector(".auth-footnote").getBoundingClientRect().bottom,caption:document.querySelector(".auth-art-caption").getBoundingClientRect().bottom,art:document.querySelector(".auth-art").getBoundingClientRect().bottom}));
+    assert.ok(bounds.scroll<=height+1&&bounds.width<=width+1&&bounds.footer<=height+1&&bounds.caption<=height+1,JSON.stringify(bounds));
+    if(width===1280)await p.screenshot({path:out+"/login-1280x630-"+theme+".png"});
+   });
+  }
+  await check("short signup remains scrollable "+theme,async()=>{
+   await p.setViewportSize({width:1024,height:500});
+   await p.getByRole("button",{name:"Create account",exact:true}).click();await p.getByRole("heading",{name:"Create your account"}).waitFor();
+   await p.getByRole("button",{name:"Create account",exact:true}).scrollIntoViewIfNeeded();
+   const submit=await p.getByRole("button",{name:"Create account",exact:true}).boundingBox();assert.ok(submit&&submit.y>=0&&submit.y+submit.height<=501,"signup submit must be reachable");
+   await p.getByRole("button",{name:"Back to sign in"}).click();
+  });
   await check("auth form interactions "+theme,async()=>{await p.getByRole("button",{name:"Sign in",exact:true}).click();await p.getByText("Enter your email address.",{exact:true}).waitFor();await p.getByLabel("Email address").fill("fixture@example.test");await p.locator("#auth-password").fill("Test-password-123");await p.getByRole("button",{name:"Show password",exact:true}).click();assert.equal(await p.locator("#auth-password").getAttribute("type"),"text");await p.getByRole("button",{name:"Hide password",exact:true}).click();await p.getByRole("button",{name:"Create account",exact:true}).click();await p.getByRole("heading",{name:"Create your account"}).waitFor();await layout(p,320);await p.screenshot({path:out+"/signup-mobile-"+theme+".png",fullPage:true});await p.getByRole("button",{name:"Back to sign in"}).click();await p.getByRole("button",{name:"Forgot password?"}).click();await p.getByRole("heading",{name:"Reset your password"}).waitFor();assert.equal(await p.locator("#auth-password").count(),0);await p.getByRole("button",{name:"Back to sign in"}).click();await layout(p,390);await p.screenshot({path:out+"/login-mobile-"+theme+".png",fullPage:true})});
   await p.close();
   const q=await pageFor(false,theme);await q.goto(url+"#overview",{waitUntil:"domcontentloaded"});await q.getByRole("button",{name:"Export CSV"}).waitFor();

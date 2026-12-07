@@ -14,6 +14,9 @@
 
 No new packages, web fonts, image requests, remote asset dependencies, migrations or financial logic changes. SVG is a decorative illustration, not a chart of actual account data; the login page does not fabricate balances or testimonials. System theme retained. The dashboard keeps actual approved-ledger values and existing scope and privacy disclosures.
 
+## Viewport-height correction
+After owner screenshot feedback, the desktop artwork is bounded to the actual dynamic viewport height, with flexible illustration space and compact form spacing at heights below 800px and 640px. Normal login fits tested desktop viewports without scrolling; longer signup/error states retain natural scrolling. The expanded local Chrome regression passed 48/48, including 12 desktop fit checks (1920×1080, 1649×814, 1366×650, 1280×630, 1024×576, 800×600 in both themes) and two short signup reachability checks. Live verification remains separate.
+
 ## Verification
 
 - TypeScript validation exit 0.
