@@ -233,6 +233,23 @@ try{
   for(let i=0;i<40&&!started;i++)await w.waitForTimeout(25);
   assert.ok(started);await outgoing.selectOption("sample-2");await w.locator(".compare-grid").getByText("Second record",{exact:true}).waitFor();release();await w.waitForTimeout(250);assert.equal(await outgoing.inputValue(),"sample-2");assert.equal(await w.locator(".compare-grid").getByText("First record",{exact:true}).count(),0);
  });
+ await check("direct account creation with validation, retry identity and list filters",async()=>{
+  const p=await pageFor(false,"dark"),accounts=[];let posts=0,firstId="",reject=true,failGet=true;
+  await p.route("**/api/v1/ledger/accounts",async r=>{
+   if(r.request().method()==="GET"){if(failGet)return r.fulfill({status:503,json:{code:"TEMPORARY"}});return r.fulfill({json:{accounts}})}
+   assert.equal(r.request().headers()["x-smartspend-request"],"1");const body=r.request().postDataJSON();posts++;
+   assert.match(body.id,/^[a-f0-9-]{36}$/);assert.equal(body.name,"Fixture savings");assert.equal(body.institution,"Fixture Bank");assert.equal(body.type,"bank");assert.equal(body.currency,"INR");assert.equal(body.maskedIdentifier,"1234");assert.equal(body.ownerConfirmed,true);
+   if(reject){firstId=body.id;reject=false;return r.fulfill({status:503,json:{code:"TEMPORARY"}})}assert.equal(body.id,firstId);
+   const account={id:body.id,name:body.name,institution:body.institution,type:body.type,currency:body.currency,masked_identifier:body.maskedIdentifier,owner_confirmed:1};accounts.push(account);return r.fulfill({status:201,json:{account}})
+  });
+  await p.goto(url+"#accounts");await p.getByRole("button",{name:"Retry accounts"}).waitFor();failGet=false;await p.getByRole("button",{name:"Retry accounts"}).click();await p.getByRole("heading",{name:"No accounts yet"}).waitFor();
+  const add=p.getByRole("button",{name:"+ Add account",exact:true});await add.click();const dialog=p.getByRole("dialog",{name:"Create an account"});await dialog.waitFor();await p.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});assert.equal(posts,0);
+  await add.click();await dialog.getByLabel("Account name",{exact:true}).fill("Fixture savings");await dialog.getByLabel("Institution",{exact:true}).fill("Fixture Bank");await dialog.getByLabel("Account currency",{exact:true}).selectOption("INR");await dialog.getByLabel("Last four digits (optional)").fill("1234");await dialog.getByRole("button",{name:"Create account",exact:true}).click();assert.equal(posts,0);
+  await dialog.getByRole("checkbox").check();await layout(p,320);await p.screenshot({path:out+"/account-create-mobile.png"});await dialog.getByRole("button",{name:"Create account",exact:true}).click();await dialog.getByRole("alert").waitFor();assert.equal(posts,1);
+  await dialog.getByRole("button",{name:"Create account",exact:true}).click();await dialog.waitFor({state:"hidden"});await p.getByText("Fixture savings",{exact:true}).waitFor();await p.getByText(/Fixture Bank.*Bank account.*INR.*1234/).waitFor();assert.equal(posts,2);
+  await p.getByLabel("Search accounts").fill("not found");await p.getByText("No accounts match these filters.").waitFor();await p.getByRole("button",{name:"Clear filters"}).click();await p.getByText("Fixture savings",{exact:true}).waitFor();await p.getByLabel("Filter by type").selectOption("card");await p.getByText("No accounts match these filters.").waitFor();await p.getByRole("button",{name:"Clear filters"}).click();await p.getByLabel("Filter by currency").selectOption("INR");await p.getByText("Fixture savings",{exact:true}).waitFor();
+  await p.reload();await p.getByText("Fixture savings",{exact:true}).waitFor();await layout(p,390);await layout(p,1440);await p.screenshot({path:out+"/accounts-desktop.png"});await p.close();
+ });
  await check("populated document workbench and live mapping sample",async()=>{
   const doc={...payloads["/documents"].documents[0],status:"needs_mapping"};
   const makeRow=(id,cells,i)=>({id,cells,locator:{kind:"csv",record:i,offset:i*100,end:i*100+50},issues:[],disposition:"pending"});
@@ -246,7 +263,10 @@ try{
   await w.getByLabel("Statement account",{exact:true}).selectOption(acct);
   const sample=w.getByLabel("Live mapping preview");await sample.getByText("INR -240.00",{exact:true}).waitFor();
   assert.equal(await w.locator("tr[data-header-row=true]").count(),1);assert.equal(await w.locator(".workbench-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),2);
-  await w.getByRole("button",{name:"+ New account",exact:true}).click();const modal=w.getByRole("dialog",{name:"Create an account"});await modal.waitFor();await w.keyboard.press("Escape");await modal.waitFor({state:"hidden"});await layout(w,390);assert.equal(await w.locator(".workbench-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),1);
+  await w.getByRole("button",{name:"+ New account",exact:true}).click();const modal=w.getByRole("dialog",{name:"Create an account"});await modal.waitFor();await w.keyboard.press("Escape");await modal.waitFor({state:"hidden"});
+  let mappedId="";await w.route("**/api/v1/ledger/accounts",r=>{if(r.request().method()==="GET")return r.fulfill({json:opts});const body=r.request().postDataJSON();mappedId=body.id;assert.equal(body.name,"Mapping fixture");assert.equal(body.ownerConfirmed,true);return r.fulfill({status:201,json:{account:{id:mappedId,name:body.name,institution:body.institution,type:body.type,currency:body.currency,masked_identifier:null,owner_confirmed:1}}})});
+  await w.getByRole("button",{name:"+ New account",exact:true}).click();await modal.getByLabel("Account name",{exact:true}).fill("Mapping fixture");await modal.getByLabel("Institution",{exact:true}).fill("Fixture bank");await modal.getByLabel("Account currency",{exact:true}).selectOption("INR");await modal.getByRole("checkbox").check();await modal.getByRole("button",{name:"Create account",exact:true}).click();await modal.waitFor({state:"hidden"});assert.ok(mappedId);assert.equal(await w.getByLabel("Statement account",{exact:true}).inputValue(),mappedId);await sample.getByText("INR -240.00",{exact:true}).waitFor();
+  await layout(w,390);assert.equal(await w.locator(".workbench-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),1);
  });
  await check("populated review triage and explicit approval reason",async()=>{
   const r={raw_id:"raw-1",document_id:"sample-doc",version:1,disposition:"candidate",transaction_date:"2026-11-03",description:"Ready fixture",amount:"-240.00",reason:null,balance_status:"passed",currency:"INR",filename:"Fixture.csv",source:{cells:["Original cell"]},locator:{kind:"csv",record:2},linked_type:null};

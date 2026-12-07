@@ -1,0 +1,30 @@
+# 45 — Account management and remaining work (2026-12-08)
+
+## Implemented
+
+Accounts now has a dedicated Add account action, loading/error/retry states, explicit empty state, and search by account name, institution or masked identifier with type/currency filters. A shared dialog is used by Accounts and document mapping. Supported types: bank, credit card, cash, wallet and payment gateway; supported currencies come from the existing contract. Optional identifier is restricted to four digits. Ownership must be explicitly confirmed. The existing authenticated GET/POST ledger accounts routes are reused; same-request retries reuse the client UUID and the server returns the existing identical account or a conflict. Successful creation refreshes Accounts and auto-selects the new account when created from mapping. No bank connection or fabricated balances. Direct creation on the new Accounts screen is disabled for the shared public evaluator; this is a UI restriction, not a change to the public demo's mutation permissions.
+
+No schema, endpoint, dependency or production financial data change. Account name/institution editing, archiving, merging, deletion, currency/type changes are not implemented. These require separately reviewed safeguards for linked sources, account identity, audit and versioned reports. Existing account list APIs are limited to 200 results; the UI now discloses that boundary but does not implement server pagination.
+
+## Verified
+
+- TypeScript pass, 117/117 unit tests, 13/13 Node SQLite checks.
+- 95/95 isolated Chrome checks, all ten workspace routes, auth screens, navigation styles, themes, typography and populated flows. Account creation tests cover initial fetch error/retry, cancellation, required ownership, failed POST/retry using identical ID, masked display, reload, type/currency/search filters, 320/390/1440 layout, and shared mapping form creation/automatic selection. API and provider responses intercepted; zero remote writes.
+- Actual Hono API and all migrations with local D1 adapter: 9/9 Supabase auth/isolation groups (60 mocked provider calls), including all 51 operations denying anonymous requests, account validation, identical replay, conflict and workspace isolation. Not live two-user acceptance.
+- Separate hosted public evaluator read-only: 15/15 financial checks across 29 GET requests on retry; first pass 14/15 due to a fetch failure in currency separation. No financial writes. Main auth preflight: expected anonymous 401; email and Google enabled; signup enabled. No disposable real sessions acquired.
+- Previous application revision 37c13a0 had a successful native Cloudflare build. New revision deployment is a separate gate.
+
+## Remaining work and priority
+
+| Priority | Item | Status / next action |
+|---|---|---|
+| P1 | Account metadata editing and archival | No update/archive API; implement revision-checked, workspace-scoped audited metadata changes. Preserve currency/type and linked evidence. No destructive deletion by default. |
+| P1 | Account-list completeness | GET ledger/accounts and analytics/options cap results at 200; design bounded pagination and matching selector behavior. |
+| P1 | Actual authenticated two-user workflow | Preflight and isolated checks pass, but two disposable confirmed test users and actual import-to-export/isolation remain pending. |
+| P1 | Assignment handoff | Public repo and demo ready at documented synthetic scope; external submission remains unverified. Refresh supplementary archive after the final code revision. |
+| P2 | Real provider acceptance | Actual Google/email/recovery delivery, consent audience, session expiration/revocation; default SMTP limits remain. |
+| P2 | Optional financial bonuses | Recurring and unusual spending suggestions, monthly CSV and manual FX implemented; focused hosted acceptance pending. Automated FX consolidation not implemented. |
+| P2 | Production hardening | Resource and concurrency bounds, independent extraction/OCR limits, retention/backup/remote restore, accessibility and formal API validation. |
+| P3 | Additional product features outside original assignment | Manual transaction creation, budgeting, goals, live bank integration, automatic FX and complete account lifecycle are future scope, not missing mandatory assignment requirements. |
+
+The original requirements crosswalk is [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md). The original assignment is not re-opened during this source audit; the existing crosswalk and current tests are used. No claim of exhaustive testing, full accessibility or production certification. Custom project-local skill router unavailable; source inspection, existing contracts, TypeScript and Chrome verification used.

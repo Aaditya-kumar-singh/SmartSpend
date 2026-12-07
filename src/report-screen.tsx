@@ -70,7 +70,7 @@ function Breakdown({
  </>;
 }
 
-export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"transactions"|"accounts";refreshKey:number}){
+export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"transactions";refreshKey:number}){
  const filter=useWorkspaceFilter();
  const [options,setOptions]=useState<Options|null>(null),[draft,setDraft]=useState<ReportFilter>(filter),[summary,setSummary]=useState<Summary|null>(null),[page,setPage]=useState<Page|null>(null),[offset,setOffset]=useState(0),[error,setError]=useState(""),[loading,setLoading]=useState(true),[exporting,setExporting]=useState(""),[refresh,setRefresh]=useState(0);
  const [inspector,setInspector]=useState<InspectorTarget|null>(null);
@@ -103,7 +103,7 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
 
  useLayoutEffect(()=>()=>{pageRequest.current?.abort();abort.current?.abort()},[filter,refresh,refreshKey,view]);
  useEffect(()=>{const a=new AbortController();setLoading(true);setError("");setSummary(null);setPage(null);setOffset(0);
-  void (async()=>{try{if(view==="accounts"){const o=await api<Options>("/options",a.signal);if(!a.signal.aborted)setOptions(o);return}const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);setOptions(o);setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
+  void (async()=>{try{const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);setOptions(o);setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
  },[filter,refresh,refreshKey,view]);
 
  const change=(k:keyof ReportFilter,v:string)=>setDraft(old=>({...old,[k]:v,...(k==="currency"?{account:""}:{})}));
@@ -175,8 +175,8 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
  }
 
  const s=summary?.summary;
- return <section aria-label={view==="transactions"?"Transaction tracker":view==="accounts"?"Account overview":"Financial report"} className="report-screen">
- {view==="accounts"?<div className="panel"><h2>Accounts</h2><p className="muted">Account identity and currency. Statement coverage does not imply a current balance.</p>{options?.accounts.map(a=><div className="document-row" key={a.id}><div className="document-name"><strong>{a.name}</strong><span className="muted">{a.type} · {a.currency}{a.masked_identifier?" · •••• "+a.masked_identifier.slice(-4):""}</span></div><a className="secondary" href="#documents">Import statement</a></div>)}{!options?.accounts.length&&<p className="empty">Create an account during document mapping.</p>}</div>:<>
+ return <section aria-label={view==="transactions"?"Transaction tracker":"Financial report"} className="report-screen">
+ <>
  <form className="filter-bar interactive-filter" onSubmit={e=>{e.preventDefault();apply()}}>
   <div className="filter-heading"><strong>Report filters</strong><button type="button" className="text-action" aria-expanded={advanced} aria-controls="advanced-report-filters" onClick={()=>setAdvanced(v=>!v)}>{advanced?"Hide advanced filters":"Show advanced filters"} <span aria-hidden="true">{advanced?"−":"+"}</span></button></div>
   <label>Currency<select aria-label="Currency" value={draft.currency} onChange={e=>change("currency",e.target.value)}>{[...new Set([draft.currency,filter.currency,...(options?.currencies??[])])].map(c=><option key={c}>{c}</option>)}</select></label>
@@ -250,7 +250,7 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
    {!page?.rows.length&&<div className="rich-empty"><p className="empty">No approved transactions match these filters. {activeFilters.length>0?<button type="button" className="text-action" onClick={()=>{const next=defaultReportFilter();setDraft(next);resetWorkspaceFilter()}}>Clear active filters</button>:<a href="#documents">Import a statement</a>}</p></div>}
    <div className="scope-line"><span>{s.count?offset+1:0}–{offset+(page?.rows.length??0)} of {s.count}</span><div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void go(Math.max(0,offset-50))}>Previous page</button>}{page?.next!=null&&<button className="secondary" onClick={()=>void go(page.next!)}>Next page</button>}</div></div>
   </div>
- </>}</>}
+ </>}</>
  {inspector&&<EvidenceDrawer key={inspector.id} target={inspector} onClose={()=>setInspector(null)} onChanged={()=>setRefresh(n=>n+1)}/>}
  </section>;
 }

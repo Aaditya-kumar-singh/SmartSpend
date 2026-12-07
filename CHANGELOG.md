@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Direct account management
+Added direct account creation, list search and type/currency filtering, masked identifier, ownership validation, explicit loading/retry/empty states and a reusable account dialog for document mapping. Same-ID retry preserves backend idempotency. 95/95 isolated browser checks, 117 units, 13 SQLite schema checks, nine mocked auth/isolation groups and 15/15 hosted read-only checks on retry. No schema or API changes. Account metadata editing/archival and pagination remain separately scoped.
+
 ## 2026-12-08 — Hamburger navigation preference
 Added a third navigation style in Workspace Settings: a collapsible left-side modal drawer with all ten routes, active-route highlighting, keyboard focus and Escape/backdrop dismissal. Selection is persisted in existing browser-local preferences and applies immediately on desktop and mobile. Dock remains default; icon rail is unchanged. TypeScript, 117 unit tests and 94 isolated Chrome checks passed. No dependencies or backend changes.
 

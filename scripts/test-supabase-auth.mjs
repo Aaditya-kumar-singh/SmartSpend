@@ -48,7 +48,13 @@ try{
  await req('/ledger/accounts',{data:accountData,origin:'https://evil.example.com',status:403});
  await req('/ledger/accounts',{data:accountData,headers:{'X-SmartSpend-Request':'0'},status:403});
  assert.equal(db.prepare('SELECT count(*) n FROM accounts').get().n,0);mark('mutation requires exact origin and CSRF header');
+ await req('/ledger/accounts',{data:{...accountData,ownerConfirmed:false},status:422});
+ await req('/ledger/accounts',{data:{...accountData,maskedIdentifier:'12345'},status:422});
+ assert.equal(db.prepare('SELECT count(*) n FROM accounts').get().n,0);
  await req('/ledger/accounts',{data:accountData,status:201});
+ await req('/ledger/accounts',{data:accountData,status:201});
+ await req('/ledger/accounts',{data:{...accountData,name:'Conflicting rename'},status:409});
+ assert.equal((await req('/ledger/accounts')).accounts.length,1);
  assert.equal((await req('/ledger/accounts',{jwt:B,headers:{'X-Workspace-Id':wsA}})).accounts.length,0);
  await req('/ledger/accounts',{jwt:B,data:{...accountData,name:'Private B'},status:201});
  assert.equal((await req('/ledger/accounts')).accounts[0].name,'Private A');

@@ -1,8 +1,8 @@
 import {apiFetch} from "./auth-client";
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import {findHeader,suggestMapping} from "../shared/mapping";
 import {approvalTypeSchema,normalizeRow,type Account,type MappingConfig} from "../shared/normalization";
-import {CURRENCY_EXPONENTS} from "../shared/money";
+import {CreateAccountDialog} from "./account-management";
 import type {Preview} from "./import-client";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
 
@@ -41,8 +41,6 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  const path="/documents/"+source.document.id;
  const [accounts,setAccounts]=useState<Account[]>([]),[config,setConfig]=useState<MappingConfig>(()=>initial(source)),[saved,setSaved]=useState<Saved|null>(null),[result,setResult]=useState<Result|null>(null),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[editing,setEditing]=useState(false);
  const [accountModalOpen,setAccountModalOpen]=useState(false);
- const accountDialog=useRef<HTMLDialogElement>(null);
- const [name,setName]=useState(""),[institution,setInstitution]=useState(""),[currency,setCurrency]=useState(""),[accountType,setAccountType]=useState("bank"),[owned,setOwned]=useState(false);
 
  async function loadRows(at=0){const r=await api<Result>(path+"/normalized?offset="+at);setResult(r);setOffset(at)}
  async function load(){
@@ -52,12 +50,6 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
 
  useEffect(()=>{void load().catch(e=>setError(e.message))},[source.document.id]);
 
- useEffect(()=>{
-  const el=accountDialog.current;
-  if(!el)return;
-  if(accountModalOpen&&!el.open)el.showModal();
-  else if(!accountModalOpen&&el.open)el.close();
- },[accountModalOpen]);
 
  function change<K extends keyof MappingConfig>(k:K,v:MappingConfig[K]){setConfig(old=>({...old,[k]:v}))}
  const head=source.rows.find(r=>r.id===config.headerId);
@@ -73,17 +65,6 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
    parsed:normalizeRow(row,head,config,selectedAccount.currency)
   }));
  },[head,selectedAccount,config,source.rows]);
-
- async function createAccount(){
-  setBusy(true);setError("");
-  try{
-   const a=await api<{account:Account}>("/accounts",{id:crypto.randomUUID(),name,institution,type:accountType,currency,ownerConfirmed:owned});
-   setAccounts(old=>[...old,a.account]);
-   change("accountId",a.account.id);
-   setName("");setInstitution("");setOwned(false);
-   setAccountModalOpen(false);
-  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
- }
 
  async function normalize(version:number){
   let n=0;while(n<1001){
@@ -113,19 +94,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
   {error&&<p role="alert" className="error">{error}</p>}
   {progress&&<p role="status">{progress}</p>}
 
-  <dialog ref={accountDialog} className="quick-dialog" aria-labelledby="create-account-title" onClose={()=>setAccountModalOpen(false)} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();setAccountModalOpen(false)}}}>
-   <div className="quick-heading"><h3 id="create-account-title">Create an account</h3><button type="button" className="text-action" onClick={()=>setAccountModalOpen(false)}>Close</button></div>
-   {error&&<p role="alert" className="error">{error}</p>}<form className="mapping-form" onSubmit={e=>{e.preventDefault();if(!busy)void createAccount()}}>
-    <div className="mapping-grid">
-     <label>Account name<input required value={name} onChange={e=>setName(e.target.value)}/></label>
-     <label>Institution<input required value={institution} onChange={e=>setInstitution(e.target.value)}/></label>
-     <label>Account type<select value={accountType} onChange={e=>setAccountType(e.target.value)}>{["bank","card","cash","wallet","gateway"].map(v=><option key={v}>{v}</option>)}</select></label>
-     <label>Account currency<select required value={currency} onChange={e=>setCurrency(e.target.value)}><option value="">Select currency</option>{Object.keys(CURRENCY_EXPONENTS).map(v=><option key={v}>{v}</option>)}</select></label>
-    </div>
-    <label className="checkbox-label"><input type="checkbox" required checked={owned} onChange={e=>setOwned(e.target.checked)}/> I confirm this account belongs to this workspace.</label>
-    <div className="document-actions"><button type="button" className="secondary" onClick={()=>setAccountModalOpen(false)}>Cancel</button><button className="primary" disabled={busy}>Create account</button></div>
-   </form>
-  </dialog>
+  {accountModalOpen&&<CreateAccountDialog onClose={()=>setAccountModalOpen(false)} onCreated={a=>{setAccounts(old=>[...old.filter(v=>v.id!==a.id),a]);change("accountId",a.id);setAccountModalOpen(false)}}/>}
 
   {(!saved||editing)&&<div className="panel">
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
