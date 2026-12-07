@@ -1,4 +1,6 @@
 # 13 — Security and privacy
+Current main uses verified Supabase bearer identity and dedicated D1 workspaces. Report account/search filters remain in memory and reset on session change or reload; preferences store only presentation settings. Profile metadata never grants access. See [32_SUPABASE_AUTH.md](32_SUPABASE_AUTH.md), [40_WORKBENCH_VERIFICATION.md](40_WORKBENCH_VERIFICATION.md), [42_ACCOUNT_PROFILE.md](42_ACCOUNT_PROFILE.md) and [43_SUBMISSION_RELEASE.md](43_SUBMISSION_RELEASE.md). The older Access controls below describe the alternate supported mode.
+
 References: [OWASP upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [CSV injection](https://owasp.org/www-community/attacks/CSV_Injection).
 | Threat | Control |
 |---|---|

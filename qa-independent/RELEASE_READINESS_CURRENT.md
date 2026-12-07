@@ -2,7 +2,7 @@
 Snapshot 2026-12-07. Supersedes Dec6 readiness summary (preserved in Git history). **Assignment demonstration ready at verified synthetic scope; final revision/delivery incomplete; unrestricted production acceptance not established.** Canonical crosswalk: [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md).
 
 ## Current status
-Major mandatory features implemented. Public populated evaluator is live and independent of main Supabase-authenticated application. Main workspaces now initialize for three confirmed accounts; ten-workspace pilot cap and aggregate logical budgets. Current API/ER/architecture refreshed for Supabase and all15 migrations; current dependency inventory verified, first native cloud build succeeds; per-step logs uninspected. Public repository accessible; actual handoff and archive refresh remain. No score or arbitrary completion percentage.
+Major mandatory features implemented. Current application 9a0284a: 117/117 units, 91/91 isolated browser checks, 13/13 schema checks, 24/24 fixture checks, TypeScript pass and native Cloudflare build success. Live main/evaluator HTTP smoke passed. See [submission release](../docs/43_SUBMISSION_RELEASE.md). Public populated evaluator is live and independent of main Supabase-authenticated application. Main workspaces now initialize for three confirmed accounts; ten-workspace pilot cap and aggregate logical budgets. Current API/ER/architecture refreshed for Supabase and all15 migrations; current dependency inventory verified, first native cloud build succeeds; per-step logs uninspected. Public repository accessible; actual handoff and archive refresh remain. No score or arbitrary completion percentage.
 
 | Area | Current evidence | Remaining |
 |---|---|---|
@@ -20,7 +20,7 @@ Major mandatory features implemented. Public populated evaluator is live and ind
 1. Submit public repository and no-login synthetic demo; actual assignment handoff pending.
 2. Additional owner scope: test current authenticated main with two disposable synthetic QA identities; no personal data or bypass.
 3. Cloud build success verified, no local rebuild needed; inspect per-step logs and refresh supplementary source ZIP/manifest.
-4. Optional bonus next: recurring subscriptions/payments, anomaly explanations, dedicated monthly report, explicit FX; SMTP/video separate optional improvements.
+4. Optional bonus implementations: recurring suggestions, anomaly explanations, monthly CSV and manual historical FX preview are present; focused hosted/browser acceptance remains open. SMTP/video are separate optional improvements.
 5. Separate operational hardening: session/retention/abuse, CPU/D1 scale, backup and accessibility.
 
 Latest pass repeated hosted entry6/6 and read-only provider preflight, exercised140 isolated financial requests and116 mocked-provider auth responses, and rendered8/8 diagrams. Real two-user financial runner prepared; live execution pending disposable confirmed test identities. No production changes. See recent audit reports, FINAL_ACCEPTANCE_CHECKLIST.md, SUBMISSION_EVIDENCE_MATRIX.md, and ISSUE_TRACKER.md for evidence. Historical QA issues must not be interpreted as fresh reproduced failures.

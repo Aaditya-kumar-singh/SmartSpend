@@ -4,6 +4,8 @@ Generated from exact installed runtime package license/notice files in the curre
 
 Unicode case-fold data: see docs/UNICODE_LICENSE.txt.
 
+The repository retains React Bits GooeyNav registry source for reference; see [React Bits license (MIT + Commons Clause)](docs/REACT_BITS_LICENSE.md). The live sidebar is an original SVG/browser-native adaptation. No React Bits Pro component or Unicorn Studio runtime is included.
+
 ## @napi-rs/canvas 1.2.1
 
 Declared license: MIT

@@ -1,47 +1,136 @@
-# SmartSpend — project foundation
-Status: assignment demonstration ready at tested synthetic scope (2026-12-07); final revision and submission gates remain. **Start with [Current assignment status (all requirements and bonuses)](docs/33_ASSIGNMENT_STATUS.md).** [Main authenticated pilot](https://smartspend-qa-261206.kumaraaditya324.workers.dev) uses dedicated Supabase Auth and a separate D1 database (15 migrations, ten-workspace limit, three initialized confirmed identities). [Populated synthetic evaluator](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) remains public without login (13 migrations). Earlier hosted seven-file import completed 462 requests; latest public financial15/15, export6/6, document9/9 checks passed. Latest recorded main build/typecheck and 97/97 units, mocked auth/isolation9/9 groups, live auth entry6/6 and form9/9 passed. Complete real authenticated financial workflow and two-identity live isolation remain pending. Read the [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md), [API revision status](docs/31_CURRENT_API_AND_EVALUATION.md), [Supabase setup](docs/32_SUPABASE_AUTH.md), [Acceptance checklist](qa-independent/FINAL_ACCEPTANCE_CHECKLIST.md) and [Submission checklist](docs/21_SUBMISSION.md). Current 51-operation API contract covers Supabase bearer auth; 140 isolated financial requests, 116 mocked-provider auth checks and 62 observed success statuses passed. All15 migrations introspected and eight updated SVGs rendered. See [authenticated acceptance](docs/34_AUTHENTICATED_ACCEPTANCE.md) for the prepared two-test-user runner; real session execution pending. Current auth-version clean extraction: 198 installed dependencies match locked versions, all309 metadata entries complete, npm ls and audit exit0; npm ci exit unconfirmed and fresh clean tests/build blocked by RAM. Runtime notices refreshed. Source-only r3 packaging uses scripts/package-current-source.ps1 and external manifest. See [current clean release report](qa-independent/audit-reports/current-clean-release-2026-12-07.md). GitHub published; public accessibility verified without credentials (previous private status historical); actual evaluator submission pending. [Native Cloudflare Builds setup](docs/35_CLOUDFLARE_BUILDS.md) prepared; dashboard repository connection and first native cloud build verified (5703879, active Workera83a50b8; same D1 and Supabase). Individual logs not independently accessible; no local production rebuild required. No local rebuild needed for subsequent configured cloud builds. No personal financial data during pilot. No paid services activated. [22_CLOUDFLARE_FREE.md](docs/22_CLOUDFLARE_FREE.md) controls hosting; 03_FINANCIAL_RULES controls economic semantics. Root deployment config remains locked; do not reuse unrelated or prior private databases. Historical reports preserve earlier evidence.
+# SmartSpend
 
-| Document | Purpose |
+**A statement-first personal finance workspace for importing, reviewing, reconciling and understanding financial transactions.**
+
+SmartSpend turns CSV, Excel and text-based PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
+
+[Live application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) · [Explore the sample workspace](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) · [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md) · [Assignment status](docs/33_ASSIGNMENT_STATUS.md)
+
+> Hiring assignment submission candidate. Both hosted environments are pilots for synthetic statements only. The populated evaluator is public and shared: inspect and export its sample data, but do not upload personal statements or modify its golden dataset.
+
+## What you can do
+
+| Area | Capabilities |
 |---|---|
-| [01 Research](docs/01_RESEARCH.md) | Evidence and alternatives |
-| [02 Requirements](docs/02_REQUIREMENTS.md) | Assignment traceability |
-| [03 Financial rules](docs/03_FINANCIAL_RULES.md) | Exact money and reporting |
-| [04 Architecture](docs/04_ARCHITECTURE.md) | System and worker |
-| [05 Data model](docs/05_DATA_MODEL.md) | Entities and constraints |
-| [06 Ingestion](docs/06_INGESTION.md) | Parser design |
-| [07 Reconciliation](docs/07_RECONCILIATION.md) | Matching and transfers |
-| [08 Categorization/AI](docs/08_CATEGORIZATION_AI.md) | Rules and safe AI |
-| [09 API](docs/09_API.md) | Contract |
-| [10 Analytics/export](docs/10_ANALYTICS_EXPORT.md) | Metrics and files |
-| [11 Design system](docs/11_DESIGN_SYSTEM.md) | Reference-led UI |
-| [12 UI/UX](docs/12_UI_UX.md) | Screens and flows |
-| [13 Security](docs/13_SECURITY.md) | Privacy and threats |
-| [14 Integrations](docs/14_INTEGRATIONS.md) | Public APIs |
-| [15 Testing](docs/15_TESTING.md) | Gates and cases |
-| [16 Dataset](docs/16_DATASET.md) | Synthetic fixtures |
-| [17 Development](docs/17_DEVELOPMENT.md) | Planned setup |
-| [18 Deployment](docs/18_DEPLOYMENT.md) | Demo runbook |
-| [19 Roadmap](docs/19_ROADMAP.md) | Milestones |
-| [20 Decisions/risks](docs/20_DECISIONS_RISKS.md) | ADR register |
-| [21 Submission](docs/21_SUBMISSION.md) | Handoff checklist |
-| [22 Cloudflare Free](docs/22_CLOUDFLARE_FREE.md) | Hosting limits and storage |
-| [23 Stage 1 verification](docs/23_STAGE1_VERIFICATION.md) | Executed local checks and remaining gates |
-| [24 Stage 2 verification](docs/24_STAGE2_VERIFICATION.md) | Document import and source-integrity evidence |
-| [25 Stage 3 verification](docs/25_STAGE3_VERIFICATION.md) | Normalization, balances and ledger approval evidence |
-| [26 Stage 4 verification](docs/26_STAGE4_VERIFICATION.md) | Reconciliation, reversals and settlement evidence |
-| [27 Stage 5 verification](docs/27_STAGE5_VERIFICATION.md) | Categorization, merchant aliases and rule verification |
-| [28 Stage 6 verification](docs/28_STAGE6_VERIFICATION.md) | Reporting, export and UI implementation evidence; remaining browser gates |
-| [29 Review and correction verification](docs/29_REVIEW_CORRECTIONS.md) | Audited corrections, readiness and sample submission evidence |
-| [30 Authentication and isolation](docs/30_AUTH_ISOLATION.md) | Historical Access design and tests |
-| [31 API and evaluation](docs/31_CURRENT_API_AND_EVALUATION.md) | Financial API and authentication revision status |
-| [32 Supabase authentication](docs/32_SUPABASE_AUTH.md) | Current authenticated main pilot |
-| [33 Assignment status](docs/33_ASSIGNMENT_STATUS.md) | Canonical requirements, evidence, remaining tasks and bonus features |
-| [34 Authenticated acceptance](docs/34_AUTHENTICATED_ACCEPTANCE.md) | Real two-identity hosted QA runner and safe preflight |
-| [35 Cloudflare Builds](docs/35_CLOUDFLARE_BUILDS.md) | Native GitHub cloud build and guarded deployment setup |
-| [36 Bonus acceptance](docs/36_BONUS_ACCEPTANCE.md) | Spending insights, monthly CSV and historical FX verification |
+| Import and verify | CSV, XLS, XLSX and text-PDF extraction; configurable column mapping; resumable source storage; original PDF viewer and raw-row preview |
+| Build a ledger | Exact currency arithmetic, account-aware normalization, balance checks, explicit approvals and source-level audit history |
+| Reconcile | Duplicate evidence, owned transfers, card repayments, refunds, reversals and gateway settlements; reviewed matching and undo |
+| Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
+| Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
+| Explore additional insights | Recurring-purchase suggestions, unusual-spending explanations and manually supplied historical FX previews |
+| Personalize | Five palettes, light/dark/system modes, density, collapsible navigation, keyboard shortcuts, pointer interactions and reduced-motion support |
+| Manage your profile | Supabase email/Google sign-in, editable display name, password recovery and account-menu sign-out |
 
-## Local development
+## Try the project
 
-Prerequisite: Node >=22.12 (verified Node 24.22.1). In PowerShell, run `npm ci --ignore-scripts`, copy `.dev.vars.example` to `.dev.vars` if missing, then `npm run db:migrate:local` and `npm run dev`. Open http://127.0.0.1:5173/. Run `npm run typecheck`, `npm test`, `npm run test:db`, `npm run build`. The Node SQLite test script requires a runtime supporting node:sqlite; use Node 24 for this project. Stop the server with Ctrl+C. CSV/XLS/XLSX/text-PDF import, original-file retrieval and raw preview available locally. Confirmed per-document mappings, balance checks, individual approval, approved ledger, duplicate/distinct review, pair links, linked reversals, gateway batch validation, decision history and basic reconciliation totals are available. Categorization supports reviewed deterministic suggestions, manual and bulk assignments, scoped exact/phrase rules, merchant aliases, custom category creation/archive and audit. A centralized review queue and audited transaction/source corrections are available within balance and reconciliation guards. Run `node scripts/test-review.mjs` for isolated API checks. The synthetic sample pack is in `samples/`. Access JWT verification and identity-scoped workspaces are implemented; private hosted acceptance remains pending. The explicitly configured public synthetic demo does not require authentication. Run `node scripts/test-auth.mjs` for the historical Access path and `node scripts/test-supabase-auth.mjs` for mocked-provider Supabase isolation; see [current Supabase authentication](docs/32_SUPABASE_AUTH.md). Browser/API integration tests: `npx playwright test` (installed Chrome required; separate local D1 persistence; configurable SMARTSPEND_TEST_PORT (default 5175)). The checked-in Wrangler database ID is a local placeholder; do not deploy or replace it with an unrelated database. The checked-in default remote mode is locked, workers.dev and preview URLs disabled; explicit hosted configs select the separate authenticated main and public synthetic evaluator modes. See [Stage 1 verification](docs/23_STAGE1_VERIFICATION.md).
+| Environment | Purpose |
+|---|---|
+| [Populated evaluator — no login](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) | Read-only walkthrough of seven synthetic statements and their reviewed ledger. This deployment may be behind the authenticated application in UI revisions. |
+| [Authenticated main application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) | Current UI and import workflow with isolated Supabase identities and dedicated D1 workspaces. Requires an authorized, confirmed account; pilot capacity is limited. |
+| Local development | Reproduce the complete workflow with the included fixtures without cloud credentials. |
 
-Bonus update: [recurring purchases, unusual spending, monthly reports and manual historical FX](docs/36_BONUS_ACCEPTANCE.md) implemented locally, with 110/110 unit tests and TypeScript validation. Browser/hosted verification pending; no automatic FX rate service. Read AGENTS.md before coding. Record actual changes in CHANGELOG.md. All plans require implementation testing.
+### Expected sample results
+
+The reviewed golden dataset contains 246 source rows from seven statements, including 17 metadata rows, 10 overlapping candidates, 218 approved transactions and one pending transaction. Amounts below are decimal values in each respective currency.
+
+| Metric | INR | USD |
+|---|---:|---:|
+| Approved transactions | 178 | 40 |
+| Gross expense | 59,333.76 | 7,985.60 |
+| Refunds | 2,000.00 | 0.00 |
+| Reversals | 123.00 | 0.00 |
+| Net expense | 57,210.76 | 7,985.60 |
+| Income | 60,000.00 | 20,000.00 |
+| Pending absolute value | 432.10 | 0.00 |
+
+See [the walkthrough](qa-independent/FINAL_DEMO.md) and [fixture mapping instructions](qa-independent/EVALUATOR_GUIDE.md). The golden classifications were reviewed, not a measure of automatic prediction accuracy.
+
+## Architecture
+
+![SmartSpend architecture](qa-independent/diagrams/01-architecture.svg)
+
+- **Frontend:** React, TypeScript, Vite and CSS/Tailwind; PDF.js, Papa Parse and SheetJS perform browser-side extraction.
+- **Backend:** Hono on Cloudflare Workers; validated HTTP APIs and SQLite-compatible Cloudflare D1 with 15 numbered migrations.
+- **Identity:** Supabase Auth on the main deployment. Financial data resides in D1, scoped by a server-verified identity.
+- **Financial model:** Immutable source evidence, checked integer minor units, explicit economic transaction types, versioned reports and audited changes.
+- **Delivery:** GitHub main branch triggers native Cloudflare Workers Builds. The repository default is local/locked; the deployment guard preserves the dedicated production binding.
+
+Read [architecture](docs/04_ARCHITECTURE.md), [financial rules](docs/03_FINANCIAL_RULES.md), [schema diagrams](qa-independent/diagrams/README.md) and the [API contract](qa-independent/openapi.current.json).
+
+## Run locally
+
+Prerequisites: Git, Node.js 24 recommended (tested with 24.22.1), npm. Installed Chrome is needed for browser regression tests. Use a fresh checkout rather than an existing financial workspace.
+
+```powershell
+git clone https://github.com/Aaditya-kumar-singh/SmartSpend.git
+cd SmartSpend
+npm ci --ignore-scripts
+if (!(Test-Path .dev.vars)) { Copy-Item .dev.vars.example .dev.vars }
+npm run db:migrate:local
+npm run dev
+```
+
+Open http://127.0.0.1:5173/. The local application should report that its API and database are ready. Check the exit status of each command; stop and investigate a failure before continuing. Do not overwrite an existing environment file or database.
+
+For a guided import, use the seven files in [samples/input](samples/input), in numerical order. The [expected outputs](samples/expected) and [evaluator guide](qa-independent/EVALUATOR_GUIDE.md) provide the account assignments, column mapping, balance checkpoints and reconciliation decisions. No paid API, Supabase credentials or bank login is required for local evaluation.
+
+## Verification
+
+| Suite | Latest verified result | Scope |
+|---|---:|---|
+| TypeScript | Pass | Current application source |
+| Unit tests | 117/117 | Eleven test files |
+| Browser regression | 91/91 | Isolated Chrome; synthetic fixtures and mocked API/auth responses |
+| Database schema | 13/13 | Local Node SQLite, not remote D1 |
+| Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
+| Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
+| Hosted export / document checks | 6/6 and 9/9 | Earlier public evaluator browser acceptance |
+| Cloudflare build | Success | Application revision `9a0284a`; GitHub check and live HTTP verification |
+
+The earlier isolated seven-file workflow executed 650 API requests and passed 5/5 acceptance checks. Historical runs are not presented as fresh tests of every later revision. See [latest release verification](docs/43_SUBMISSION_RELEASE.md) for evidence and limitations.
+
+```powershell
+npm run typecheck
+npm test -- --maxWorkers=1
+npm run test:db
+node qa-independent/verify-submission-pack.mjs
+node scripts/test-supabase-auth.mjs
+node qa-independent/verify-ui-refresh.mjs
+```
+
+For an independent local production build, run `npm run build`; the hosted project uses the native Cloudflare build pipeline instead. Run integration suites sequentially and use isolated test persistence. No test command should target private production records.
+
+## Repository guide
+
+| Path | Purpose |
+|---|---|
+| `src/` | React screens, authentication, parsers, UI and client workflows |
+| `worker/` | Hono APIs, authorization and financial persistence |
+| `shared/` | Contracts, exact money and normalization logic |
+| `migrations/` | Database schema and integrity constraints |
+| `tests/` | Unit and integration specifications |
+| `samples/` | Synthetic statements and expected outputs |
+| `qa-independent/` | Reproducible verification, API reference and evaluator walkthrough |
+| `docs/` | Requirements, design, implementation, security and submission documentation |
+| `scripts/` | Local verification, guarded release and packaging tools |
+
+## Documentation
+
+Start with [submission release](docs/43_SUBMISSION_RELEASE.md), [requirements and assignment crosswalk](docs/33_ASSIGNMENT_STATUS.md), and [submission checklist](docs/21_SUBMISSION.md).
+
+- **Engineering:** [architecture](docs/04_ARCHITECTURE.md), [data model](docs/05_DATA_MODEL.md), [ingestion](docs/06_INGESTION.md), [reconciliation](docs/07_RECONCILIATION.md), [categorization](docs/08_CATEGORIZATION_AI.md), [API](docs/09_API.md), [analytics](docs/10_ANALYTICS_EXPORT.md).
+- **Experience:** [design system](docs/11_DESIGN_SYSTEM.md), [UI/UX](docs/12_UI_UX.md), [personalization](docs/38_PERSONALIZATION.md), [workbench](docs/40_WORKBENCH_VERIFICATION.md), [asset recovery](docs/41_ASSET_RECOVERY_AND_GOOEY_NAV.md), [profile](docs/42_ACCOUNT_PROFILE.md).
+- **Operations:** [security](docs/13_SECURITY.md), [tests](docs/15_TESTING.md), [development](docs/17_DEVELOPMENT.md), [deployment](docs/18_DEPLOYMENT.md), [Cloudflare Builds](docs/35_CLOUDFLARE_BUILDS.md), [authenticated acceptance](docs/34_AUTHENTICATED_ACCEPTANCE.md).
+
+The complete numbered specification and historical verification reports are preserved in [docs/](docs) and [qa-independent/](qa-independent). See [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency notices, including the retained React Bits license.
+
+## Limitations and responsible use
+
+- This is an assignment demonstration, not a regulated or production-certified finance service. Use synthetic statements only.
+- Text PDF extraction and configurable tabular layouts are supported; universal OCR and arbitrary bank format accuracy are not guaranteed. Source integrity is verified, but the server does not independently re-extract the document.
+- Categorization and reconciliation require review. Unknown transactions remain pending; no fabricated confidence score or automatic financial mutation.
+- Currencies remain separate. Optional FX previews require user-supplied exact-date rates and do not consolidate a multi-currency ledger.
+- Full live authenticated import-to-export, real two-identity isolation and provider email delivery are still pending. The current browser suite uses mocked authentication. Cloudflare per-step build logs, maximum-load/security testing and formal accessibility certification are not independently accepted.
+- Licensed React Bits Pro blocks and a published Unicorn Studio scene are not required or included. The active login uses the original local SVG artwork and ambient CSS.
+
+The project is prepared for evaluator handoff at the documented synthetic scope. External submission has not yet been sent.

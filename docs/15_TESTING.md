@@ -1,5 +1,5 @@
 # 15 — Test strategy and acceptance
-Vitest, fast-check, Cloudflare Workers Vitest integration with local D1, Playwright E2E, accessibility/manual visual. Verify deployed synthetic smoke separately. Golden synthetic fixtures independent of parser; no tests run yet.
+Current suites use Vitest, fast-check, local Node SQLite, isolated Wrangler/D1 API tests and Playwright/Chrome. Latest application: 117/117 units, 91/91 isolated browser checks, 13/13 SQLite schema checks, 24/24 fixture checks and TypeScript pass. Native cloud build success and live static/readiness checks verified. Historical golden workflow is independently documented; real authenticated financial acceptance remains pending. See [43_SUBMISSION_RELEASE.md](43_SUBMISSION_RELEASE.md). The matrix below defines acceptance coverage, not a claim that every edge case has passed.
 | Test | Acceptance |
 |---|---|
 | T01 | multi CSV/XLS/XLSX/PDF status, malformed/unsupported |

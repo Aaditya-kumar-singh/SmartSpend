@@ -17,7 +17,7 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 - [ ] Additional owner scope (authentication optional in original assignment): independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation. Runner and live preflight ready; requires two disposable confirmed QA users. See [34_AUTHENTICATED_ACCEPTANCE.md](34_AUTHENTICATED_ACCEPTANCE.md).
 - [x] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015. Formal OpenAPI standards validation remains a separate check.
 - [x] Current clean-copy dependency tree, exact versions, lock metadata, audit and runtime notice inventory verified; no version changes.
-- [x] Native Cloudflare GitHub connection and first cloud build verified: commit5703879 success, active Workera83a50b8, same D1, readiness401. No local rebuild required.
+- [x] Native Cloudflare GitHub connection and latest application build verified: commit 9a0284a success, live HTML/favicon 200 and anonymous readiness 401. No local rebuild required.
 - [ ] Inspect detailed cloud logs for exact installer exit and individual test results; prior local ci exit unconfirmed and current Builds API403.
 - [x] Historical r3 source-only packaging workflow and exact Git blob/hash verification; 241 files verified at28e384f. ZIP and manifest generated outside Git.
 - [ ] Refresh supplementary ZIP/manifest from final reviewed revision if desired; the assignment requires the Git repository, not a ZIP.
@@ -25,7 +25,7 @@ Updated 2026-12-07 against the original nine-page assignment. See [canonical ass
 - [ ] Optional screen recording.
 
 ## Evidence
-Seven-file hosted workflow: 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 hosted public retest: financial15/15, downloads6/6, original/preview9/9. Latest recorded main migration chain15, 97/97 units, mocked auth/isolation9/9 groups, hosted entry6/6 and form9/9; three initialized user workspaces. Successful full signed-in financial workflow remains unverified. Do not equate this scope with real bank coverage or unrestricted production certification.
+Seven-file hosted workflow: 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 hosted public retest: financial15/15, downloads6/6, original/preview9/9. Latest application: 117/117 units, 91/91 isolated browser checks, TypeScript, 13/13 SQLite schema and 24/24 fixture checks. Earlier main evidence: 15 migrations, mocked auth/isolation 9/9 groups, hosted entry 6/6 and form 9/9; three initialized workspaces. See [43_SUBMISSION_RELEASE.md](43_SUBMISSION_RELEASE.md). Successful full signed-in financial workflow remains unverified. Do not equate this scope with real bank coverage or unrestricted production certification.
 
 ## Optional improvements (assignment section7; not required)
 | Bonus | Current status |

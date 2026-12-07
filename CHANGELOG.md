@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07/08 — Submission documentation
+Rewrote README as an evaluator-first product and engineering guide; aligned current requirements, design, security, deployment, acceptance and handoff documentation with application revision 9a0284a. Verified 117 unit, 13 schema, 24 fixture checks and prior 91 isolated browser checks; successful native cloud build and live HTTP smoke. Historical reports preserved. No feature, database or dependency changes.
+
 ## 2026-12-07 — Browser branding and Settings icon
 Added a self-hosted SVG favicon based on the SmartSpend brand mark, consistent gear icons in the sidebar and account menu, and site-first browser titles for workspace and authentication routes. Typecheck, 117 unit tests and 91 isolated browser checks passed.
 

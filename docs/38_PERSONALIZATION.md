@@ -5,9 +5,9 @@
 - Preview tiles are selectable radio controls. Palette changes apply to reports, navigation, buttons, forms and the sign-in artwork. No external assets.
 - Desktop spacing: compact, comfortable, spacious. Desktop navigation: full or icon rail. Responsive tablet/mobile rules retain their original containment.
 - Reduced motion follows the system or forces reduction.
-- Default reporting currency initializes newly mounted reports and is restored by Reset filters; does not convert or mutate transactions. All 16 supported currencies are selectable as defaults.
+- Default reporting currency initializes reports and synchronizes the active report currency, clearing account scope when currency changes. It does not convert or mutate transactions. All 16 supported currencies are selectable as defaults.
 - Start page is used for a URL without a valid explicit route. Valid hash routes retain priority.
-- Browser-local preference object is allowlist-validated, versioned, persisted, and synchronized across tabs. No account identity or financial data stored in the preference object. Storage errors fall back to in-memory settings. Reset affects only these preferences.
+- Browser-local preference object is allowlist-validated, versioned, persisted, and synchronized across tabs. No account identity or financial data stored in the preference object. Storage errors fall back to in-memory settings. Reset preferences restores appearance and report filters, including an explicit currency override. Report search/account filters remain in memory and reset on reload or session change. See 40 for the fix.
 - Original authentication and workspace privacy rules unchanged. Preferences are device/browser-specific, not cloud-synced.
 
 ## Evidence (2026-12-07)

@@ -1,5 +1,5 @@
 # SmartSpend — assignment submission evidence matrix
-Snapshot 2026-12-07. Source: full original nine-page assignment and actual project evidence; current canonical record [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md). Earlier Dec6 matrix remains available in Git history. No estimated grade.
+Snapshot 2026-12-07. Source: full original nine-page assignment and actual project evidence; current canonical record [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md). Earlier Dec6 matrix remains available in Git history. Current application 9a0284a passed 117/117 units, 91/91 isolated browser checks, 13/13 schema and 24/24 fixture checks; native cloud build success and live smoke verified. See [submission release](../docs/43_SUBMISSION_RELEASE.md). No estimated grade.
 
 ## Mandatory requirements (assignment pp. 2–5, 9)
 Status key: **Implemented / verified** = demonstrated within stated synthetic or isolated scope; **Partial** = an implementation/evidence gap remains; **Pending** = not completed. Hosted evidence below is from the public synthetic evaluator unless expressly marked authenticated main.
