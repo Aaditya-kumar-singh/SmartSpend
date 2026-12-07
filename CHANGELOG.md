@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Hamburger navigation preference
+Added a third navigation style in Workspace Settings: a collapsible left-side modal drawer with all ten routes, active-route highlighting, keyboard focus and Escape/backdrop dismissal. Selection is persisted in existing browser-local preferences and applies immediately on desktop and mobile. Dock remains default; icon rail is unchanged. TypeScript, 117 unit tests and 94 isolated Chrome checks passed. No dependencies or backend changes.
+
 ## 2026-12-08 — macOS-style workspace dock
 Replaced default sidebar navigation with an original, theme-aware frosted-glass dock for all ten routes, with proximity magnification, active indicators, keyboard tooltips, mobile touch layout and reduced-motion fallback. Existing account menu and optional icon rail remain. TypeScript, 117/117 unit tests and 93/93 isolated Chrome checks passed. No new dependencies or backend changes. See docs/45_WORKSPACE_DOCK.md.
 

@@ -3,7 +3,7 @@
 ## Behavior
 - Forest, Ocean, Graphite, Sandstone and Iris; each supports light and dark modes. System mode responds to OS changes; explicit mode overrides it.
 - Preview tiles are selectable radio controls. Palette changes apply to reports, navigation, buttons, forms and the sign-in artwork. No external assets.
-- Desktop spacing: compact, comfortable, spacious. Desktop navigation: macOS-style dock (default, stored preference `full` retained for compatibility) or optional icon rail. The dock adapts to a two-row touch layout on narrow screens. See [45_WORKSPACE_DOCK.md](45_WORKSPACE_DOCK.md).
+- Desktop spacing: compact, comfortable, spacious. Navigation style: macOS-style dock (default, stored preference `full` retained for compatibility), hamburger menu (left modal drawer), or optional icon rail. The dock adapts to a two-row touch layout on narrow screens. See [45_WORKSPACE_DOCK.md](45_WORKSPACE_DOCK.md).
 - Reduced motion follows the system or forces reduction.
 - Default reporting currency initializes reports and synchronizes the active report currency, clearing account scope when currency changes. It does not convert or mutate transactions. All 16 supported currencies are selectable as defaults.
 - Start page is used for a URL without a valid explicit route. Valid hash routes retain priority.

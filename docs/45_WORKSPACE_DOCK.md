@@ -7,7 +7,12 @@ Default navigation is now a bottom-centered frosted-glass dock with all ten exis
 - Existing persisted navigation preference `full` now means the default dock; `rail` retains the optional prior icon rail and mobile disclosure. No preference migration or clearing.
 - No changes to financial API, auth logic, migrations, billing or data.
 
-## Local verification
+## Hamburger menu follow-up
+Settings → Appearance → Navigation style offers macOS-style dock, Hamburger menu, and Icon rail. Hamburger mode stores `hamburger` in the existing validated preference object, removes the dock and sidebar, and displays a top-left toggle opening a native modal navigation drawer. All ten routes use shared grouped links; route selection closes the drawer and focuses main content. Escape, backdrop dismissal, close button, active indicators, light/dark tokens, reduced motion and local preference persistence are retained. The default dock and existing rail remain unchanged.
+
+Follow-up verification: TypeScript exit 0, 117/117 unit tests and 94/94 isolated Chrome checks; zero page errors, unexpected API paths or unhandled writes. New check covers switching all three styles, persisted hamburger preference, ten links, active route, keyboard dismissal and focus, backdrop click and 320/390/768/1440px layouts. No live provider tests or production financial writes.
+
+## Local verification (dock introduction)
 TypeScript exit 0; 117/117 unit tests; 93/93 isolated Chrome checks with zero page errors, unexpected API paths or unhandled writes. The first browser run was 92/93 because the new dock test counted links before the app mounted; added an explicit wait and reran the entire suite successfully. Tests exercise ten routes, light/dark palettes, 320/390/768/1440px layouts, mouse magnification and neighbors with stable hitboxes, browser history, reduced motion, mobile targets, optional rail, account menu and synthetic authentication. Screenshots captured in ignored release/ui-refresh/dock-hover.png and dock-mobile.png. No live authenticated browser verification, physical-device test, formal accessibility certification or visual sign-off claimed.
 
 The project-local custom skills router is unavailable at the current allowed root. Used existing design requirements, source inspection, React/CSS and Playwright/Chrome verification. Native Cloudflare Builds remains the release path.

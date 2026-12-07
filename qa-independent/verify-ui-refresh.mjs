@@ -275,6 +275,21 @@ try{
   await layout(p,320);assert.ok(await nav.evaluate(el=>[...el.querySelectorAll("a")].every(a=>{const b=a.getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})));
   await nav.getByRole("link",{name:"Documents",exact:true}).click();await p.getByRole("heading",{name:"Documents",level:1}).waitFor();await p.screenshot({path:out+"/dock-mobile.png"});await p.close();
  });
+ await check("hamburger preference, drawer accessibility, persistence and responsive navigation",async()=>{
+  const p=await pageFor(false,"dark");await p.goto(url+"#settings");await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  await p.getByRole("radio",{name:"Hamburger menu",exact:true}).check();
+  const trigger=p.getByRole("button",{name:"Toggle navigation"}),drawer=p.getByRole("dialog",{name:"Navigation",exact:true});
+  await trigger.waitFor();assert.equal(await p.locator(".workspace-dock").count(),0);assert.equal(await p.locator(".sidebar").count(),0);
+  assert.equal(await p.locator(".app-body").evaluate(el=>getComputedStyle(el).marginLeft),"0px");
+  await trigger.focus();await trigger.press("Enter");await drawer.waitFor();assert.equal(await trigger.getAttribute("aria-expanded"),"true");assert.equal(await drawer.getByRole("link").count(),10);
+  assert.equal(await drawer.getByRole("link",{name:"Settings",exact:true}).getAttribute("aria-current"),"page");await p.keyboard.press("Escape");await drawer.waitFor({state:"hidden"});await p.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Toggle navigation");
+  await trigger.click();await drawer.waitFor();await p.mouse.click(1000,100);await drawer.waitFor({state:"hidden"});
+  await p.reload();await trigger.waitFor();assert.ok(await p.getByRole("radio",{name:"Hamburger menu",exact:true}).isChecked());
+  for(const width of [320,390,768,1440]){await layout(p,width);await trigger.click();await drawer.waitFor();const bounds=await drawer.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1);await drawer.getByRole("link",{name:"Profile",exact:true}).click();await p.getByRole("heading",{name:"Profile",level:1,exact:true}).waitFor();await drawer.waitFor({state:"hidden"});await p.waitForFunction(()=>document.activeElement?.id==="main-content");await trigger.click();await drawer.getByRole("link",{name:"Settings",exact:true}).click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();}
+  await trigger.click();await drawer.waitFor();await p.screenshot({path:out+"/hamburger-desktop.png"});await drawer.getByRole("button",{name:"Close navigation"}).click();await drawer.waitFor({state:"hidden"});
+  await p.getByRole("radio",{name:"macOS-style dock",exact:true}).check();await p.locator(".workspace-dock").waitFor();assert.equal(await trigger.count(),0);
+  await p.getByRole("radio",{name:"Icon rail",exact:true}).check();await p.locator(".sidebar").waitFor();await p.close();
+ });
  await check("sidebar GooeyNav effect across groups, history and motion fallback",async()=>{
   const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");
   await p.goto(url+"#settings");await p.getByRole("radio",{name:"Icon rail",exact:true}).check();await p.goto(url+"#overview");
