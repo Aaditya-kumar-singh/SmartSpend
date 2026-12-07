@@ -22,6 +22,12 @@ Original React/CSS/SVG implementation, not copied third-party components. No new
 - Shared styling: responsive dialog, chart selection, filter chips, focus feedback and bounded page-heading entrance. Existing reduced-motion rules retained.
 - Verification: 72/72 isolated Chrome checks, zero page errors, unexpected routes or writes; 110/110 unit tests and typecheck passed. Four new browser checks cover navigation keyboard/mobile behavior, real filter query parameters, filter collapse/apply and PDF page jump/zoom with a hash-verified two-page synthetic PDF. Earlier 68 checks retained. No real authenticated production workflow tested.
 
+## Cursor-responsive experience — completed follow-up
+- Complete login viewport controls the decorative scene, including cursor movement over the form. Stronger bounded tilt, independent foreground/background parallax, secondary orbit and pointer lighting. Form and hit targets stay stationary.
+- Shared delegated pointer listener highlights active buttons, navigation, settings tiles, charts, panels, filters, inputs and document/transaction surfaces. At most one pending animation frame; recalculates on scroll/resize, clears on exit/blur/route change, and releases listeners on unmount. No cursor replacement, analytics tracking or persisted pointer data.
+- Fine mouse pointers only; system and explicit reduced-motion preferences clear pointer effects immediately. Existing click, focus and disabled states retained.
+- Verification: 73/73 isolated Chrome checks; zero page errors, unexpected routes or writes. Added coverage for cursor positions, stable card dimensions, chart selection, navigation, settings, touch fallback and motion preference. Existing login check now also verifies form-side pointer response. 110/110 units and typecheck passed. Production GPU/frame-rate and signed-in smoke verification remain pending.
+
 ## Next phases
 1. Extend drill-down to other dimensions only where exact backend keys and allocation semantics support it.
 2. Workspace flow: transaction mobile layouts, clearer import/mapping stages and data-aware empty states. Preserve explicit approvals and evidence.

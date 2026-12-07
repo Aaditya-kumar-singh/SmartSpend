@@ -97,7 +97,10 @@ try{
   const scene=p.locator(".auth-art-scene"),depth=p.locator(".auth-depth");const b=await scene.boundingBox();
   assert.ok(b&&b.height>100);await p.mouse.move(b.x+b.width*.8,b.y+b.height*.25);await p.waitForFunction(()=>document.querySelector(".auth-art-scene").style.getPropertyValue("--ry")!=="");await p.waitForTimeout(400);
   assert.notEqual(await depth.evaluate(el=>getComputedStyle(el).transform),"matrix(1, 0, 0, 1, 0, 0)");assert.ok(await scene.evaluate(el=>parseFloat(el.style.getPropertyValue("--ry"))>0));
-  await p.mouse.move(1250,10);await p.waitForFunction(()=>document.querySelector(".auth-art-scene").style.getPropertyValue("--ry")==="");await p.emulateMedia({reducedMotion:"reduce"});await p.mouse.move(b.x+b.width*.7,b.y+b.height*.3);assert.equal(await depth.evaluate(el=>getComputedStyle(el).transform),"none");
+  const email=p.getByLabel("Email address"),e=await email.boundingBox();await p.mouse.move(e.x+e.width*.8,e.y+e.height*.5);
+  await p.waitForFunction(()=>document.querySelector("#auth-email").dataset.pointerActive==="true");assert.notEqual(await scene.evaluate(el=>el.style.getPropertyValue("--ry")),"");assert.ok(await scene.evaluate(el=>parseFloat(el.style.getPropertyValue("--shift-x"))>0));
+  await p.evaluate(()=>document.dispatchEvent(new PointerEvent("pointerout",{relatedTarget:null,pointerType:"mouse"})));await p.waitForFunction(()=>document.querySelector(".auth-art-scene").style.getPropertyValue("--ry")==="");
+  await p.emulateMedia({reducedMotion:"reduce"});await p.mouse.move(b.x+b.width*.7,b.y+b.height*.3);assert.equal(await depth.evaluate(el=>getComputedStyle(el).transform),"none");
   assert.equal(await scene.evaluate(el=>el.style.getPropertyValue("--ry")),"");assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));await p.screenshot({path:out+"/login-depth-1280x630.png"});await p.close();
  });
  await check("primary button hover and press feedback",async()=>{
@@ -133,6 +136,20 @@ try{
   await q.setViewportSize({width:1100,height:800});await q.goto(url+"#documents");await q.getByRole("button",{name:"View PDF",exact:true}).click();await q.getByText("Page 1 of 2",{exact:true}).waitFor();
   await q.getByLabel("Go to page").fill("2");await q.getByRole("button",{name:"Go",exact:true}).click();await q.getByText("Page 2 of 2",{exact:true}).waitFor();
   await layout(q,390);const canvas=q.locator(".pdf-canvas-wrap canvas");await q.getByLabel("Zoom",{exact:true}).selectOption("200");assert.ok(await canvas.evaluate(c=>c.getBoundingClientRect().width>c.parentElement.clientWidth));await layout(q,390);await q.getByLabel("Zoom",{exact:true}).selectOption("0");assert.ok(await canvas.evaluate(c=>c.getBoundingClientRect().width<=c.parentElement.clientWidth+1));await q.getByRole("button",{name:"Close original preview"}).click();assert.equal(await q.locator(".original-preview").count(),0);
+ });
+ await check("workspace cursor lighting follows position and preserves controls",async()=>{
+  const p=await pageFor(false,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url+"#overview");await p.getByRole("button",{name:"Export CSV"}).waitFor();
+  const metric=p.locator(".metric").first();await metric.scrollIntoViewIfNeeded();const b=await metric.boundingBox();
+  await p.mouse.move(b.x+b.width*.2,b.y+b.height*.5);await p.waitForFunction(()=>document.querySelector(".metric").dataset.pointerActive==="true");const left=await metric.evaluate(el=>parseFloat(el.style.getPropertyValue("--cursor-x")));assert.ok(left<35);
+  await p.mouse.move(b.x+b.width*.8,b.y+b.height*.5);await p.waitForFunction(()=>parseFloat(document.querySelector(".metric").style.getPropertyValue("--cursor-x"))>65);assert.ok((await metric.evaluate(el=>getComputedStyle(el).backgroundImage)).includes("radial-gradient"));
+  const after=await metric.boundingBox();assert.equal(after.width,b.width);assert.equal(after.x,b.x);
+  const chart=p.getByRole("button",{name:"Inspect 2026-11",exact:true});await chart.scrollIntoViewIfNeeded();await chart.hover();await p.waitForFunction(()=>document.querySelector('[aria-label="Inspect 2026-11"]').dataset.pointerActive==="true");assert.equal(await metric.getAttribute("data-pointer-active"),null);await chart.click();await p.getByRole("region",{name:"Selected chart details"}).waitFor();
+  const nav=p.locator('nav a[href="#settings"]');await nav.hover();await p.waitForFunction(()=>document.querySelector('nav a[href="#settings"]').dataset.pointerActive==="true");await nav.click();await p.getByRole("heading",{name:"Appearance",exact:true}).waitFor();
+  const theme=p.locator(".theme-option").first();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
+  await p.getByRole("radio",{name:"Reduce motion",exact:true}).check();await p.waitForFunction(()=>!document.querySelector("[data-pointer-active]"));await theme.hover();assert.equal(await theme.getAttribute("data-pointer-active"),null);
+  await p.getByRole("radio",{name:"Follow system",exact:true}).check();await theme.hover();await p.waitForFunction(()=>document.querySelector(".theme-option").dataset.pointerActive==="true");
+  await theme.dispatchEvent("pointermove",{pointerType:"touch",clientX:10,clientY:10});await p.waitForFunction(()=>!document.querySelector("[data-pointer-active]"));
+  await p.close();
  });
  await q.close();
 }finally{await browser?.close();await server.close()}

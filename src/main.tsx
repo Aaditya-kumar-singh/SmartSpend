@@ -5,6 +5,8 @@ import "./design.css";
 import "./themes.css";
 import "./interaction.css";
 import "./workspace-interactions.css";
+import "./pointer-effects.css";
+import {usePointerEffects} from "./pointer-effects";
 import {QuickNavigation} from "./quick-navigation";
 import {getPreferences,initializePreferences} from "./preferences";
 import {SettingsScreen} from "./settings-screen";
@@ -56,5 +58,6 @@ function App(){
  {status==="ready"&&<>{["overview","analytics","transactions","accounts"].includes(view)&&<ReportScreen view={view as "overview"|"analytics"|"transactions"|"accounts"} refreshKey={refresh}/>}<ImportScreen view={view} onUpdate={()=>setRefresh(n=>n+1)}/>{view==="review"&&<ReviewScreen refreshKey={refresh} onChange={()=>setRefresh(n=>n+1)}/>}{view==="settings"&&<SettingsScreen sessionMode={sessionMode}/>}</>}
  </main></div></div>;
 }
+function PointerEffects(){usePointerEffects();return null}
 initializePreferences();
-const root=document.getElementById("root");if(!root)throw Error("Missing root");createRoot(root).render(<React.StrictMode><AuthGate><App/></AuthGate></React.StrictMode>);
+const root=document.getElementById("root");if(!root)throw Error("Missing root");createRoot(root).render(<React.StrictMode><PointerEffects/><AuthGate><App/></AuthGate></React.StrictMode>);

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Cursor-responsive experience
+Extended login depth and parallax across the complete authentication viewport. Added pointer-position highlights to workspace panels, metrics, charts, buttons, navigation, filters, forms, settings and document rows. One shared frame-scheduled listener, no continuous animation loop or new dependencies; touch and reduced-motion fallbacks retained. Typecheck, 110/110 unit tests and 73/73 isolated Chrome checks passed. See docs/39_INTERACTION_ROADMAP.md.
+
 ## 2026-12-07 — Functional workspace interactions
 Added keyboard-searchable quick navigation, chart detail selection and monthly filter drill-down, collapsible advanced report filters, removable filter chips, unapplied-change feedback, PDF page jump and bounded visual zoom. Typecheck, 110/110 unit tests and 72/72 isolated Chrome checks passed; zero page errors, unexpected API routes or writes. No new dependencies or backend changes. See docs/39_INTERACTION_ROADMAP.md.
 

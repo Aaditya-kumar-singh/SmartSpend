@@ -1,0 +1,26 @@
+/* Pointer-aware decorative layer. Hit targets and financial values remain stable. */
+.auth-art-scene{--shift-x:0px;--shift-y:0px;perspective:950px}
+.auth-depth{transform:translate3d(var(--shift-x),var(--shift-y),0) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .23s cubic-bezier(.2,.65,.2,1)}
+.auth-depth .auth-illustration{transform:translate3d(calc(var(--shift-x)*.28),calc(var(--shift-y)*.28),30px);transition:transform .25s ease-out}
+.auth-orbit{transform:translate3d(calc(var(--shift-x)*-.65),calc(var(--shift-y)*-.65),-45px) rotateX(58deg) rotateZ(-24deg);transition:transform .28s ease-out}
+.auth-orbit-secondary{position:absolute;width:70%;aspect-ratio:1;border:1px dashed #d3e7d535;border-radius:50%;transform:translate3d(calc(var(--shift-x)*-.9),calc(var(--shift-y)*-.9),-65px) rotateX(64deg) rotateZ(18deg);transition:transform .3s ease-out;pointer-events:none}
+.auth-orbit-secondary i{position:absolute;width:6px;height:6px;border-radius:50%;background:#dfedce;box-shadow:0 0 12px #dce9c299;top:16%;left:14%}.auth-orbit-secondary i+i{top:82%;left:78%;width:4px;height:4px}
+.auth-layer-card{transform:translate3d(calc(var(--shift-x)*1.25),calc(var(--shift-y)*1.25),85px) rotate(-7deg);transition:transform .26s ease-out}
+.auth-layer-card:last-child{transform:translate3d(calc(var(--shift-x)*1.6),calc(var(--shift-y)*1.6),115px) rotate(7deg)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :root:not([data-motion=reduce]) .auth-art[data-pointer-active=true]{background-image:radial-gradient(ellipse at var(--scene-x) var(--scene-y),color-mix(in srgb,var(--art-bg,#17382c) 68%,#dcebcf),transparent 65%)}
+ :root:not([data-motion=reduce]) .auth-side[data-pointer-active=true]{background-image:radial-gradient(ellipse at var(--scene-x) var(--scene-y),color-mix(in srgb,var(--accent) 5%,transparent),transparent 55%)}
+ :root:not([data-motion=reduce]) .auth-art-scene[data-pointer-active=true]::before{background:radial-gradient(ellipse at var(--px) var(--py),#fff2,transparent 56%)}
+ :root:not([data-motion=reduce]) .primary[data-pointer-active=true]:not(:disabled)::after{background:radial-gradient(ellipse at var(--cursor-x) var(--cursor-y),color-mix(in srgb,var(--on-primary) 19%,transparent),transparent 72%);background-size:100% 100%;opacity:1}
+ :root:not([data-motion=reduce]) :is(.secondary,.text-action,.sidebar nav a,.theme-option,.settings-option,.chart-select,.filter-chip,.quick-result,summary)[data-pointer-active=true]{background-image:radial-gradient(ellipse at var(--cursor-x) var(--cursor-y),color-mix(in srgb,var(--accent) 10%,transparent),transparent 76%)}
+ :root:not([data-motion=reduce]) :is(.panel,.metric,.filter-bar,.document-row,.quick-dialog)[data-pointer-active=true]{background-image:radial-gradient(ellipse at var(--cursor-x) var(--cursor-y),color-mix(in srgb,var(--accent) 6%,transparent),transparent 58%)}
+ :root:not([data-motion=reduce]) :is(.panel,.metric,.filter-bar)[data-pointer-active=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 19%,transparent)}
+ :root:not([data-motion=reduce]) .sidebar nav a[data-pointer-active=true] svg{transform:translate(var(--cursor-dx),var(--cursor-dy))}
+ :root:not([data-motion=reduce]) .chart-select[data-pointer-active=true] .bar-track span{filter:brightness(1.12)}
+ :root:not([data-motion=reduce]) .tracker-table tr[data-pointer-active=true] td{background-color:var(--hover)}
+ :root:not([data-motion=reduce]) .auth-field[data-pointer-active=true] label{color:var(--accent)}
+ :root:not([data-motion=reduce]) :is(.auth-form input,.app-main input,.app-main select,.app-main textarea)[data-pointer-active=true]:not(:disabled):not([aria-invalid=true]){box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 12%,transparent)}
+}
+@media(max-width:700px){.auth-orbit-secondary{display:none}}
+@media(prefers-reduced-motion:reduce){.auth-depth{transform:none!important}}
+:root[data-motion=reduce] .auth-depth{transform:none!important}
