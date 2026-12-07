@@ -1,9 +1,9 @@
 # SmartSpend — final evaluator walkthrough
-Verified 2026-12-07. Public synthetic evaluation only; no login or paid service required.
+Updated 2026-12-07. Public synthetic evaluator requires no login; separate authenticated main requires Supabase sign-in. No paid service required. See [current assignment status](../docs/33_ASSIGNMENT_STATUS.md).
 
 ## Links
 - Populated evaluator: https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics
-- Main import demo: https://smartspend-qa-261206.kumaraaditya324.workers.dev/#documents
+- Main authenticated import pilot: https://smartspend-qa-261206.kumaraaditya324.workers.dev/#documents (verified Google/email identity required; ten-workspace capacity).
 - Private source repository: https://github.com/Aaditya-kumar-singh/SmartSpend (owner must grant evaluator access).
 - API: openapi.current.json; rendered diagrams: diagrams/README.md; setup, samples and financial logic: EVALUATOR_GUIDE.md.
 
@@ -17,7 +17,7 @@ Verified 2026-12-07. Public synthetic evaluation only; no login or paid service 
 7. Show repository documentation, diagrams, sample manifest and expected output. For mutation demonstrations use fictional inputs only in the import demo or an isolated evaluation copy. Never upload personal statements.
 
 ## Final live evidence
-Both sites readiness status ready/demo. 15/15 hosted financial checks (29 GET requests), 6/6 dashboard/export checks including four actual downloads, 9/9 original document/preview checks including seven SHA256-identical downloads and nonblank mobile PDF rendering. Earlier full hosted import: 462 requests, 218 approvals, 246 raw rows, 10 overlaps, one pending. No financial writes during final read-only demonstration.
+Latest check: both sites HTML200; public evaluator readiness200/demo; authenticated main anonymous readiness401 expected. Main has three initialized workspaces; full real signed-in financial workflow still needs independent verification. 15/15 hosted financial checks (29 GET requests), 6/6 dashboard/export checks including four actual downloads, 9/9 original document/preview checks including seven SHA256-identical downloads and nonblank mobile PDF rendering. Earlier full hosted import: 462 requests, 218 approvals, 246 raw rows, 10 overlaps, one pending. No financial writes during final read-only demonstration.
 
 ## Submission boundary
-Owner must grant private GitHub access to named evaluator. No external submission sent. No video recorded. Lockfile metadata repaired without version changes; clean trees/tests/build verified, installer exit unconfirmed due connector timeout. License inventory complete; standalone notice exceptions and bundled-asset/legal review remain. Public shared demo is not appropriate for real records; private security, post-optimization resource limits, remote recovery and full accessibility conformance remain production-hardening gates.
+Owner must grant private GitHub access to named evaluator. No external submission sent. No video recorded. Earlier r2 archive predates the auth changes; regenerate current ZIP. API contract and rendered diagrams need the auth revision. Lockfile metadata repaired without version changes; clean trees/tests/build verified, installer exit unconfirmed due connector timeout. License inventory complete; standalone notice exceptions and bundled-asset/legal review remain. Public shared demo is not appropriate for real records; private security, post-optimization resource limits, remote recovery and full accessibility conformance remain production-hardening gates.

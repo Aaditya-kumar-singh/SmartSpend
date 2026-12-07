@@ -1,14 +1,30 @@
 # 21 — Submission checklist
-Historical rubric checklist. Current evidence and outstanding release gates are in [FINAL_ACCEPTANCE_CHECKLIST.md](../qa-independent/FINAL_ACCEPTANCE_CHECKLIST.md); see [Evaluator guide](../qa-independent/EVALUATOR_GUIDE.md). Do not interpret unchecked historical items below as current test failures.
-- [ ] Git repo clean, third-party notices, no secrets/private statements.
-- [ ] Working React SPA/Hono Worker/browser parser, tested Wrangler setup and D1 migrations, ER/architecture diagrams and OpenAPI.
-- [ ] Mixed CSV/XLS/XLSX/PDF synthetic inputs, normalized output, manifest/golden metrics.
-- [ ] Fourth layout via isolated mapping/adapter; preview/errors/raw source/audit.
-- [ ] Re-upload/overlap/genuine equal purchases/card bill/transfers/refund/reversal/undo.
-- [ ] Category rules and bulk edits, approved totals/filters/merchant/account/payment/month/category, review count/value, drilldown/export.
-- [ ] Actual test results, extraction/classification/reconciliation metrics, supported fixtures and limitations (browser extraction/server validation boundary, measured file caps, no independent server re-extraction).
-- [ ] Security/privacy, AI model/provider/paid API disclosures, dependency and license review.
-- [ ] Responsive screenshots, keyboard/accessibility verification.
-- [ ] Dedicated Free Worker/D1 URL, verified auth, synthetic remote smoke, measured CPU/row quota; no paid subscriptions.
-- [ ] Optional 3–5 minute demo import -> review -> reconcile -> explain -> export -> retry.
-Evidence map: parsing 20% fixture accuracy; normalization 15% schema/exact money/provenance; categorization 15% rule/holdout; analytics 15% golden totals/filter/export; reconciliation 15% idempotency/false merge/settlement/undo; API 10% OpenAPI/worker; UX 5% responsive/accessibility; quality/docs 5% runbook/tests/limitations. Do not invent score.
+Updated 2026-12-07 against the original nine-page assignment. See [canonical assignment status](33_ASSIGNMENT_STATUS.md) and [evidence matrix](../qa-independent/SUBMISSION_EVIDENCE_MATRIX.md). Checked items are implemented or verified within the documented scope; unchecked items remain open, not necessarily missing mandatory functionality.
+
+## Required deliverables
+- [x] Working frontend/backend; separate hosted public synthetic evaluator and Supabase-authenticated main application.
+- [x] Git repository published privately; source and prior remote commit verified.
+- [x] Database source schema and migrations through 0015.
+- [x] API reference for 51 financial operations, previously runtime-reviewed.
+- [x] README and setup instructions.
+- [x] Architecture and ER diagram sources and eight rendered SVGs for the pre-auth baseline.
+- [x] Mixed CSV/XLS/XLSX/PDF fixtures and expected normalized output, verified 24/24.
+- [x] Financial logic, duplicate detection, reconciliation, categorization, assumptions and limitations explained.
+- [x] Third-party notices and documented free service choices; auth-specific inventory refresh remains.
+- [x] Written evaluator walkthrough (recording optional).
+
+## Final revision alignment and delivery
+- [ ] Independently verify full synthetic import-to-export on current authenticated main and two real identities' isolation; retain public evaluator separately.
+- [ ] Refresh API contract for Supabase mode, 401/503 responses and capacity; validate generated schema/ER/architecture for migrations 0014–0015.
+- [ ] Recheck clean install and notices after Auth dependency addition, without changing pinned versions unnecessarily.
+- [ ] Regenerate final source archive and manifest from latest verified Git commit; previous r2 predates authentication.
+- [ ] Grant named evaluator access to private GitHub repo and send submission.
+- [ ] Optional screen recording.
+
+## Evidence
+Seven-file hosted workflow: 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 hosted public retest: financial15/15, downloads6/6, original/preview9/9. Latest recorded main migration chain15, 97/97 units, mocked auth/isolation9/9 groups, hosted entry6/6 and form9/9; three initialized user workspaces. Successful full signed-in financial workflow remains unverified. Do not equate this scope with real bank coverage or unrestricted production certification.
+
+## Optional improvements (not required)
+Recurring subscriptions/payments, explainable unusual spending, explicit exchange-rate conversion and dedicated monthly report remain pending/partial. Merchant aliases, monthly grouping, user categories/rules and separate currencies already implemented. Authentication itself is optional in the rubric; branded SMTP is additional. Resource limits, recovery, accessibility and operational security are separate hardening gates. No paid service authorized.
+
+Evaluation weights: parsing20%, normalization15%, categorization15%, analytics15%, reconciliation15%, API10%, UX5%, quality/docs5%; not an earned score.

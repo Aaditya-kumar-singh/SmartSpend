@@ -1,4 +1,7 @@
 # Changelog
+
+## 2026-12-07 — Assignment status synchronization
+Reviewed all nine assignment pages and latest project/hosted evidence. Added docs/33_ASSIGNMENT_STATUS.md as canonical R01–R17 trace, required edge cases, deliverables, optional bonuses, current Supabase/evaluator separation, honest scope/limitations and remaining priorities. Synchronized requirements, submission checklist, evaluator guide, readiness and evidence matrix, architecture/schema/API revision labels, README and deployment handoff. Previous hosted retest30/30; latest recorded97/97 units and3/3 initialized identity workspaces. No new runtime tests or feature changes; generated API/diagrams and ZIP remain pending regeneration. Historical reports preserved.
 ## 2026-12-05 — Planning baseline
 Created 21 numbered research/specification/engineering Markdown documents, README, AGENTS and this changelog. No application code, dependencies, migrations, fixture files, integrations or runtime tests yet. LocalMCP initial write failed internally; connection recovered and documentation written in smaller batches. Separate expanded downloadable planning pack also prepared. No claim of application completion.
 

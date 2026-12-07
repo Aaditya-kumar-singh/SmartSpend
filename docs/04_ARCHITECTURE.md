@@ -1,4 +1,6 @@
 # 04 — Architecture
+
+**Current revision status (2026-12-07):** deployed main adds Supabase Auth with verified bearer-token admission and isolated D1 workspaces (15 migrations). Separate public evaluator uses a fixed synthetic workspace (13 migrations). Actual SPA uses custom hash navigation and custom DOM charts, not React Router/TanStack/Recharts. The original diagram/specification below is pre-Supabase planning; redraw generated architecture and ER diagrams before final delivery. See [32_SUPABASE_AUTH.md](32_SUPABASE_AUTH.md) and [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md).
 React/Vite TypeScript SPA + Tailwind, React Router, TanStack Table/Recharts; Hono/Zod Workers API, D1 SQL migrations, Wrangler and Cloudflare Vite plugin. PDF.js/SheetJS CE/Papa Parse browser Web Workers. Private D1 chunks. Pin verified versions. Single same-origin deployment.
 
 ~~~mermaid

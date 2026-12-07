@@ -1,6 +1,6 @@
 # SmartSpend — current architecture draft (independent QA)
 
-Source snapshot: 2026-12-06. React/Vite/TypeScript + Tailwind, hash navigation, Hono API, Zod validation, D1 and Wrangler. No React Router, TanStack Table or Recharts package in the inspected manifest. Charts are custom DOM. Source configuration defaults locked; deployed public demos explicitly use APP_MODE=demo with exact HTTPS origin and fixed shared synthetic workspace. See rendered diagrams in diagrams/.
+Source snapshot: 2026-12-06 (historical pre-Supabase diagrams; update required). Current main uses Supabase Auth and separate D1 with 15 migrations; only the separate synthetic evaluator remains public. See ../docs/32_SUPABASE_AUTH.md and ../docs/33_ASSIGNMENT_STATUS.md.  React/Vite/TypeScript + Tailwind, hash navigation, Hono API, Zod validation, D1 and Wrangler. No React Router, TanStack Table or Recharts package in the inspected manifest. Charts are custom DOM. Source configuration defaults locked; deployed public demos explicitly use APP_MODE=demo with exact HTTPS origin and fixed shared synthetic workspace. See rendered diagrams in diagrams/.
 
 ```mermaid
 flowchart TD

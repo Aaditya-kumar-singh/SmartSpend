@@ -1,5 +1,7 @@
 # 19 — Implementation roadmap
 72-hour assignment window from issuance; exact deadline not assumed. Indicative 42 working hours; planning is not implementation.
+
+**Current status — 2026-12-07:** stages 1–6 core features implemented and verified at documented synthetic scope; hosted public evaluator and authenticated main deployed. Stage 7 is partial (full latest authenticated workflow, two real identity isolation, resource/accessibility gates); Stage 8 deliverables exist but auth-aligned API/ER/architecture, clean setup, refreshed archive and evaluator access remain. See [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md). Historical milestones below retain earlier scope and must not be read as current blockers. Bonus recurring/anomaly/FX/monthly report remain optional.
 | Stage | Hours | Gate |
 |---|---:|---|
 | 1 | 4 | Vite/Hono/Wrangler scaffold, local D1 migrations, contracts, exact money tests; free-tier CPU/storage spike |

@@ -1,0 +1,26 @@
+# SmartSpend — consolidated current release readiness
+Snapshot 2026-12-07. Supersedes Dec6 readiness summary (preserved in Git history). **Assignment demonstration ready at verified synthetic scope; final revision/delivery incomplete; unrestricted production acceptance not established.** Canonical crosswalk: [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md).
+
+## Current status
+Major mandatory features implemented. Public populated evaluator is live and independent of main Supabase-authenticated application. Main workspaces now initialize for three confirmed accounts; ten-workspace pilot cap and aggregate logical budgets. Current generated API/ER/architecture and archive still need authentication revision alignment. No score or arbitrary completion percentage.
+
+| Area | Current evidence | Remaining |
+|---|---|---|
+| Golden workflow | 462 hosted requests,7 files,218 approved,10 overlaps,1 pending,4/4; earlier650 local requests,5/5 | Repeat authenticated main full workflow; synthetic only |
+| Dec7 hosted retest | 15/15 financial,6/6 exports,9/9 document preview/download; zero browser export/preview errors | All private session and mutation combinations |
+| Parsing/locator/storage | 28/28 parser,14/14 source/quota,11/11 discard; paginated documents and audit, source hashes verified | Independent extraction, worst-case PDF/XLSX, concurrent quotas and cleanup |
+| Financial correctness | 36/36 category-or-abstain,13/13 category workflow,15/15 reconciliation, Unicode21/21, currency41/41, analytics14/14 | Holdout accuracy not measured; competing-match UI, undo races |
+| API/schema | 51 operations prior runtime-reviewed,15 production migrations | Supabase auth contract and schema diagram regeneration, formal standards validation |
+| Responsive | Prior90/90 layout,4/4 keyboard; 9/9 hosted auth form with simulated provider | Full current signed-in navigation, screen reader, zoom/contrast |
+| Auth | 3/3 confirmed identities provisioned,9/9 mocked isolation groups,6/6 entry | Real successful signed-in end-to-end and two-identity isolation; email recovery/SMTP outside assignment |
+| Build/distribution | 97/97 units, tsc/build pass; prior dependency repair and clean-copy output; latest app commit4acd135 verified remote; private GitHub | Current clean setup, refreshed license inventory and archive, evaluator access |
+| Resources/recovery | Earlier CPU p99 exceeded nominal10ms, no runtime errors; actual synthetic backup restored locally7/7 | Post-auth hosted CPU/abuse/scale; remote recovery; not mandatory rubric features |
+
+## Priority
+1. Test current authenticated main with separate synthetic user workspaces and preserve source/financial invariants. No personal data or bypass.
+2. Refresh API contract, generated schema and architecture for current auth; verify setup/dependencies and regenerate archive from current Git source.
+3. Share repository with named evaluator and send submission; provide no-login public demo.
+4. Optional recurring subscriptions/payments, anomaly explanations, monthly report, FX; SMTP/video if desired.
+5. Separate operational hardening: session/retention/abuse, CPU/D1 scale, backup and accessibility.
+
+No new runtime tests or production changes in this documentation pass. See recent audit reports, FINAL_ACCEPTANCE_CHECKLIST.md, SUBMISSION_EVIDENCE_MATRIX.md, and ISSUE_TRACKER.md for evidence. Historical QA issues must not be interpreted as fresh reproduced failures.

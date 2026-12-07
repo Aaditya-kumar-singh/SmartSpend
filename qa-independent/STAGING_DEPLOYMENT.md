@@ -1,4 +1,9 @@
-# SmartSpend locked Cloudflare staging deployment — 2026-12-06
+# SmartSpend deployment history — 2026-12-06 to 2026-12-07
+
+## Current deployment (2026-12-07; supersedes all earlier configurations below)
+Main Worker smartspend-qa-261206 version 4147efa9-2fa5-4720-a246-678831d1a244, APP_MODE=supabase, dedicated D1 f7ff2da9-c870-4ef7-aba9-403d00103014, 15 migrations. Three confirmed identity workspaces initialized; cap ten with aggregate budgets. Public evaluator smartspend-e2e-261206 version39c22526-ff7d-4ebb-a887-7b43f4f16262, separate D1 ba8231a0-f171-49b4-8998-3ef30ee4da7a, 13 migrations, synthetic-only. Main HTML200, unauthenticated readiness401 expected; evaluator HTML/readiness200, latest financial15/15, exports6/6, documents9/9. Full current authenticated workflow pending. Follow docs/32_SUPABASE_AUTH.md for auth configuration and docs/33_ASSIGNMENT_STATUS.md for current requirements. Do not follow historical deployment commands or bind a public Worker to authenticated or prior private databases. Root config stays locked. No paid activation.
+
+## Historical staging records
 User explicitly requested hosting before remaining QA. Staging URL: https://smartspend-qa-261206.kumaraaditya324.workers.dev
 Worker: smartspend-qa-261206; version ad247f5d-5774-4ca3-9444-65e92418b3e0. Dedicated D1 smartspend-qa-261206-db (56066ae9-c1d0-416f-8e0f-2d55885a26bc), APAC. Existing unrelated databases untouched. Account subscriptions read: Cloudflare Free Plan, price 0. No paid product/R2 enabled.
 ## Executed

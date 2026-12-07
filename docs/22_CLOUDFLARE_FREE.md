@@ -1,5 +1,5 @@
 # 22 — Cloudflare Free deployment baseline (controlling ADR)
-Status: adopted for implementation planning; no cloud resources created or deployed.
+Status: adopted controlling baseline; latest deployed status 2026-12-07: dedicated Cloudflare Free public synthetic evaluator and Supabase-authenticated main, separate D1 bindings (13 and 15 migrations respectively). See [current assignment status](33_ASSIGNMENT_STATUS.md) and ../qa-independent/STAGING_DEPLOYMENT.md. Planning and original resource discovery below are historical; do not apply old binding instructions to current deployment.
 All numbered documents now reflect this baseline. Product requirements, financial semantics, design references, review/audit and testing gates remain in force. Revisit based on implementation evidence.
 
 ## Evidence and constraint
