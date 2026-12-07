@@ -1,48 +1,43 @@
 # 43 — Submission release and verification
 
-Application baseline: [9a0284a](https://github.com/Aaditya-kumar-singh/SmartSpend/commit/9a0284ad086969bac45a5185d12e10b6ea8e2526). Documentation refresh: 2026-12-07/08 (IST). This is the current submission entry point; dated stage reports remain historical evidence.
+Updated 2026-12-08 (IST). Current candidate includes audited account lifecycle/pagination, extended finance, the separately committed English scanned-PDF OCR feature and the local Setu synthetic bank connector. The original assignment rubric and seven-statement golden dataset remain unchanged. This document is the current release entry point; dated stage reports remain historical.
 
 ## Deliverables
 
-- [Public GitHub repository](https://github.com/Aaditya-kumar-singh/SmartSpend) and [professional README](../README.md).
-- [Public populated synthetic evaluator](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) and [authenticated application](https://smartspend-qa-261206.kumaraaditya324.workers.dev).
-- [Assignment crosswalk](33_ASSIGNMENT_STATUS.md), [evaluator guide](../qa-independent/EVALUATOR_GUIDE.md), [walkthrough](../qa-independent/FINAL_DEMO.md), [submission checklist](21_SUBMISSION.md).
-- [API reference](../qa-independent/openapi.current.json), [technical diagrams](../qa-independent/diagrams/README.md), [sample statements](../samples/input), [expected outputs](../samples/expected), and [third-party notices](../THIRD_PARTY_NOTICES.md).
+- [Public source repository](https://github.com/Aaditya-kumar-singh/SmartSpend) and [README/setup](../README.md).
+- [Populated public synthetic evaluator](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) and [authenticated main](https://smartspend-qa-261206.kumaraaditya324.workers.dev).
+- [Assignment crosswalk](33_ASSIGNMENT_STATUS.md), [submission checklist](21_SUBMISSION.md), [evaluator guide](../qa-independent/EVALUATOR_GUIDE.md), [walkthrough](../qa-independent/FINAL_DEMO.md), [acceptance checklist](../qa-independent/FINAL_ACCEPTANCE_CHECKLIST.md).
+- [Current API](../qa-independent/openapi.current.json), [architecture and ER diagrams](../qa-independent/diagrams/README.md), [sample statements](../samples/input), [expected outputs](../samples/expected), [third-party notices](../THIRD_PARTY_NOTICES.md).
+- [Extended finance](EXTENDED_FINANCE.md), [OCR implementation](OCR_IMPLEMENTATION.md), [bank sandbox setup](BANK_CONNECTIVITY_SANDBOX.md), [account lifecycle](45_ACCOUNT_MANAGEMENT_AND_REMAINING.md).
 
-## Subsequent typography update (2026-12-08)
-See [44_TYPOGRAPHY.md](44_TYPOGRAPHY.md) for global typography controls and the latest 92/92 isolated browser checks and 117/117 units. The application baseline and cloud evidence below refer to the earlier verified release.
+## Evidence and boundaries
 
-## Current implementation and checks
-
-| Gate | Evidence | Scope |
+| Gate | Result | Scope |
 |---|---|---|
-| TypeScript | Exit 0 | Latest local source |
-| Vitest | 117/117; 11 files | Rerun during submission preparation |
-| Chrome UI | 91/91; zero page errors, unexpected API routes or unhandled writes | Latest application revision; mocked auth/financial API, synthetic fixtures |
-| SQLite schema | 13/13 | Rerun; local Node SQLite |
-| Fixture integrity | 24/24 | Rerun; fixture hashes and golden arithmetic |
-| Native Cloudflare build | GitHub check completed/success for 9a0284a | Individual cloud logs not inspected |
-| Main public HTTP smoke | HTML 200; favicon 200 image/svg+xml; anonymous readiness 401; obsolete PDF module 404 text/plain | Read-only, no authenticated data |
-| Public evaluator smoke | HTML 200; readiness 200 | Separate existing deployment, not necessarily same UI revision |
+| TypeScript | Pass | Combined extended-finance and OCR source |
+| Unit tests | 138/138, 14 files | Combined source |
+| Isolated Chrome | 100/100, zero page errors/unexpected API requests | Prior extended-finance run before OCR merge; mocked API/auth and historical rates |
+| Dedicated OCR | Real Chrome image-only/mixed synthetic PDFs; 17-request isolated Hono scenario, 15-request blocked low-confidence scenario | Separate committed OCR implementation; see OCR report |
+| SQLite | 13/13 original schema checks | Node SQLite, not remote D1 |
+| Fixture integrity | 24/24 | Golden source hashes, expected ledger and totals |
+| API contract | 52 operations / 47 paths; 63 observed success statuses; 143 financial requests and 118 mocked auth checks | Earlier runtime contract; current structural verification passed, not formal standards conformance |
+| Account lifecycle | 12/12 mocked auth groups, archive/restore, 205 accounts | Earlier isolated acceptance; production migration 0016 successfully applied |
+| Schema inventory | 16 migrations, 31 tables, 45 foreign keys, 2 views, 15 named indexes, 73 triggers; integrity ok, zero FK violations | Fresh in-memory introspection |
+| Diagrams | 8/8 Chrome rendering/viewport checks | Source-derived SVGs; not accessibility certification |
+| Bank sandbox | 6/6 Node mock tests | Local operator tool; no actual provider or live bank call |
+| Dependencies | 319 lock entries, 208 installed Windows, 26 runtime package entries; 17 notice exceptions, zero known runtime vulnerabilities | Current installed tree; not clean-install or legal certification |
+| Latest previously verified native build | OCR commit [fa1eb75](https://github.com/Aaditya-kumar-singh/SmartSpend/commit/fa1eb75fd81e0fd897f564be6f249d7d95c085e0) completed successfully | GitHub Workers Builds check; subsequent candidate checked separately |
 
-Earlier end-to-end synthetic evidence: 650 local API requests / 5 acceptance checks, and 462 hosted requests / 4 golden checks. Seven statements, 246 raw records (17 metadata), 10 overlapping candidates, 218 approved transactions, one pending; INR and USD totals match reviewed golden fixtures. Previous hosted financial, export and document checks were 15/15, 6/6 and 9/9 respectively. See the assignment status and dated QA reports for exact boundaries. No claim of a fresh real signed-in import or automatic classification accuracy.
+Historical end-to-end evidence: 650 isolated API requests / 5 acceptance checks, 462 hosted synthetic requests / 4 golden checks. Seven statements, 246 raw records (17 metadata), 10 overlaps, 218 approved and one pending. INR net expense 57,210.76 and income 60,000.00; USD net expense 7,985.60 and income 20,000.00. Never add unconverted currencies. Previous read-only hosted financial checks 15/15, export 6/6, document 9/9.
 
-## UI and account release
+## Release scope and known limitations
 
-Ten routes; responsive workbench and mobile cards; source/correction/audit drawer; theme-aware sidebar particles; five palettes; keyboard navigation; profile display-name metadata, verified-email recovery and direct account-menu local sign-out. Original SVG login artwork and CSS ambient lighting remain active after the Unicorn export was reverted. Settings gear, branded SVG favicon and site-first tab titles are live in the current application build. Pro sidebar configuration is unfinished and intentionally excluded; no license or external renderer is required.
+The mandatory assignment is ready for demonstration at its documented synthetic scope. Optional extended features do not change the original ledger or golden sample. FX is a reference estimate; missing exact-date rates suppress converted totals. Manual entries are user-entered evidence requiring mapping and approval, not bank statements. Budgets/goals are browser-local and not synced or backed up. OCR is bounded English image-only page recognition, not guaranteed universal accuracy. The Setu tool is sandbox-only: actual credentials/provider validation and regulated production onboarding remain outstanding. No paid activation.
 
-The parser module recovery prompts for reload and preserves verified originals for Resume. Static missing assets return 404 rather than HTML; OAuth callback remains explicitly routed. Original source files and existing financial records have not been changed during this documentation pass.
+The user deferred the actual two-user authenticated test after the second identity failed sign-in before financial testing. Do not claim real user isolation acceptance based on mocked provider tests. Email delivery/recovery, focused hosted bonus verification, accessibility, full performance/concurrency and remote recovery remain separate quality gates. Public evaluator is shared, synthetic only and may have an older UI. Actual delivery to evaluator is still pending; no grade or production certification claimed.
 
-## Submission boundary
+## Reproduction and distribution
 
-The mandatory feature set is implemented at the documented synthetic scope. The repository, setup, migration source, API description, fixtures and written demonstration are ready to share. Actual delivery to the evaluator is an owner action. No grade or unrestricted production certification is claimed.
+Run README setup from a fresh checkout (Node 24 recommended). Run unit, SQLite, fixture, browser and dedicated OCR tests sequentially. Native Cloudflare Builds deploys main; no local production rebuild or remote financial data mutation required. Root configuration remains locked, with separate main/evaluator bindings. Supplemental ZIP/manifest is generated from the exact reviewed committed tree with scripts/package-current-source.ps1 in a detached worktree; existing historical archives do not represent this candidate.
 
-Remaining independent acceptance: two disposable confirmed identities for real authenticated import-to-export and isolation; actual email recovery delivery and any required OAuth consent configuration; focused hosted bonus acceptance; formal OpenAPI validation, accessibility, maximum-load/concurrency/security/retention and remote recovery tests. These boundaries are separate from the original mandatory scope where authentication and the identified bonuses were optional. The public evaluator is shared and synthetic only. No paid services activated during this pass.
-
-The Git repository is the required source deliverable. A supplementary archive, if generated, must be tied to the final committed tree, include only reviewed source and synthetic fixtures, and be accompanied by its external SHA-256 manifest. Existing historical archives are not the current revision.
-
-## Reproduction
-
-Follow the README setup on Node 24 with a fresh checkout. Run the unit, schema, fixture and isolated browser commands sequentially. Native Cloudflare Builds handles the hosted main; the root Wrangler config remains locked. Do not rebuild or redeploy unrelated projects, reset databases, commit secrets, or change the populated golden dataset.
-
-Documentation review used the existing assignment crosswalk and recorded implementation evidence, not a newly opened copy of the original PDF. The custom skill router/registry was unavailable in the permitted LocalMCP project root. Direct source inspection, editorial revision, actual command results and live read-only checks were used.
+The documentation refresh uses the existing reviewed assignment crosswalk and current source/test evidence; original PDF was not re-opened for a new rubric interpretation. Project-local custom skill router/registry not available. Source inspection, test execution, editorial consistency checks and schema regeneration were used. Unrelated parallel edits are excluded from the release.

@@ -21,3 +21,10 @@ Proposed baseline; implementation unverified.
 | 017 | Cloudflare Access human login plus independent RS256 app-token verification, exact origin and allowlist; per-issuer/subject hashed workspace, two remote evaluator workspaces cap; no public registration. Live auth, quotas and revocation must be verified before enabling remote mode. |
 
 Risks: PDF layout/OCR error (high: review, balance/row checks); false duplicate merge (high: strong identity, one-to-one, undo); wrong signs/card payment (high: explicit conventions, golden tests); incomplete statements (high: coverage, no fake balance); dependency/upload security (high: pin/isolate); AI leakage/hallucination (high: opt-in/redaction/no mutation); scope/timebox (high: P0 gates); design license (medium: verify reuse); APIs unavailable (medium: cache/local fallback); mobile-to-web mismatch (medium: responsive tests). Additional high risks: 10 ms CPU/shared quota (real synthetic measurement, cap batches); client extraction trust boundary (raw source/preview/server validation, disclose); chunk storage (quota, verified digest, cleanup); stale writes (atomic assertions); auth bypass (verify JWT and scope). Open: versions, fixture layouts, optional provider, actual plan/quota and auth setup. Record ADR revisions, evidence and consequences.
+
+
+## Follow-up decisions (2026-12-08)
+- Account archive/restore retains immutable links and blocks new mappings using 0016; do not delete linked accounts.
+- Optional FX uses exact transaction-date reference rates and suppresses incomplete estimates. No unconverted cross-currency sum.
+- Manual-entry source is explicitly user-entered, not bank-issued. Plans are browser-local and self-reported, not a financial ledger or server backup.
+- Local bounded OCR preserves original source; uncertain evidence requires review. Live AA access is not represented as enabled; sandbox only, real provider onboarding and consent still required. See [extended finance](EXTENDED_FINANCE.md).

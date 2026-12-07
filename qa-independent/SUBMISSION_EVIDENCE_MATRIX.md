@@ -1,5 +1,5 @@
 # SmartSpend — assignment submission evidence matrix
-Snapshot 2026-12-07. Source: full original nine-page assignment and actual project evidence; current canonical record [33_ASSIGNMENT_STATUS.md](../docs/33_ASSIGNMENT_STATUS.md). Earlier Dec6 matrix remains available in Git history. Current application 9a0284a passed 117/117 units, 91/91 isolated browser checks, 13/13 schema and 24/24 fixture checks; native cloud build success and live smoke verified. See [submission release](../docs/43_SUBMISSION_RELEASE.md). No estimated grade.
+Snapshot 2026-12-08. Existing assignment rubric unchanged. Combined source unit 138/138, base schema 13/13, fixture 24/24, bank sandbox 6/6; prior extended-finance UI 100/100. See [current release](../docs/43_SUBMISSION_RELEASE.md).
 
 ## Mandatory requirements (assignment pp. 2–5, 9)
 Status key: **Implemented / verified** = demonstrated within stated synthetic or isolated scope; **Partial** = an implementation/evidence gap remains; **Pending** = not completed. Hosted evidence below is from the public synthetic evaluator unless expressly marked authenticated main.
@@ -18,7 +18,7 @@ Status key: **Implemented / verified** = demonstrated within stated synthetic or
 | R10 / T10 | Repeated upload/retry and cross-document duplicates | Implemented / verified | 10 overlaps linked, both evidence sources retained; genuine equal purchases remain distinct; retry/hash checks | Latest authenticated full import, concurrent D1 undo/replay |
 | R11 / T11 | Card repayments and internal transfers; preserve both sides, no double-count | Implemented / verified | INR 25,000 card payment excluded from additional expense, transfer and gateway settlement reviewed; exact golden totals | Latest authenticated mutation and competing-match UI tests |
 | R12 / T12 | Refunds, reversals, potential matches, uncertain human review | Implemented / verified | Refund INR 2,000, reversal INR 123; allocation and reconciliation 15/15, uncertain source stays pending | Additional ambiguous/partial match and concurrent undo acceptance |
-| R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — current API/schema/architecture updated; final delivery pending | Public GitHub verified; main and evaluator live; cloud build success5703879; 51 operations and62 success statuses verified,116 mocked auth checks; 15 migrations,31 tables,45 FKs,8/8 rendered diagrams | Cloud per-step logs uninspected; supplementary package refresh and actual submission; signed-in workflow additional owner scope |
+| R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — final external delivery pending | 52 operations, 63 success statuses, 16 migrations, 31 tables, 45 FKs; source, setup, diagrams and fixture evidence updated | Latest cloud verification separate; real two-user test deferred; handoff pending |
 | R14 / T14 | Mixed suggested 100–300 transaction dataset and expected output (p.7) | Implemented / verified | 7 synthetic documents, 246 raw incl17 metadata, 229 candidates, 10 overlaps, 219 unique candidates, 218 approved, 1 pending; 24/24 sample integrity checks | Synthetic examples only, not proof of universal bank parser accuracy |
 
 No major mandatory feature is known missing. This does not mean every mandatory edge case is independently tested on the new authenticated main version. R13 remains partial until current artifacts and delivery access are aligned.
@@ -44,9 +44,12 @@ No major mandatory feature is known missing. This does not mean every mandatory 
 | R15 explainable unusual spending | Implemented locally; browser/hosted acceptance pending |
 | R15 monthly financial summaries | Implemented / verified (monthly grouping) |
 | R15 custom categories/rules | Implemented / verified |
-| R16 multiple currencies with explicit FX | Manual exact-date preview implemented locally; no automatic rates or consolidation |
+| R16 multiple currencies with explicit FX | Manual and automatic historical rates plus consolidated reference-currency reports locally tested; hosted acceptance pending |
 | R17 downloadable monthly spend reports | Dedicated monthly summary CSV implemented locally; browser/hosted acceptance pending |
 AI optional and disabled; no external AI, FX or paid enrichment APIs required. Demo recording optional; written walkthrough exists.
 
 
 See canonical status for current deployment, deliverables, limitations and priorities.
+
+
+Additional owner scope: [extended finance, OCR and bank sandbox](../docs/EXTENDED_FINANCE.md).

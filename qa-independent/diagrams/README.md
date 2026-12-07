@@ -11,4 +11,4 @@ All SVG files open directly in a browser and remain vector-editable. Architectur
 - [07-er-classification-and-corrections.svg](07-er-classification-and-corrections.svg)
 - [08-er-other-schema-tables.svg](08-er-other-schema-tables.svg)
 
-Schema: 31 tables, 45 foreign keys, 15 migrations. Reporting views and trigger constraints are described in ../database-er-draft.md.
+Schema: 31 tables, 45 foreign keys, 16 migrations. Reporting views and trigger constraints are described in ../database-er-draft.md.

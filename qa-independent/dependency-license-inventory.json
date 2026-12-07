@@ -1,12 +1,12 @@
 {
   "scope": "All locked package metadata and installed Windows package root notice files; no license legal certification, nested bundled code/asset completeness or other-platform installation claim.",
-  "total": 309,
-  "installed": 198,
-  "runtimeInstalled": 12,
+  "total": 319,
+  "installed": 208,
+  "runtimeInstalled": 26,
   "counts": {
     "(MIT AND Zlib)": 1,
     "0BSD": 4,
-    "Apache-2.0": 29,
+    "Apache-2.0": 33,
     "Apache-2.0 AND LGPL-3.0-or-later": 3,
     "Apache-2.0 AND LGPL-3.0-or-later AND MIT": 1,
     "BSD-2-Clause": 2,
@@ -16,7 +16,7 @@
     "CC0-1.0": 1,
     "ISC": 6,
     "LGPL-3.0-or-later": 10,
-    "MIT": 231,
+    "MIT": 237,
     "MIT OR Apache-2.0": 5,
     "MPL-2.0": 12
   },
@@ -142,6 +142,18 @@
       "integrity": true
     },
     {
+      "path": "node_modules/@tesseract.js-data/eng",
+      "version": "1.0.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/cloudflare/node_modules/undici-types",
       "version": "5.26.5",
       "installed": true,
@@ -170,7 +182,7 @@
       "version": "0.0.3",
       "installed": true,
       "versionMatch": true,
-      "dev": true,
+      "dev": false,
       "optional": false,
       "license": "MIT",
       "notices": [],
@@ -2225,6 +2237,18 @@
       "integrity": true
     },
     {
+      "path": "node_modules/@tesseract.js-data/eng",
+      "version": "1.0.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/@types/babel__core",
       "version": "7.20.5",
       "installed": true,
@@ -2528,6 +2552,20 @@
       "license": "Apache-2.0",
       "notices": [
         "LICENSE.txt"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/bmp-js",
+      "version": "0.1.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE"
       ],
       "resolved": true,
       "integrity": true
@@ -3201,6 +3239,34 @@
       "integrity": true
     },
     {
+      "path": "node_modules/idb-keyval",
+      "version": "6.3.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "Apache-2.0",
+      "notices": [
+        "LICENCE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/is-url",
+      "version": "1.2.4",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE-MIT"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/jiti",
       "version": "2.7.0",
       "installed": true,
@@ -3547,7 +3613,7 @@
       "version": "2.7.0",
       "installed": true,
       "versionMatch": true,
-      "dev": true,
+      "dev": false,
       "optional": false,
       "license": "MIT",
       "notices": [
@@ -3576,6 +3642,20 @@
       "installed": true,
       "versionMatch": true,
       "dev": true,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/opencollective-postinstall",
+      "version": "2.0.3",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
       "optional": false,
       "license": "MIT",
       "notices": [
@@ -3811,6 +3891,20 @@
       "integrity": true
     },
     {
+      "path": "node_modules/regenerator-runtime",
+      "version": "0.13.11",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/rollup",
       "version": "4.70.0",
       "installed": true,
@@ -3951,6 +4045,34 @@
       "integrity": true
     },
     {
+      "path": "node_modules/tesseract.js",
+      "version": "7.0.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "Apache-2.0",
+      "notices": [
+        "LICENSE.md"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/tesseract.js-core",
+      "version": "7.0.0",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "Apache-2.0",
+      "notices": [
+        "LICENSE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/tinybench",
       "version": "6.2.5",
       "installed": true,
@@ -3997,7 +4119,7 @@
       "version": "0.0.3",
       "installed": true,
       "versionMatch": true,
-      "dev": true,
+      "dev": false,
       "optional": false,
       "license": "MIT",
       "notices": [],
@@ -4115,6 +4237,20 @@
       "integrity": true
     },
     {
+      "path": "node_modules/wasm-feature-detect",
+      "version": "1.10.1",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "Apache-2.0",
+      "notices": [
+        "LICENSE"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
       "path": "node_modules/web-streams-polyfill",
       "version": "4.0.0-beta.3",
       "installed": true,
@@ -4133,7 +4269,7 @@
       "version": "3.0.1",
       "installed": true,
       "versionMatch": true,
-      "dev": true,
+      "dev": false,
       "optional": false,
       "license": "BSD-2-Clause",
       "notices": [
@@ -4147,7 +4283,7 @@
       "version": "5.0.0",
       "installed": true,
       "versionMatch": true,
-      "dev": true,
+      "dev": false,
       "optional": false,
       "license": "MIT",
       "notices": [
@@ -4272,6 +4408,20 @@
       "license": "MIT",
       "notices": [
         "LICENSE.md"
+      ],
+      "resolved": true,
+      "integrity": true
+    },
+    {
+      "path": "node_modules/zlibjs",
+      "version": "0.3.1",
+      "installed": true,
+      "versionMatch": true,
+      "dev": false,
+      "optional": false,
+      "license": "MIT",
+      "notices": [
+        "LICENSE"
       ],
       "resolved": true,
       "integrity": true

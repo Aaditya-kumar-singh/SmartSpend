@@ -4,7 +4,7 @@
 
 Accounts now has a dedicated Add account action, loading/error/retry states, explicit empty state, and search by account name, institution or masked identifier with type/currency filters. A shared dialog is used by Accounts and document mapping. Supported types: bank, credit card, cash, wallet and payment gateway; supported currencies come from the existing contract. Optional identifier is restricted to four digits. Ownership must be explicitly confirmed. The existing authenticated GET/POST ledger accounts routes are reused; same-request retries reuse the client UUID and the server returns the existing identical account or a conflict. Successful creation refreshes Accounts and auto-selects the new account when created from mapping. No bank connection or fabricated balances. Direct creation on the new Accounts screen is disabled for the shared public evaluator; this is a UI restriction, not a change to the public demo's mutation permissions.
 
-No schema, endpoint, dependency or production financial data change. Account name/institution editing was added in the subsequent update; archiving, merging, deletion and currency/type changes are not implemented. These require separately reviewed safeguards for linked sources, account identity, audit and versioned reports. Existing account list APIs are limited to 200 results; the UI now discloses that boundary but does not implement server pagination.
+Initial creation slice used the existing schema and API; subsequent audited metadata editing, archive/restore and pagination are documented below. Merging, destructive deletion and currency/type changes remain unsupported.
 
 ## Verified
 
@@ -34,8 +34,8 @@ Verification: 97/97 isolated browser checks, 117/117 unit tests, 13/13 original 
 | P1 | Actual authenticated two-user workflow | Deferred at owner's request; first login succeeded, second failed before any financial test checkpoint. Actual full workflow not accepted. |
 | P1 | Assignment handoff | Public repo and demo ready at documented synthetic scope; external submission remains unverified. Refresh supplementary archive after the final code revision. |
 | P2 | Real provider acceptance | Actual Google/email/recovery delivery, consent audience, session expiration/revocation; default SMTP limits remain. |
-| P2 | Optional financial bonuses | Recurring and unusual spending suggestions, monthly CSV and manual FX implemented; focused hosted acceptance pending. Automated FX consolidation not implemented. |
+| P2 | Optional financial bonuses | Recurring/unusual spending and monthly CSV present; manual/automatic FX and consolidated reports tested locally; focused hosted acceptance pending. |
 | P2 | Production hardening | Resource and concurrency bounds, independent extraction/OCR limits, retention/backup/remote restore, accessibility and formal API validation. |
-| P3 | Additional product features outside original assignment | Manual transaction creation, budgeting, goals, live bank integration, automatic FX and complete account lifecycle are future scope, not missing mandatory assignment requirements. |
+| P3 | Additional product features outside original assignment | Manual entry, browser-local budgeting and goals, bounded English OCR and a sandbox-only bank adapter implemented at stated local scope. Real bank connectivity not enabled. See [extended finance](EXTENDED_FINANCE.md). |
 
 The original requirements crosswalk is [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md). The original assignment is not re-opened during this source audit; the existing crosswalk and current tests are used. No claim of exhaustive testing, full accessibility or production certification. Custom project-local skill router unavailable; source inspection, existing contracts, TypeScript and Chrome verification used.

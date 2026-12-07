@@ -2,6 +2,9 @@ import {apiFetch} from "./auth-client";
 import {loadAccounts} from "./account-list";
 import {SpendInsights} from "./spend-insights";
 import {FxPreview} from "./fx-preview";
+import {ConsolidatedReport} from "./consolidated-report";
+import {PlanningPanel} from "./planning-panel";
+import {monthRange} from "../shared/planning";
 import {monthlySpendCsv} from "../shared/spend-insights";
 import {useEffect,useLayoutEffect,useState,useRef} from "react";
 import type {ExportRow} from "../shared/export";
@@ -71,7 +74,7 @@ function Breakdown({
  </>;
 }
 
-export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"transactions";refreshKey:number}){
+export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"analytics"|"transactions";refreshKey:number;sessionMode:"local"|"supabase"|"access"|"demo"|null}){
  const filter=useWorkspaceFilter();
  const [options,setOptions]=useState<Options|null>(null),[draft,setDraft]=useState<ReportFilter>(filter),[summary,setSummary]=useState<Summary|null>(null),[page,setPage]=useState<Page|null>(null),[offset,setOffset]=useState(0),[error,setError]=useState(""),[loading,setLoading]=useState(true),[exporting,setExporting]=useState(""),[refresh,setRefresh]=useState(0);
  const [inspector,setInspector]=useState<InspectorTarget|null>(null);
@@ -129,6 +132,16 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
    for(const row of p.rows){if(seen.has(row.id))throw Error("Duplicate report transaction");seen.add(row.id);rows.push(row)}
    if(p.next===null)return rows;at=p.next;
   }
+ }
+
+ async function loadCurrency(currency:string,signal:AbortSignal):Promise<Tx[]>{
+  if(!summary)throw Error("Report unavailable");
+  if(currency===filter.currency)return loadInsights(signal);
+  const scope={...filter,currency,account:""};
+  const s=await api<Summary>("/summary?"+params(scope),signal);
+  if(s.version!==summary.version)throw Error("Ledger changed. Refresh the report before continuing.");
+  const rows:Tx[]=[],seen=new Set<string>();let at=0;
+  while(true){const p=await api<Page>("/transactions?"+params(scope,{offset:String(at),version:String(s.version)}),signal);validatePage(p,s.version,currency,at,s.summary.count);for(const row of p.rows){if(seen.has(row.id))throw Error("Duplicate report transaction");seen.add(row.id);rows.push(row)}if(p.next===null)return rows;at=p.next}
  }
 
  function downloadMonthly(){
@@ -205,11 +218,14 @@ export function ReportScreen({view,refreshKey}:{view:"overview"|"analytics"|"tra
    <div className="panel"><div className="report-heading"><h2>Expense breakdown</h2><select aria-label="Breakdown dimension" value={filter.dimension} onChange={e=>{const dimension=e.target.value;setDraft(old=>({...old,dimension}));setWorkspaceFilter({...filter,dimension})}}>{["category","merchant","account","payment","month"].map(v=><option key={v}>{v}</option>)}</select></div><Breakdown key={"groups"+params(filter)} rows={summary.breakdown} currency={summary.currency} dimension={filter.dimension} onDrilldown={dimensionDrilldown}/>{summary.breakdownTruncated&&<p>Only the first 100 groups are shown. Narrow the filters for full detail.</p>}</div></div>
    <div className="report-grid"><div className="panel"><h2>Explain my total</h2><dl className="metric-detail"><dt>Gross expenses (includes gateway fees)</dt><dd>{fmt(summary.currency,s.gross)}</dd><dt>Less refunds</dt><dd>{fmt(summary.currency,s.refunds)}</dd><dt>Less expense reversals</dt><dd>{fmt(summary.currency,s.reversals)}</dd><dt>Net expenses</dt><dd>{fmt(summary.currency,s.netExpense)}</dd><dt>Unallocated cash withdrawals (separate)</dt><dd>{fmt(summary.currency,s.cashOutflow)}</dd><dt>Neutral transfer/payment legs</dt><dd>{s.neutral_legs}</dd><dt>Merchant net income (separate)</dt><dd>{fmt(summary.currency,s.merchantIncome)}</dd><dt>Merchant fees (already in gross)</dt><dd>{fmt(summary.currency,s.merchantFees)}</dd></dl><p className="muted">Refund and reversal allocations inherit original categories. Category filters select allocated contributions, not duplicated whole transactions.</p></div><div className="panel"><h2>Needs review</h2><dl className="metric-detail"><dt>Pending normalized source rows</dt><dd>{summary.review.pending}</dd><dt>Absolute pending amount</dt><dd>{fmt(summary.currency,summary.review.pendingValue)}</dd><dt>Invalid / unknown amount rows</dt><dd>{summary.review.invalid}</dd><dt>Unprocessed documents</dt><dd>{summary.review.unprocessedDocuments}</dd></dl><p className="muted">{summary.review.scope}. Pending rows are not included in approved totals.</p><a href="#review" className="secondary">Review statements</a></div></div></>}
 
+  {view==="analytics"&&<PlanningPanel key={"planning:"+summary.version+":"+refreshKey} mode={sessionMode} currency={summary.currency} load={async(month,currency,signal)=>{const range=monthRange(month);const result=await api<Summary>("/summary?"+params({...defaultReportFilter(),currency,...range}),signal);if(result.currency!==currency||result.version!==summary.version)throw Error("Ledger changed. Refresh reports before checking the budget.");return result.summary.netExpense}}/>}
   {view==="analytics"&&<SpendInsights key={params(filter)+":"+summary.version+":"+refresh+":"+refreshKey} currency={summary.currency} load={loadInsights}/>}
   {view==="analytics"&&<FxPreview key={params(filter)+":"+summary.version+":"+refresh+":"+refreshKey} currency={summary.currency} version={summary.version} scope={params(filter)} load={loadInsights}/>}
 
+  {view==="analytics"&&!filter.account&&options&&<ConsolidatedReport key={"consolidated:"+params(filter)+":"+summary.version+":"+refresh+":"+refreshKey} currency={summary.currency} currencies={[...new Set([summary.currency,...options.accounts.map(a=>a.currency)])]} version={summary.version} scope={params({...filter,currency:""})} load={loadCurrency}/>}
+
   <div className="panel tracker-panel">
-   <div className="report-heading"><h2>{view==="transactions"?"Transactions":"Contributing transactions"}</h2><div className="document-actions"><button className="secondary" disabled={!!exporting} onClick={()=>void download("csv")}>Export CSV</button><button className="secondary" disabled={!!exporting} onClick={()=>void download("xlsx")}>Export Excel</button></div></div>
+   <div className="report-heading"><h2>{view==="transactions"?"Transactions":"Contributing transactions"}</h2><div className="document-actions">{view==="transactions"&&<a className="secondary" href="#documents">Record manual transaction</a>}<button className="secondary" disabled={!!exporting} onClick={()=>void download("csv")}>Export CSV</button><button className="secondary" disabled={!!exporting} onClick={()=>void download("xlsx")}>Export Excel</button></div></div>
    {exporting&&<p role="status">{exporting} <button className="secondary" onClick={()=>abort.current?.abort()}>Cancel export</button></p>}
    <p className="muted">Signed account amount is the whole transaction. Scoped net expenses and income reflect the current filters. Edit categories in <a href="#rules">Rules & categories</a>.</p>
 

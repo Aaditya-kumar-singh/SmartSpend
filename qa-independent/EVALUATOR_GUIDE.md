@@ -1,4 +1,6 @@
 # SmartSpend — evaluator guide
+
+**Current candidate (2026-12-08):** see [submission release](../docs/43_SUBMISSION_RELEASE.md) for up-to-date test/deployment evidence. The original seven-file walkthrough and expected INR/USD totals below remain unchanged. Optional [extended finance tools](../docs/EXTENDED_FINANCE.md), [OCR](../docs/OCR_IMPLEMENTATION.md) and [bank sandbox](../docs/BANK_CONNECTIVITY_SANDBOX.md) are separate local scope; no real bank credentials or live banking required to evaluate. Earlier revision and dependency counts below are historical.
 Snapshot: 2026-12-07. Public synthetic evaluation and clean local reproduction; not a private production finance service. No real bank access, payment initiation, paid service or external AI is required.
 
 ## Quick evaluation — public synthetic evaluator (no login)

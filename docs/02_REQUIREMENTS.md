@@ -18,8 +18,11 @@ Document-first, evidence-backed ledger; Cloudflare Free hosted web SPA/API, loca
 | R13 | P0 | Working app, migration, docs, API, tests, diagram | T13 | Partial — artifacts implemented, public repo/cloud build verified; actual submission pending |
 | R14 | P0 | Mixed 100–300 transaction sample with expected output | T14 | Implemented / verified (synthetic) |
 | R15 | P1 | Recurring, aliases, anomaly, summary | T15 | Implemented locally — recurring/anomaly added; hosted acceptance pending |
-| R16 | P1 | Separate currencies; optional historic FX | T16 | Implemented locally — exact-date manual FX preview; automated rates/consolidation not included |
+| R16 | P1 | Separate currencies; optional historic FX | T16 | Implemented locally: manual and automatic historical rates, consolidated reference-currency reports; hosted acceptance pending |
 | R17 | P1 | Monthly report | T17 | Implemented locally — dedicated monthly CSV; hosted acceptance pending |
 
 Upload -> identify/account/map -> extract -> validate -> preview -> explicit approval -> reconcile/classify -> analyze/export. Partial approval disclosed, pending excluded. Proposed limits 5 MiB/file, 128 KiB chunks, 10 files/batch, 300 pages, 10k candidates/file, 10k canonical rows/workspace, 100 MiB source quota; test before claiming. Browser extraction resumes on reopening; server validates but does not independently re-extract files. Quota errors explicit. Desktop first, mobile functional, AA target. No guessed amounts/date/currency. Exact arithmetic, immutable raw, auditable edits. No live bank login/payment initiation or universal bank coverage. OCR best-effort.
 Weights: parsing 20%, normalization 15%, categories 15%, analytics 15%, reconciliation 15%, API 10%, UX 5%, quality/docs 5%. Financial correctness precedes optional enhancements.
+
+
+2026-12-08 additional owner scope (not rubric changes): [extended finance, OCR and bank sandbox](EXTENDED_FINANCE.md).

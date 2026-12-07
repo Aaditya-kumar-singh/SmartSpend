@@ -56,6 +56,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  const head=source.rows.find(r=>r.id===config.headerId);
  const columns=head?.cells??[];
  const selectedAccount=accounts.find(a=>a.id===config.accountId);
+ const manualCurrency=/^manual-entry-[0-9a-f-]{36}\.csv$/.test(source.document.filename)&&source.rows.length===2&&source.rows[1]?.cells[4]==="User-entered (not a bank statement)"?source.rows[1].cells[5]:undefined;
 
  const samplePreview=useMemo(()=>{
   if(!head||!selectedAccount||config.date<0||config.description<0)return [];
@@ -79,6 +80,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
   setBusy(true);setError("");try{
    let version=saved?.version;
    if(newMapping){
+    if(manualCurrency&&selectedAccount?.currency!==manualCurrency)throw Error("Select an account in "+manualCurrency+" for this manual entry.");
     const r=await api<{version:number}>(path+"/mapping",{revision:source.document.revision,config});version=r.version;setEditing(false);
    }
    if(!version)throw Error("Confirm mapping first");await normalize(version);
@@ -90,7 +92,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
 
  return <section className="normalization-section" aria-label="Financial normalization">
   <h2>Confirm financial mapping</h2>
-  <p className="muted">Select the actual account, date format and transaction direction. A positive credit is not automatically income.</p>
+  <p className="muted">Select the actual account, date format and transaction direction. A positive credit is not automatically income.</p>{manualCurrency&&<p className="mapping-note">User-entered source · {manualCurrency}. This is not bank-issued evidence. Select an account with the same currency.</p>}
   {!saved&&!findHeader(source.rows)&&<p role="note" className="mapping-note">No supported statement layout detected. Choose a genuine header and columns manually only if this is a financial statement. Otherwise discard the document; no transactions will be created automatically.</p>}
   {error&&<p role="alert" className="error">{error}</p>}
   {progress&&<p role="status">{progress}</p>}
@@ -101,7 +103,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
     <div className="report-heading"><h3>Statement columns</h3><button type="button" className="secondary" onClick={()=>setAccountModalOpen(true)}>+ New account</button></div>
     <div className="mapping-grid">
-     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>!a.archived||a.id===saved?.config.accountId).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
+     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>(!a.archived||a.id===saved?.config.accountId)&&(!manualCurrency||a.currency===manualCurrency)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
      <label>Header row<select required value={config.headerId} onChange={e=>{const r=source.rows.find(r=>r.id===e.target.value);if(r){const m=suggestMapping(r.cells);setConfig(old=>({...old,headerId:r.id,date:m?.date??-1,description:m?.description??-1,mode:m?.debit!==undefined?"split":m?.direction!==undefined?"direction":"signed",debit:m?.debit,credit:m?.credit,amount:m?.amount,direction:m?.direction,reference:m?.reference,balance:m?.balance}))}}}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}</option>)}</select></label>
      {selectColumn("date","Date column")}{selectColumn("description","Description column")}
      <label>Amount layout<select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>

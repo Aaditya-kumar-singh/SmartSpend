@@ -1,5 +1,5 @@
 # SmartSpend — final evaluator walkthrough
-Updated 2026-12-07. Public synthetic evaluator requires no login; separate authenticated main requires Supabase sign-in. No paid service required. See [current assignment status](../docs/33_ASSIGNMENT_STATUS.md).
+Updated 2026-12-08. Public synthetic evaluator requires no login; separate authenticated main requires Supabase sign-in. No paid service required. See [current assignment status](../docs/33_ASSIGNMENT_STATUS.md).
 
 ## Links
 - Populated evaluator: https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics
@@ -9,7 +9,7 @@ Updated 2026-12-07. Public synthetic evaluator requires no login; separate authe
 
 ## Suggested read-only demonstration
 1. Open populated Analytics, select INR. Show 178 approved transactions, income 60,000.00, gross expense 59,333.76, refund 2,000.00, reversal 123.00, net expense 57,210.76, surplus 2,789.24, one pending 432.10.
-2. Change category, date, account, payment, type and search filters; inspect contributors. Reset filters. Switch USD: 40 transactions, income 20,000.00, net expense 7,985.60, surplus 12,014.40. Never sum currencies.
+2. Change category, date, account, payment, type and search filters; inspect contributors. Reset filters. Switch USD: 40 transactions, income 20,000.00, net expense 7,985.60, surplus 12,014.40. Never sum unconverted currencies.
 3. In Documents, view the HDFC-inspired PDF and raw source rows; download original. All seven original downloads were hash-verified. Explain browser extraction, mapping, original retention and approval.
 4. Inspect reconciliation, overlaps, transfers, card payments, refund/reversal and gateway settlement. Internal transfers and card payments are not expenses; duplicate evidence is not counted twice.
 5. Open Rules/classification and Review. Explain deterministic suggestions, ambiguous intermediaries, reusable corrections and immutable audit. Do not change the golden dataset.
@@ -21,3 +21,6 @@ Latest check: both sites HTML200; public evaluator readiness200/demo; authentica
 
 ## Submission boundary
 Owner must share public GitHub and demo links with evaluator. No external submission sent. No video recorded. Latest application native cloud build succeeded for 9a0284a; live main HTML and favicon return 200, readiness 401 and obsolete PDF module 404. Earlier active Worker a83a50b8 is historical. Individual logs not independently inspected. r3 source-only ZIP is prior revision; use current Git source or regenerate supplementary ZIP with manifest. See current-clean-release-2026-12-07.md for remaining clean-build limitations. API contract and rendered diagrams now include current Supabase mode and15 migrations. Lockfile metadata repaired without version changes; clean trees/tests/build verified, installer exit unconfirmed due connector timeout. License inventory complete; standalone notice exceptions and bundled-asset/legal review remain. Public shared demo is not appropriate for real records; private security, post-optimization resource limits, remote recovery and full accessibility conformance remain production-hardening gates.
+
+## Optional demonstration in an isolated copy
+Show archived/restored accounts and pagination, manually stage a fictional transaction, set a monthly budget and savings goal, run consolidated FX with disclosed exact-date rates, and import a synthetic English scanned PDF. Keep the golden dataset read-only. The bank sandbox is a local operator tool, not live banking; [extended features](../docs/EXTENDED_FINANCE.md). See [current release](../docs/43_SUBMISSION_RELEASE.md); earlier deployment identifiers above are historical.

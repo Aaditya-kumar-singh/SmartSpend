@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from "react";
 import { findHeader } from "../shared/mapping";
+import {ManualEntryForm} from "./manual-entry";
 import { OriginalPreview } from "./original-preview";
 import { NormalizationScreen, LedgerList } from "./normalization-screen";
 import { ReconciliationScreen } from "./reconciliation-screen";
@@ -121,6 +122,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
    {moduleUnavailable&&<div className="mapping-note" role="alert"><strong>Application update or connection issue</strong><p>{recoveryMessage}</p><button type="button" className="primary" disabled={busy||docsLoading} onClick={()=>location.reload()}>Reload application</button></div>}
   </div>
 
+  <ManualEntryForm disabled={busy||moduleUnavailable} onImport={file=>run([file])}/>
   <h2 className="list-heading">Documents</h2>
   <div className="document-actions"><button className="secondary" disabled={busy||docsLoading||docCursors.length<=1} onClick={()=>void refresh(docCursors.slice(0,-1)).catch(e=>setError(e.message))}>Previous documents</button><span role="status">{docsLoading?"Loading documents…":"Page "+docCursors.length+" · "+docs.length+" documents"}</span><button className="secondary" disabled={busy||docsLoading||!docNext} onClick={()=>{if(docNext)void refresh([...docCursors,docNext]).catch(e=>setError(e.message))}}>Next documents</button><button className="secondary" disabled={busy||docsLoading} onClick={()=>void refresh().catch(e=>setError(e.message))}>Refresh documents</button></div>
   {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary danger" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}

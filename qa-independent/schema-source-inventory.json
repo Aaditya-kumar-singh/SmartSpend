@@ -14,7 +14,8 @@
     "0012_document_discard.sql",
     "0013_staging_budget.sql",
     "0014_supabase_workspaces.sql",
-    "0015_supabase_capacity.sql"
+    "0015_supabase_capacity.sql",
+    "0016_account_archival.sql"
   ],
   "objects": [
     {
@@ -111,7 +112,7 @@
       "type": "table",
       "name": "accounts",
       "tbl_name": "accounts",
-      "sql": "CREATE TABLE accounts (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL,\n  institution TEXT NOT NULL, name TEXT NOT NULL, masked_identifier TEXT,\n  type TEXT NOT NULL CHECK(type IN ('bank','card','cash','wallet','gateway')),\n  currency TEXT NOT NULL REFERENCES currencies(code),\n  owner_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(owner_confirmed IN(0,1)),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,id,currency)\n) STRICT"
+      "sql": "CREATE TABLE accounts (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id), id TEXT NOT NULL,\n  institution TEXT NOT NULL, name TEXT NOT NULL, masked_identifier TEXT,\n  type TEXT NOT NULL CHECK(type IN ('bank','card','cash','wallet','gateway')),\n  currency TEXT NOT NULL REFERENCES currencies(code),\n  owner_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(owner_confirmed IN(0,1)),\n  revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0), archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN(0,1)),\n  PRIMARY KEY(workspace_id,id), UNIQUE(workspace_id,id,currency)\n) STRICT"
     },
     {
       "type": "table",
@@ -310,6 +311,12 @@
       "name": "access_workspace_defaults",
       "tbl_name": "workspaces",
       "sql": "CREATE TRIGGER access_workspace_defaults AFTER INSERT ON workspaces WHEN NEW.id GLOB 'access-*' BEGIN\n INSERT INTO classification_settings(workspace_id) VALUES(NEW.id);\n INSERT INTO categories(workspace_id,id,name,normalized_name) VALUES\n (NEW.id,'food','Food & Dining','food dining'),(NEW.id,'travel','Travel & Transportation','travel transportation'),\n (NEW.id,'shopping','Shopping','shopping'),(NEW.id,'entertainment','Entertainment','entertainment'),\n (NEW.id,'utilities','Utilities & Bills','utilities bills'),(NEW.id,'health','Healthcare','healthcare'),\n (NEW.id,'subscriptions','Subscriptions','subscriptions'),(NEW.id,'housing','Rent & Housing','rent housing'),\n (NEW.id,'charges','Financial Charges','financial charges'),(NEW.id,'cash','Cash Withdrawals','cash withdrawals'),\n (NEW.id,'transfers','Transfers','transfers'),(NEW.id,'groceries','Groceries','groceries'),\n (NEW.id,'income','Income','income'),(NEW.id,'others','Others','others'),(NEW.id,'uncategorized','Uncategorized','uncategorized');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "account_archived_mapping_guard",
+      "tbl_name": "document_mappings",
+      "sql": "CREATE TRIGGER account_archived_mapping_guard BEFORE INSERT ON document_mappings\nWHEN EXISTS (SELECT 1 FROM accounts WHERE workspace_id=NEW.workspace_id AND id=NEW.account_id AND archived=1)\nBEGIN\n SELECT RAISE(ABORT,'archived account cannot receive new mappings');\nEND"
     },
     {
       "type": "trigger",
@@ -812,6 +819,14 @@
           "type": "INTEGER",
           "notnull": 1,
           "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "archived",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
           "pk": 0
         }
       ],

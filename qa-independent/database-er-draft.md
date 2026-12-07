@@ -1,6 +1,6 @@
 # SmartSpend — physical ER diagram draft
 
-Generated from SQLite introspection after applying 15 migrations to a fresh in-memory database. Every relation below is a declared FK, not an inferred join. Solid lines indicate identifying relationships (FK columns included in the child primary key); dashed lines indicate non-identifying relationships. Parent optionality follows column nullability (conservative for composite keys); child max-one follows unconditional unique key coverage; trigger-enforced constraints and partial indexes may further restrict cardinality. Logical audit entity references and reporting views are separate.
+Generated from SQLite introspection after applying 16 migrations to a fresh in-memory database. Every relation below is a declared FK, not an inferred join. Solid lines indicate identifying relationships (FK columns included in the child primary key); dashed lines indicate non-identifying relationships. Parent optionality follows column nullability (conservative for composite keys); child max-one follows unconditional unique key coverage; trigger-enforced constraints and partial indexes may further restrict cardinality. Logical audit entity references and reporting views are separate.
 
 ## Identity and controls
 
@@ -176,4 +176,4 @@ erDiagram
 - ledger_metric_rows
 - reporting_allocations
 
-Views are derived queries, not independent tables. SQL, indexes, column flags and trigger definitions are retained in schema-source-inventory.json. Eight source-derived SVG sheets were rendered in Chrome and passed viewport bounds checks; see diagrams/README.md. Mermaid source itself was not externally rendered. Supabase identity is external; migrations 0014–0015 add workspace defaults/audit/cap and aggregate guards, not additional financial tables.
+Views are derived queries, not independent tables. SQL, indexes, column flags and trigger definitions are retained in schema-source-inventory.json. Mermaid syntax has not been rendered or checked with an external renderer.

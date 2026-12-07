@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Extended finance and submission alignment
+Added historical reference-rate retrieval and consolidated FX reports, auditable manual-entry staging, browser-local monthly budgets and savings goals. Incorporated the separately committed bounded English OCR and local synthetic Setu sandbox connector. Updated the evaluator documents, schema inventory, dependency notices and source distribution checks. Real provider connectivity and real two-user acceptance remain unverified.
+
 ## 2026-12-08 — Account archival, restoration and pagination
 Added reversible account lifecycle with required audit reason and revision checking, preserved historical financial records, and blocked new mappings with an additive database trigger. Stable-ID cursor loading covers accounts beyond 200 records with bounded validation and complete selectors. 97 isolated browser checks, 117 units, 13 base schema checks, 12 mocked auth groups, 52 runtime API operations and 63 success response schemas passed. Production migration 0016 applied; frontend/Worker deployment verified separately. Actual two-user acceptance deferred.
 

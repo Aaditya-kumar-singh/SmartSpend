@@ -17,7 +17,9 @@ SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF s
 | Reconcile | Duplicate evidence, owned transfers, card repayments, refunds, reversals and gateway settlements; reviewed matching and undo |
 | Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
 | Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
-| Explore additional insights | Recurring-purchase suggestions, unusual-spending explanations and manually supplied historical FX previews |
+| Explore additional insights | Recurring-payment suggestions, unusual-spending explanations, manual or automatic historical FX previews and consolidated currency reports |
+| Record and plan | User-entered transactions through the evidence/review pipeline; monthly spending budgets and self-reported savings goals stored in the current browser |
+| Bank connectivity | Optional local Setu synthetic sandbox connector; real provider credentials and live regulated onboarding required |
 | Personalize | Five palettes, light/dark/system modes, six font-family presets, four text scales, four font-weight profiles, density, macOS-style dock, hamburger menu or icon rail, keyboard shortcuts and reduced-motion support |
 | Manage your profile | Supabase email/Google sign-in, editable display name, password recovery and account-menu sign-out |
 
@@ -42,6 +44,8 @@ The reviewed golden dataset contains 246 source rows from seven statements, incl
 | Net expense | 57,210.76 | 7,985.60 |
 | Income | 60,000.00 | 20,000.00 |
 | Pending absolute value | 432.10 | 0.00 |
+
+The new optional tools do not change these golden totals. See [extended finance and integration notes](docs/EXTENDED_FINANCE.md).
 
 See [the walkthrough](qa-independent/FINAL_DEMO.md) and [fixture mapping instructions](qa-independent/EVALUATOR_GUIDE.md). The golden classifications were reviewed, not a measure of automatic prediction accuracy.
 
@@ -79,13 +83,13 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 | Suite | Latest verified result | Scope |
 |---|---:|---|
 | TypeScript | Pass | Current application source |
-| Unit tests | 117/117 | Eleven test files |
-| Browser regression | 97/97 | Isolated Chrome; navigation modes, typography, synthetic fixtures and mocked API/auth responses |
+| Unit tests | 138/138 | 14 test files; includes extended finance and OCR |
+| Browser regression | 100/100 | Prior extended-finance isolated Chrome run; API/auth/rates intercepted; dedicated actual OCR tests documented separately |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
 | Hosted export / document checks | 6/6 and 9/9 | Earlier public evaluator browser acceptance |
-| Cloudflare build | Success | Application revision `9a0284a`; GitHub check and live HTTP verification |
+| Cloudflare build | See current release status | Native GitHub Workers Builds; latest revision verification separate |
 
 The earlier isolated seven-file workflow executed 650 API requests and passed 5/5 acceptance checks. Historical runs are not presented as fresh tests of every later revision. See [latest release verification](docs/43_SUBMISSION_RELEASE.md) for evidence and limitations.
 

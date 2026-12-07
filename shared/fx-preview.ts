@@ -39,7 +39,7 @@ export function fxPreview(rows:FxRow[],source:string,target:string,rates:Map<str
 }
 export function fxCsv(result:ReturnType<typeof fxPreview>,source:string,target:string,provider:string,version:number,scope:string){
  if(!result.totals)throw Error("Missing historical rates");
- const header=["Date","Source currency","Target currency","Target units per source unit","Converted rows","Converted net expenses","Converted net income","Rate source (user supplied)","Ledger version","Filters"];
+ const header=["Date","Source currency","Target currency","Target units per source unit","Converted rows","Converted net expenses","Converted net income","Rate source","Ledger version","Filters"];
  const rows=result.days.map(d=>[d.date,source,target,d.rate,String(d.count),d.expense,d.income,provider,String(version),scope]);
  rows.push(["TOTAL",source,target,"",String(result.days.reduce((n,d)=>n+d.count,0)),result.totals.expense,result.totals.income,provider,String(version),scope]);
  return "\uFEFF"+[header.map(v=>csvCell(v)).join(","),...rows.map(r=>r.map((v,i)=>csvCell(v,[3,4,5,6,8].includes(i))).join(","))].join("\r\n");
