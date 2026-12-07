@@ -1,8 +1,9 @@
 # 35 — Native GitHub to Cloudflare Workers Builds
 2026-12-07. Owner selected native Workers Builds rather than GitHub Actions. The intended target is the existing authenticated main Worker, not a new project or the separate public synthetic evaluator. No paid activation or local production rebuild. Current repo visibility checked through GitHub CLI: public (earlier reports of private visibility are historical). No visibility change requested or performed.
 
-## Dashboard authorization (pending)
-Open https://dash.cloudflare.com/ → Workers & Pages → smartspend-qa-261206 → Settings → Builds → Connect. Authorize the Cloudflare GitHub App for only Aaditya-kumar-singh/SmartSpend. Select that repository, production branch main, root directory /. Do not create another Worker. Disable Preview builds; avoid sharing production D1 with previews. Existing Wrangler OAuth returned HTTP403 for Builds configuration, and the required GitHub installation approval/build token cannot be assumed. No connection or cloud build has been verified yet.
+## Dashboard connection (confirmed by owner screenshot)
+The owner screenshot confirms Aaditya-kumar-singh/SmartSpend is connected, production branch main, builds enabled (Disable builds off), root /, and the expected deploy command. The build command is clipped in the screenshot; full command, build variables, preview setting and token permissions still need verification. The deployments screenshot shows prior manual version 4147efa9. First cloud build has not yet been confirmed; this documentation commit triggers the initial push-based test.
+Open https://dash.cloudflare.com/ → Workers & Pages → smartspend-qa-261206 → Settings → Builds → Connect. Authorize the Cloudflare GitHub App for only Aaditya-kumar-singh/SmartSpend. Select that repository, production branch main, root directory /. Do not create another Worker. Disable Preview builds; avoid sharing production D1 with previews. Existing Wrangler OAuth returned HTTP403 for Builds configuration, and the required GitHub installation approval/build token cannot be assumed. Repository connection now confirmed by screenshot; first cloud build remains unverified.
 
 | Setting | Value |
 |---|---|
