@@ -2,6 +2,7 @@
 Snapshot: 2026-12-07. Public synthetic evaluation and clean local reproduction; not a private production finance service. No real bank access, payment initiation, paid service or external AI is required.
 
 ## Quick evaluation — no login
+See [FINAL_DEMO.md](FINAL_DEMO.md) for the final verified walkthrough and repository access instructions.
 - Populated synthetic dataset: https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics
 - Main import demo: https://smartspend-qa-261206.kumaraaditya324.workers.dev/#documents
 Both are public shared workspaces. Use only synthetic statements. Do not upload personal documents, reset existing data, or change the populated golden dataset during evaluation. Use a clean local copy for mutation workflows.

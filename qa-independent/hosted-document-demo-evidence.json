@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "Original download hash: 01-hdfc-inspired.pdf",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 02-icici-inspired.xlsx",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 03-icici-overlap.xls",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 04-sbi-card-inspired.pdf",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 05-axis-inspired.csv",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 06-unknown-layout.csv",
+      "pass": true
+    },
+    {
+      "name": "Original download hash: 07-gateway.csv",
+      "pass": true
+    },
+    {
+      "name": "Hosted original PDF renders on mobile",
+      "pass": true
+    },
+    {
+      "name": "Hosted extracted evidence preview",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 9,
+  "total": 9,
+  "scope": "Hosted synthetic demo, mobile Chrome, all 7 original downloads independently matched SHA256, read-only PDF and row preview; no writes permitted"
+}

@@ -1,0 +1,23 @@
+# SmartSpend — final evaluator walkthrough
+Verified 2026-12-07. Public synthetic evaluation only; no login or paid service required.
+
+## Links
+- Populated evaluator: https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics
+- Main import demo: https://smartspend-qa-261206.kumaraaditya324.workers.dev/#documents
+- Private source repository: https://github.com/Aaditya-kumar-singh/SmartSpend (owner must grant evaluator access).
+- API: openapi.current.json; rendered diagrams: diagrams/README.md; setup, samples and financial logic: EVALUATOR_GUIDE.md.
+
+## Suggested read-only demonstration
+1. Open populated Analytics, select INR. Show 178 approved transactions, income 60,000.00, gross expense 59,333.76, refund 2,000.00, reversal 123.00, net expense 57,210.76, surplus 2,789.24, one pending 432.10.
+2. Change category, date, account, payment, type and search filters; inspect contributors. Reset filters. Switch USD: 40 transactions, income 20,000.00, net expense 7,985.60, surplus 12,014.40. Never sum currencies.
+3. In Documents, view the HDFC-inspired PDF and raw source rows; download original. All seven original downloads were hash-verified. Explain browser extraction, mapping, original retention and approval.
+4. Inspect reconciliation, overlaps, transfers, card payments, refund/reversal and gateway settlement. Internal transfers and card payments are not expenses; duplicate evidence is not counted twice.
+5. Open Rules/classification and Review. Explain deterministic suggestions, ambiguous intermediaries, reusable corrections and immutable audit. Do not change the golden dataset.
+6. Export CSV and Excel separately for INR/USD. Verify 178 and 40 rows and exact scoped totals.
+7. Show repository documentation, diagrams, sample manifest and expected output. For mutation demonstrations use fictional inputs only in the import demo or an isolated evaluation copy. Never upload personal statements.
+
+## Final live evidence
+Both sites readiness status ready/demo. 15/15 hosted financial checks (29 GET requests), 6/6 dashboard/export checks including four actual downloads, 9/9 original document/preview checks including seven SHA256-identical downloads and nonblank mobile PDF rendering. Earlier full hosted import: 462 requests, 218 approvals, 246 raw rows, 10 overlaps, one pending. No financial writes during final read-only demonstration.
+
+## Submission boundary
+Owner must grant private GitHub access to named evaluator. No external submission sent. No video recorded. Lockfile metadata repaired without version changes; clean trees/tests/build verified, installer exit unconfirmed due connector timeout. License inventory complete; standalone notice exceptions and bundled-asset/legal review remain. Public shared demo is not appropriate for real records; private security, post-optimization resource limits, remote recovery and full accessibility conformance remain production-hardening gates.

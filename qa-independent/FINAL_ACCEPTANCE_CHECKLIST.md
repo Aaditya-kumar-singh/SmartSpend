@@ -3,7 +3,7 @@ Snapshot: 2026-12-07. Evidence-based, not a grade or full production acceptance.
 
 | Gate | Current evidence | Status / outstanding work |
 |---|---|---|
-| Assignment scope | Existing R01–R17 crosswalk and project specs | Full nine-page assignment supplied and reviewed 2026-12-07; six example suggestions and four layouts pass, confidence policy documented; Eight rendered diagrams verified; Git remote sharing and setup reproducibility remain. See audit-reports/assignment-alignment-2026-12-07.md |
+| Assignment scope | Existing R01–R17 crosswalk and project specs | Full nine-page assignment supplied and reviewed 2026-12-07; six example suggestions and four layouts pass, confidence policy documented; Eight rendered diagrams verified; private repository published and clean-copy outcome verified. Evaluator access remains pending. See audit-reports/assignment-alignment-2026-12-07.md |
 | Financial correctness | Local 650 API calls, 7 files, 218 approvals/classifications, 5/5; hosted 462 calls, 4/4 golden; 10 overlaps and one pending | Verified synthetic scope; larger/race workload still partial |
 | Ingestion and storage | 24/24 fixture checks, 28/28 parser, 14/14 source/quotas, 11/11 discard; hosted fixture removed and quota restored | Exact provenance not independently verified; aggregate normalized history and abuse safeguards partial |
 | API and schema | 51/51 operations, 140 requests, 70 operation/status observations, 51 locked checks +6 origin checks; zero observed schema gaps; 13 migrations, 31 tables, 45 FKs, no violations | Verified observed subset; formal OpenAPI validation pending; equivalent SVG diagrams rendered 8/8, Mermaid source retained |
