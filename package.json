@@ -16,6 +16,7 @@
     "test:db": "node --experimental-sqlite scripts/test-schema.mjs"
   },
   "dependencies": {
+    "@supabase/auth-js": "2.120.0",
     "hono": "4.13.23",
     "papaparse": "5.7.1",
     "pdfjs-dist": "6.5.438",

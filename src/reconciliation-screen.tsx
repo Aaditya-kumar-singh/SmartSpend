@@ -1,3 +1,4 @@
+import {apiFetch} from "./auth-client";
 import {useEffect,useState} from "react";
 import {parseMinor} from "../shared/money";
 function allocationFits(amount:string,currency:string,...remaining:string[]){try{const n=parseMinor(amount,currency);return n>0n&&remaining.every(v=>n<=parseMinor(v,currency))}catch{return false}}
@@ -7,7 +8,7 @@ type Overlap={version:number;source:{description:string;amount:string;currency:s
 type Matches={anchor:Tx;kind:string;matches:Tx[];truncated:boolean};
 type Totals={currency:string;grossExpense:string;refunds:string;expenseReversals:string;netExpense:string;income:string;incomeReversals:string;merchantIncome:string;merchantFees:string;cashOutflow:string;neutralLegs:number;count:number};
 async function api<T>(path:string,body?:unknown):Promise<T>{
- const r=await fetch("/api/v1/reconciliation"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+ const r=await apiFetch("/api/v1/reconciliation"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string;message?:string};throw Error(e.message??e.code??"Request failed")}return r.json()
 }
 function Evidence({id}:{id:string}){

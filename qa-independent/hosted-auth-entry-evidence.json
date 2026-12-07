@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "Production auth config is public-only and no-store",
+      "pass": true
+    },
+    {
+      "name": "Production financial endpoints reject anonymous and forged token",
+      "pass": true
+    },
+    {
+      "name": "Anonymous cross-origin mutation blocked",
+      "pass": true
+    },
+    {
+      "name": "Public synthetic evaluator unchanged",
+      "pass": true
+    },
+    {
+      "name": "Live login/signup/reset entry at 390px",
+      "pass": true
+    },
+    {
+      "name": "Live login/signup/reset entry at 1280px",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "passed": 6,
+  "total": 6,
+  "scope": "Live deployed auth shell and negative API checks, no signup email, no successful Google or email session, no financial writes"
+}

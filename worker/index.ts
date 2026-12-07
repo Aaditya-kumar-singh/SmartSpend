@@ -6,6 +6,7 @@ import classification from "./classification";
 import analytics from "./analytics";
 import review from "./review";
 import {accessConfig,verifyAccess,provisionWorkspace,type ScopedEnv} from "./auth";
+import {supabaseConfig,verifySupabase,provisionSupabase} from "./supabase-auth";
 export const app = new Hono<ScopedEnv>().basePath("/api/v1");
 app.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
@@ -26,6 +27,17 @@ app.use("*", async (c, next) => {
     if(!["GET","HEAD"].includes(c.req.method)&&(c.req.header("Origin")!==url.origin||c.req.header("X-SmartSpend-Request")!=="1"))return c.json({code:"INVALID_ORIGIN"},403);
     c.set("workspaceId","local-demo");c.set("sessionMode","demo");
     return next();
+  }
+  if(c.env.APP_MODE==="supabase"){
+    const cfg=supabaseConfig(c.env);
+    if(!cfg||url.origin!==cfg.origin)return c.json({code:"REMOTE_DISABLED"},403);
+    c.header("Strict-Transport-Security","max-age=31536000");
+    if(!["GET","HEAD"].includes(c.req.method)&&(c.req.header("Origin")!==cfg.origin||c.req.header("X-SmartSpend-Request")!=="1"))return c.json({code:"INVALID_ORIGIN"},403);
+    const header=c.req.header("Authorization")??"";
+    const user=header.startsWith("Bearer ")?await verifySupabase(header.slice(7),cfg):null;
+    if(!user)return c.json({code:"AUTH_REQUIRED",mode:"supabase",...(url.pathname==="/api/v1/health/ready"?{auth:{url:cfg.url,key:cfg.key}}:{})},401);
+    if(!await provisionSupabase(c.env.DB,user.workspaceId))return c.json({code:"WORKSPACE_UNAVAILABLE",mode:"supabase"},503);
+    c.set("workspaceId",user.workspaceId);c.set("sessionMode","supabase");return next();
   }
   // Readiness diagnostics contain only fixed reason categories, never token/claim values.
   const diagnostic=(reason:string)=>{if(url.pathname==="/api/v1/health/ready")console.info("SMARTSPEND_READY "+reason)};
@@ -49,7 +61,7 @@ app.get("/health/ready", async c => {
     if (row?.n!==29) return c.json({ status: "unavailable", code: "MIGRATIONS_REQUIRED" }, 503);
     const workspace = await c.env.DB.prepare("SELECT workspace_id FROM workspace_usage WHERE workspace_id=?").bind(c.get("workspaceId")).first<{workspace_id:string}>();
     if (!workspace) return c.json({ status: "unavailable", code: "WORKSPACE_REQUIRED" }, 503);
-    return c.json(c.get("sessionMode")==="access"?{status:"ready",mode:"access"}:c.get("sessionMode")==="demo"?{status:"ready",mode:"demo"}:{status:"ready"});
+    return c.json(c.get("sessionMode")==="supabase"?{status:"ready",mode:"supabase"}:c.get("sessionMode")==="access"?{status:"ready",mode:"access"}:c.get("sessionMode")==="demo"?{status:"ready",mode:"demo"}:{status:"ready"});
   } catch { return c.json({ status: "unavailable", code: "DATABASE_UNAVAILABLE" }, 503); }
 });
 app.route("/documents", documents);

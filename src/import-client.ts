@@ -1,10 +1,11 @@
+import {apiFetch} from "./auth-client";
 import { CHUNK_SIZE, MAX_FILE, sha256, type RawRow } from "../shared/ingestion";
 import { extractFile,fileFormat } from "./parsers";
 export type DocumentInfo={id:string;filename:string;mime:string;byte_size:number;sha256:string|null;status:string;revision:number};
 type Manifest={document:DocumentInfo;chunks:{ordinal:number;size:number;sha256:string}[];chunkSize:number};
 export type Preview={document:DocumentInfo;rows:(RawRow&{id:string;disposition:string})[];next:number|null};
 async function request<T>(path:string,signal?:AbortSignal,method="GET",body?:BodyInit):Promise<T>{
- const response=await fetch("/api/v1"+path,{method,signal,headers:method==="GET"?{}:{"X-SmartSpend-Request":"1","Content-Type":typeof body==="string"?"application/json":"application/octet-stream"},body,cache:"no-store"});
+ const response=await apiFetch("/api/v1"+path,{method,signal,headers:method==="GET"?{}:{"X-SmartSpend-Request":"1","Content-Type":typeof body==="string"?"application/json":"application/octet-stream"},body,cache:"no-store"});
  if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error((error as {code?:string}).code==="RAW_STORAGE_LIMIT"?"Extracted evidence limit reached. Discard unneeded uncommitted imports.":(error as {code?:string}).code||"Request failed ("+response.status+")")}
  return response.json() as Promise<T>;
 }
@@ -60,7 +61,7 @@ export async function downloadOriginal(doc:DocumentInfo,signal?:AbortSignal):Pro
  let offset=0;
  for(let i=0;i<Math.ceil(doc.byte_size/CHUNK_SIZE);i++){
   const part=manifest.chunks[i];if(!part||part.ordinal!==i)throw new Error("Incomplete source manifest");
-  const response=await fetch("/api/v1"+root(doc.id)+"/chunks/"+i,{signal,cache:"no-store"});
+  const response=await apiFetch("/api/v1"+root(doc.id)+"/chunks/"+i,{signal,cache:"no-store"});
   if(!response.ok)throw new Error("Source download failed");
   const bytes=await response.arrayBuffer();
   if(bytes.byteLength!==part.size||await sha256(bytes)!==part.sha256)throw new Error("Source chunk digest mismatch");

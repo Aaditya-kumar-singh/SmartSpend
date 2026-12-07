@@ -1,3 +1,4 @@
+import {apiFetch} from "./auth-client";
 import {useEffect,useState} from "react";
 import {approvalTypeSchema} from "../shared/normalization";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
@@ -5,7 +6,7 @@ type QueueRow={raw_id:string;document_id:string;version:number;disposition:strin
 type Transaction={id:string;transaction_date:string;description:string;effective_description:string|null;amount:string;currency:string;type:string;payment_method:string;revision:number};
 type Detail={transaction:Transaction;audit:{id:string;action:string;reason:string;before_json:string|null;after_json:string|null;created_at:string}[];auditNext:string|null};
 async function api<T>(path:string,data?:unknown):Promise<T>{
- const r=await fetch("/api/v1"+path,{method:data===undefined?"GET":"POST",headers:data===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:data===undefined?undefined:JSON.stringify(data),cache:"no-store"});
+ const r=await apiFetch("/api/v1"+path,{method:data===undefined?"GET":"POST",headers:data===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:data===undefined?undefined:JSON.stringify(data),cache:"no-store"});
  if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string;message?:string};throw Error(e.message??e.code??"Request failed")}return r.json();
 }
 function EditFields({date,setDate,description,setDescription,amount,setAmount,type,setType,reason,setReason,currency,editable=true}:{date:string;setDate:(v:string)=>void;description:string;setDescription:(v:string)=>void;amount:string;setAmount:(v:string)=>void;type:string;setType:(v:string)=>void;reason:string;setReason:(v:string)=>void;currency:string;editable?:boolean}){

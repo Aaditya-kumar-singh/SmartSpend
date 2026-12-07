@@ -1,3 +1,4 @@
+import {apiFetch} from "./auth-client";
 import {useEffect,useLayoutEffect,useState,useRef} from "react";
 import type {ExportRow} from "../shared/export";
 import {TransactionEditor} from "./review-screen";
@@ -11,7 +12,7 @@ type Options={accounts:{id:string;name:string;masked_identifier:string|null;curr
 type Filter={currency:string;from:string;to:string;account:string;category:string;type:string;payment:string;q:string;dimension:string};
 const defaultFilter:Filter={currency:"INR",from:"",to:"",account:"",category:"",type:"",payment:"",q:"",dimension:"category"};
 const fmt=(currency:string,v:string)=>{const [whole,fraction]=v.split(".");return currency+" "+whole!.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction===undefined?"":"."+fraction)};
-async function api<T>(path:string,signal?:AbortSignal):Promise<T>{const r=await fetch("/api/v1/analytics"+path,{signal,cache:"no-store"});if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string};throw Error(e.code==="STALE_SNAPSHOT"?"Ledger changed. Refresh the report before continuing.":e.code??"Report unavailable")}return r.json()}
+async function api<T>(path:string,signal?:AbortSignal):Promise<T>{const r=await apiFetch("/api/v1/analytics"+path,{signal,cache:"no-store"});if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string};throw Error(e.code==="STALE_SNAPSHOT"?"Ledger changed. Refresh the report before continuing.":e.code??"Report unavailable")}return r.json()}
 function params(f:Filter,extra:Record<string,string>={}){return new URLSearchParams(Object.entries({...f,...extra}).filter(([,v])=>v!=="")).toString()}
 function validatePage(p:Page,version:number,currency:string,at:number,count:number){
  if(p.version!==version)throw Error("Ledger changed. Refresh the report before continuing.");

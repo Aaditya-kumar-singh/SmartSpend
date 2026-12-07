@@ -1,6 +1,6 @@
 // Cloudflare Access identity verification, no client-supplied workspace IDs.
-export type Bindings={DB:D1Database;APP_MODE?:string;DEMO_ORIGIN?:string;ACCESS_ISSUER?:string;ACCESS_AUDIENCE?:string;ACCESS_ORIGIN?:string;ACCESS_ALLOWED_EMAILS?:string};
-export type ScopedEnv={Bindings:Bindings;Variables:{workspaceId:string;sessionMode:"local"|"access"|"demo"}};
+export type Bindings={DB:D1Database;APP_MODE?:string;DEMO_ORIGIN?:string;ACCESS_ISSUER?:string;ACCESS_AUDIENCE?:string;ACCESS_ORIGIN?:string;ACCESS_ALLOWED_EMAILS?:string;SUPABASE_URL?:string;SUPABASE_PUBLISHABLE_KEY?:string;AUTH_ORIGIN?:string};
+export type ScopedEnv={Bindings:Bindings;Variables:{workspaceId:string;sessionMode:"local"|"access"|"demo"|"supabase"}};
 type Config={issuer:string;audience:string;origin:string;emails:Set<string>};
 export function accessConfig(env:Bindings):Config|null{
  const issuer=env.ACCESS_ISSUER??"",audience=env.ACCESS_AUDIENCE??"",origin=env.ACCESS_ORIGIN??"";

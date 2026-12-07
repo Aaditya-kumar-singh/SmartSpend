@@ -1,3 +1,4 @@
+import {apiFetch} from "./auth-client";
 import {useEffect,useState} from "react";
 import {findHeader,suggestMapping} from "../shared/mapping";
 import {approvalTypeSchema,type Account,type MappingConfig} from "../shared/normalization";
@@ -9,7 +10,7 @@ type Row={rawId:string;disposition:string;date:string|null;description:string|nu
 type Result={version:number;state:string;currency:string;balance:Balance|null;rows:Row[];next:number|null};
 type Saved={version:number;state:string;config:MappingConfig;balance:Balance|null};
 async function api<T>(path:string,body?:unknown):Promise<T>{
- const res=await fetch("/api/v1/ledger"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+ const res=await apiFetch("/api/v1/ledger"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  if(!res.ok){const error=await res.json().catch(()=>({})) as {message?:string;code?:string};throw Error(error.message??error.code??"Request failed")}
  return res.json();
 }

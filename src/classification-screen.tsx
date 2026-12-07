@@ -1,3 +1,4 @@
+import {apiFetch} from "./auth-client";
 import {useEffect,useState} from "react";
 import type {Rule,Suggestion} from "../shared/classification";
 type Category={id:string;name:string;archived:number};
@@ -5,14 +6,14 @@ type Settings={version:number;categories:Category[];rules:Rule[]};
 type Row={id:string;revision:number;transaction_revision:number;source:string|null;category_id:string|null;merchant:string|null;explanation:string|null;description:string;type:string;account_id:string;account_name:string;amount:string;currency:string;transaction_date:string;payment_method:string;suggestion:Suggestion};
 type Preview={version:number;rows:Row[];next:number|null};
 async function api<T>(path:string,body?:unknown):Promise<T>{
- const r=await fetch("/api/v1/classification"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+ const r=await apiFetch("/api/v1/classification"+path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-SmartSpend-Request":"1"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  if(!r.ok){const e=await r.json().catch(()=>({})) as {code?:string};throw Error(e.code??"Request failed")}return r.json()
 }
 export function ClassificationScreen({refreshKey,onChange}:{refreshKey:number;onChange:()=>void}){
  const [settings,setSettings]=useState<Settings|null>(null),[preview,setPreview]=useState<Preview|null>(null),[offset,setOffset]=useState(0),[selected,setSelected]=useState<string[]>([]),[accounts,setAccounts]=useState<{id:string;name:string}[]>([]),[error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState(""),[merchant,setMerchant]=useState(""),[reason,setReason]=useState(""),[newCategory,setNewCategory]=useState("");
  const [pattern,setPattern]=useState(""),[mode,setMode]=useState<"exact"|"contains">("contains"),[ruleType,setRuleType]=useState("purchase"),[account,setAccount]=useState(""),[priority,setPriority]=useState("50"),[ruleCategory,setRuleCategory]=useState(""),[ruleMerchant,setRuleMerchant]=useState(""),[ruleReason,setRuleReason]=useState("");
- async function load(at=offset){const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),fetch("/api/v1/ledger/accounts",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Accounts unavailable");return r.json() as Promise<{accounts:{id:string;name:string}[]}>})]);setSettings(s);setPreview(p);setAccounts(a.accounts);setOffset(at);setSelected([])}
+ async function load(at=offset){const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),apiFetch("/api/v1/ledger/accounts",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Accounts unavailable");return r.json() as Promise<{accounts:{id:string;name:string}[]}>})]);setSettings(s);setPreview(p);setAccounts(a.accounts);setOffset(at);setSelected([])}
  useEffect(()=>{void load().catch(e=>setError(e.message))},[refreshKey]);
  const cats=settings?.categories.filter(c=>!c.archived)??[];
  const categoryName=(id:string|null)=>settings?.categories.find(c=>c.id===id)?.name??"Uncategorized";
