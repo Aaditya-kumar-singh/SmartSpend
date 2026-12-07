@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useLayoutEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import "./styles.css";
 import "./design.css";
@@ -10,6 +10,7 @@ import {usePointerEffects} from "./pointer-effects";
 import {QuickNavigation} from "./quick-navigation";
 import {getPreferences,initializePreferences} from "./preferences";
 import {SettingsScreen} from "./settings-screen";
+import {resetWorkspaceFilter} from "./workspace-state";
 import {ImportScreen} from "./import-screen";
 import {ReportScreen} from "./report-screen";
 import {ReviewScreen} from "./review-screen";
@@ -30,6 +31,8 @@ type View=typeof pages[number][0];
 function route():View{const hash=location.hash.slice(1);return pages.some(p=>p[0]===hash)?hash as View:getPreferences().landing}
 function Icon({d}:{d:string}){return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>}
 function App(){
+ // AuthGate remounts App on identity change; never carry financial filters across sessions.
+ useLayoutEffect(()=>()=>resetWorkspaceFilter(),[]);
  const [view,setView]=useState<View>(route),[status,setStatus]=useState<"checking"|"ready"|"unavailable">("checking"),[menu,setMenu]=useState(false),[refresh,setRefresh]=useState(0),[sessionMode,setSessionMode]=useState<"local"|"access"|"demo"|"supabase"|null>(null),[healthError,setHealthError]=useState(""),[healthAttempt,setHealthAttempt]=useState(0);
  const current=pages.find(p=>p[0]===view)!;
  useEffect(()=>{const onHash=()=>{setView(route());setMenu(false);window.scrollTo(0,0)};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);

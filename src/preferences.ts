@@ -15,9 +15,9 @@ let persisted=true,initialized=false;
 function read(){try{return decode(localStorage.getItem(KEY))}catch{persisted=false;return {...defaults}}}
 let current=read();
 const listeners=new Set<()=>void>();
-const subscribe=(f:()=>void)=>{listeners.add(f);return()=>{listeners.delete(f)}};
+export const subscribePreferences=(f:()=>void)=>{listeners.add(f);return()=>{listeners.delete(f)}};
 export const getPreferences=()=>current;
-export const usePreferences=()=>useSyncExternalStore(subscribe,getPreferences,getPreferences);
+export const usePreferences=()=>useSyncExternalStore(subscribePreferences,getPreferences,getPreferences);
 export const preferencesSaved=()=>persisted;
 export function applyPreferences(){
  const root=document.documentElement,p=current,mode=p.mode==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p.mode;

@@ -152,6 +152,100 @@ try{
   await p.close();
  });
  await q.close();
+ // Populated, isolated workbench regression. Any POST below is fulfilled by a
+ // page-local fixture, never forwarded to a real API or database.
+ const w=await pageFor(false,"light");await w.setViewportSize({width:1440,height:900});
+ const locator={kind:"pdf",page:7,row:12,bbox:[1,2,3,4]};
+ const a={...row,id:"sample-1",description:"First record",sources:[{filename:"fixture.pdf",locator:JSON.stringify(locator),reason:"fixture link"}]};
+ const b={...row,id:"sample-2",description:"Second record",amount:"-125.00",sources:[]};
+ const records=[a,b];
+ const drawer=w.getByRole("dialog");
+ const line=(name)=>w.locator(".desktop-ledger-table tr").filter({hasText:name});
+ const detail=(r,revision=1)=>({transaction:{id:r.id,transaction_date:r.transaction_date,description:r.description,effective_description:r.effective_description??null,amount:r.amount,currency:r.currency,type:r.type,payment_method:r.payment_method,revision},audit:[],auditNext:null});
+ await check("explicit currency override reset and filter privacy",async()=>{
+  await w.goto(url+"#overview");await w.getByRole("button",{name:"Export CSV"}).waitFor();
+  await w.getByLabel("Currency",{exact:true}).selectOption("USD");await w.getByLabel("Search",{exact:true}).fill("private fixture term");await w.getByRole("button",{name:"Apply filters"}).click();await w.getByText(/Approved ledger · USD/).waitFor();
+  await w.goto(url+"#transactions");assert.equal(await w.getByLabel("Search",{exact:true}).inputValue(),"private fixture term");assert.equal(await w.evaluate(()=>sessionStorage.getItem("smartspend.report-filter.v1")),null);
+  await w.goto(url+"#settings");await w.getByRole("button",{name:"Reset preferences"}).click();await w.goto(url+"#overview");await w.getByText(/Approved ledger · INR/).waitFor();assert.equal(await w.getByLabel("Currency",{exact:true}).inputValue(),"INR");assert.equal(await w.getByLabel("Search",{exact:true}).inputValue(),"");
+  await w.getByLabel("Search",{exact:true}).fill("transient");await w.getByRole("button",{name:"Apply filters"}).click();await w.reload();await w.getByRole("button",{name:"Export CSV"}).waitFor();assert.equal(await w.getByLabel("Search",{exact:true}).inputValue(),"");
+ });
+ await w.route("**/api/v1/analytics/summary?*",r=>r.fulfill({json:{...payloads["/analytics/summary"],summary:{...payloads["/analytics/summary"].summary,count:2}}}));
+ await w.route("**/api/v1/analytics/transactions?*",r=>r.fulfill({json:{version:1,rows:records,next:null}}));
+ await w.route("**/api/v1/reconciliation/transactions/sample-1/evidence",r=>r.fulfill({json:{sources:[{filename:"fixture.pdf",locator,raw:{cells:["Original narration","-240.00"]},linkReason:"fixture link"}],truncated:false}}));
+ await w.goto(url+"#transactions");await w.getByRole("button",{name:"Export CSV"}).waitFor();
+ await check("source locator and populated evidence drawer",async()=>{
+  // Hold the full-source response to check the serialized inline locator first.
+  let release;const waiting=new Promise(resolve=>{release=resolve});
+  await w.route("**/api/v1/reconciliation/transactions/sample-1/evidence",async r=>{await waiting;await r.fulfill({json:{sources:[{filename:"fixture.pdf",locator,raw:{cells:["Original narration","-240.00"]},linkReason:"fixture link"}],truncated:false}})});
+  await line("First record").getByRole("button",{name:"1 source",exact:true}).click();
+  await drawer.getByText(/PDF · Page 7 · Row 12/).waitFor();release();await drawer.getByText("Original narration",{exact:true}).waitFor();
+  await drawer.getByRole("button",{name:"Close",exact:true}).click();await drawer.waitFor({state:"hidden"});await w.unroute("**/api/v1/reconciliation/transactions/sample-1/evidence");
+  await w.route("**/api/v1/reconciliation/transactions/sample-1/evidence",r=>r.fulfill({json:{sources:[{filename:"fixture.pdf",locator,raw:{cells:["Original narration"]},linkReason:"fixture link"}],truncated:false}}));
+ });
+ await check("drawer late response cannot change selected transaction",async()=>{
+  let started=false,release;const waiting=new Promise(resolve=>{release=resolve});
+  await w.route("**/api/v1/review/transactions/sample-*",async r=>{const first=r.request().url().endsWith("sample-1");if(first){started=true;await waiting}await r.fulfill({json:detail(first?a:b,first?3:9)}).catch(()=>{})});
+  await line("First record").getByRole("button",{name:"Edit / audit"}).click();
+  for(let i=0;i<40&&!started;i++)await w.waitForTimeout(25);
+  assert.ok(started);await drawer.getByRole("button",{name:"Close",exact:true}).click();await drawer.waitFor({state:"hidden"});
+  await line("Second record").getByRole("button",{name:"Edit / audit"}).click();await drawer.getByLabel("Correct description").waitFor();
+  release();await w.waitForTimeout(250);assert.equal(await drawer.getByLabel("Correct description").inputValue(),"Second record");assert.equal(await drawer.locator("#drawer-title").innerText(),"Second record");
+  await drawer.getByRole("button",{name:"Close",exact:true}).click();await drawer.waitFor({state:"hidden"});await w.unroute("**/api/v1/review/transactions/sample-*");
+ });
+ await check("correction rejection and success refresh correct record and audit",async()=>{
+  let rev=9,reject=true,posts=0;
+  await w.route("**/api/v1/review/transactions/sample-2",r=>r.fulfill({json:{...detail(b,rev),audit:rev===10?[{id:"audit-1",action:"correction",reason:"Fixture correction",before_json:'{"description":"Second record"}',after_json:'{"description":"Corrected record"}',created_at:"2026-12-07"}]:[]}}));
+  await w.route("**/api/v1/review/transactions/sample-2/correct",async r=>{
+   assert.equal(r.request().method(),"POST");const body=r.request().postDataJSON();assert.equal(body.revision,9);assert.equal(body.description,"Corrected record");assert.equal(body.reason,"Fixture correction");posts++;
+   if(reject)return r.fulfill({status:409,json:{code:"CORRECTION_BLOCKED",message:"Fixture correction blocked"}});
+   b.effective_description=body.description;rev=10;return r.fulfill({status:201,json:{id:body.id,replayed:false}});
+  });
+  await line("Second record").getByRole("button",{name:"Edit / audit"}).click();await drawer.getByLabel("Correct description").fill("Corrected record");await drawer.getByLabel("Decision reason").fill("Fixture correction");
+  await drawer.getByRole("button",{name:"Save correction"}).click();await drawer.getByText("Fixture correction blocked",{exact:true}).waitFor();assert.equal(await drawer.locator("#drawer-title").innerText(),"Second record");reject=false;
+  await drawer.getByRole("button",{name:"Save correction"}).click();await drawer.getByText("Correction saved with original evidence and audit history.",{exact:true}).waitFor();assert.equal(await drawer.locator("#drawer-title").innerText(),"Corrected record");assert.equal(posts,2);
+  const edit=drawer.getByRole("tab",{name:"Correct record"});await edit.focus();await edit.press("ArrowRight");await drawer.getByRole("tabpanel",{name:"Audit log"}).getByText("Fixture correction",{exact:true}).waitFor();
+  await w.keyboard.press("Escape");await drawer.waitFor({state:"hidden"});
+ });
+ await check("populated mobile transaction cards and drawer",async()=>{
+  await layout(w,320);assert.equal(await w.locator(".desktop-ledger-table").isVisible(),false);await w.locator(".mobile-tx-card").filter({hasText:"First record"}).getByRole("button",{name:"1 source",exact:true}).click();await drawer.getByText("Original narration",{exact:true}).waitFor();assert.ok(await drawer.evaluate(el=>el.scrollWidth<=el.clientWidth+1));await drawer.getByRole("button",{name:"Close",exact:true}).click();await drawer.waitFor({state:"hidden"});await layout(w,768);assert.equal(await w.locator(".mobile-tx-list").isVisible(),true);await layout(w,769);assert.equal(await w.locator(".desktop-ledger-table").isVisible(),true);
+ });
+ await check("reconciliation candidate request cannot overwrite new selection",async()=>{
+  await w.setViewportSize({width:1440,height:900});
+  const anchor=(r)=>({...r,revision:1,remaining:"240.00",reference_number:null});
+  await w.route("**/api/v1/reconciliation/anchors?*",r=>r.fulfill({json:{transactions:[anchor(a),anchor(b)],next:null}}));
+  let started=false,release;const waiting=new Promise(resolve=>{release=resolve});
+  await w.route("**/api/v1/reconciliation/candidates/sample-*",async r=>{const first=r.request().url().endsWith("sample-1");if(first){started=true;await waiting}await r.fulfill({json:{anchor:anchor(first?a:b),kind:"purchase_refund",matches:[],truncated:false}}).catch(()=>{})});
+  await w.goto(url+"#reconciliation");const outgoing=w.getByLabel("Outgoing transaction",{exact:true});await outgoing.locator('option[value="sample-2"]').waitFor({state:"attached"});await outgoing.selectOption("sample-1");
+  for(let i=0;i<40&&!started;i++)await w.waitForTimeout(25);
+  assert.ok(started);await outgoing.selectOption("sample-2");await w.locator(".compare-grid").getByText("Second record",{exact:true}).waitFor();release();await w.waitForTimeout(250);assert.equal(await outgoing.inputValue(),"sample-2");assert.equal(await w.locator(".compare-grid").getByText("First record",{exact:true}).count(),0);
+ });
+ await check("populated document workbench and live mapping sample",async()=>{
+  const doc={...payloads["/documents"].documents[0],status:"needs_mapping"};
+  const makeRow=(id,cells,i)=>({id,cells,locator:{kind:"csv",record:i,offset:i*100,end:i*100+50},issues:[],disposition:"pending"});
+  const rows=[makeRow("header",["Date","Description","Amount"],1),makeRow("raw-1",["2026-11-03","Sample purchase","-240.00"],2)];
+  await w.route("**/api/v1/documents",r=>r.fulfill({json:{documents:[doc,{...doc,id:"committed-fixture",filename:"Completed fixture.csv",status:"committed"}],next:null}}));
+  await w.route("**/api/v1/documents/sample-doc/preview?*",r=>r.fulfill({json:{document:doc,rows,next:null}}));
+  await w.route("**/api/v1/ledger/documents/sample-doc/mapping",r=>r.fulfill({json:{mapping:null}}));
+  await w.goto(url+"#documents");await w.getByText("Completed fixture.csv",{exact:true}).waitFor();
+  assert.equal(await w.locator(".document-row").filter({hasText:"Completed fixture.csv"}).locator('.doc-step[data-state="done"]').count(),4);
+  await w.locator(".document-row").filter({hasText:doc.filename}).getByRole("button",{name:"Preview rows"}).click();await w.getByRole("region",{name:"Source preview"}).waitFor();
+  await w.getByLabel("Statement account",{exact:true}).selectOption(acct);
+  const sample=w.getByLabel("Live mapping preview");await sample.getByText("INR -240.00",{exact:true}).waitFor();
+  assert.equal(await w.locator("tr[data-header-row=true]").count(),1);assert.equal(await w.locator(".workbench-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),2);
+  await w.getByRole("button",{name:"+ New account",exact:true}).click();const modal=w.getByRole("dialog",{name:"Create an account"});await modal.waitFor();await w.keyboard.press("Escape");await modal.waitFor({state:"hidden"});await layout(w,390);assert.equal(await w.locator(".workbench-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),1);
+ });
+ await check("populated review triage and explicit approval reason",async()=>{
+  const r={raw_id:"raw-1",document_id:"sample-doc",version:1,disposition:"candidate",transaction_date:"2026-11-03",description:"Ready fixture",amount:"-240.00",reason:null,balance_status:"passed",currency:"INR",filename:"Fixture.csv",source:{cells:["Original cell"]},locator:{kind:"csv",record:2},linked_type:null};
+  await w.route("**/api/v1/review/queue?*",route=>route.fulfill({json:{rows:[r,{...r,raw_id:"raw-2",description:"Blocked fixture",balance_status:"failed"},{...r,raw_id:"raw-3",description:null,disposition:"invalid",amount:null,balance_status:"unavailable"}],next:null}}));
+  await w.goto(url+"#review");await w.getByRole("button",{name:"Ready (2)",exact:true}).click();assert.equal(await w.getByRole("heading",{name:"Blocked fixture",exact:true}).count(),0);await w.getByRole("button",{name:"Balance blocked (1)",exact:true}).click();await w.getByRole("heading",{name:"Blocked fixture",exact:true}).waitFor();assert.ok(await w.getByRole("button",{name:"Approve reviewed row"}).isDisabled());
+  await w.getByRole("button",{name:"All (3)",exact:true}).click();const ready=w.locator(".review-item").filter({hasText:"Ready fixture"});await ready.getByLabel("Economic type").selectOption("purchase");assert.ok(await ready.getByRole("button",{name:"Approve reviewed row"}).isDisabled());await ready.getByRole("button",{name:"Verified against statement",exact:true}).click();assert.ok(await ready.getByRole("button",{name:"Approve reviewed row"}).isEnabled());await layout(w,390);
+ });
+ await check("populated rule preview is current-page estimate",async()=>{
+  const r={...a,revision:1,transaction_revision:1,source:null,category_id:null,merchant:null,explanation:null,suggestion:{categoryId:"shopping",merchant:"Sample merchant",paymentMethod:"card",explanation:"Fixture",review:true}};
+  await w.route("**/api/v1/classification/preview?*",route=>route.fulfill({json:{version:1,rows:[r],next:null}}));
+  await w.goto(url+"#rules");await w.getByText("First record",{exact:false}).first().waitFor();await w.getByLabel("Narration pattern").fill("First record");await w.getByText(/1 matching transaction on current page/).waitFor();await w.getByLabel("Narration pattern").fill("no match");await w.getByText(/0 matching transactions on current page/).waitFor();await layout(w,390);
+ });
+ await w.close();
 }finally{await browser?.close();await server.close()}
-const report={passed:checks.filter(x=>x.pass).length,total:checks.length,checks,errors,unexpected,writes,scope:"Actual current source rendered in isolated Chrome; mocked read-only APIs and auth bootstrap, no actual provider login, no remote calls, no financial writes."};
+const report={passed:checks.filter(x=>x.pass).length,total:checks.length,checks,errors,unexpected,writes,scope:"Actual current source rendered in isolated Chrome; mocked APIs and auth bootstrap, including two intercepted correction POSTs (one rejected and one successful); no actual provider login, remote calls or database writes."};
 await writeFile(out+"/verification.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.passed!==report.total||errors.length||writes)process.exitCode=1;

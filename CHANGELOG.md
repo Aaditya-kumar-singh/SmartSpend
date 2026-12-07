@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Verification workbench and evidence safety
+Added the document pipeline, split mapping workbench, mobile ledger cards, evidence/correction/audit drawer, review triage, reconciliation comparison and rule preview. Corrected stale transaction and candidate responses, source locator parsing, preference reset and report-filter session privacy. Evidence uses the existing bounded raw-source endpoint; correction requests retain server revision/financial guards. Typecheck, 110/110 unit tests and 82/82 isolated Chrome checks passed, including two mocked correction responses. No new dependencies, migrations or production financial writes. See docs/40_WORKBENCH_VERIFICATION.md.
+
 ## 2026-12-07 — Cursor-responsive experience
 Extended login depth and parallax across the complete authentication viewport. Added pointer-position highlights to workspace panels, metrics, charts, buttons, navigation, filters, forms, settings and document rows. One shared frame-scheduled listener, no continuous animation loop or new dependencies; touch and reduced-motion fallbacks retained. Typecheck, 110/110 unit tests and 73/73 isolated Chrome checks passed. See docs/39_INTERACTION_ROADMAP.md.
 
