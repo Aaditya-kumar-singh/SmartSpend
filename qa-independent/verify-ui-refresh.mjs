@@ -296,16 +296,6 @@ try{
   await layout(p,320);await p.screenshot({path:out+"/profile-mobile.png",fullPage:true});await layout(p,1440);await p.screenshot({path:out+"/profile-desktop.png",fullPage:true});
   await p.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("button",{name:"Cancel",exact:true}).click();assert.equal(logouts,0);await p.getByRole("button",{name:"Sign out",exact:true}).click();await p.getByRole("button",{name:"Confirm sign out"}).click();await p.getByRole("heading",{name:"Welcome back"}).waitFor();assert.equal(logouts,1);await p.close();
  });
- await check("Financial Orbit self-hosted artwork, pointer and offline asset fallback",async()=>{
-  const p=await pageFor(true,"dark");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url);
-  const scene=p.locator(".auth-art-scene"),art=p.locator(".financial-orbit-image");await p.waitForFunction(()=>document.querySelector(".auth-art-scene")?.dataset.financialOrbit==="ready");
-  assert.equal(await art.evaluate(el=>el.naturalWidth),800);assert.equal(await art.evaluate(el=>el.naturalHeight),900);
-  assert.equal(await p.locator(".auth-illustration").isVisible(),false);
-  const b=await scene.boundingBox();await p.mouse.move(b.x+b.width*.8,b.y+b.height*.3);
-  await p.waitForFunction(()=>parseFloat(document.querySelector(".auth-art-scene").style.getPropertyValue("--ry"))>0);
-  await p.screenshot({path:out+"/financial-orbit-login.png"});await p.emulateMedia({reducedMotion:"reduce"});assert.equal(await art.evaluate(el=>getComputedStyle(el).transform),"none");await layout(p,320);
-  await p.route("**/financial-orbit.webp",r=>r.fulfill({status:404,body:"Not found"}));await p.reload();await p.getByRole("heading",{name:"Welcome back"}).waitFor();await p.waitForFunction(()=>!document.querySelector(".financial-orbit-image"));assert.equal(await scene.getAttribute("data-financial-orbit"),"fallback");assert.equal(await p.locator(".auth-illustration").isVisible(),true);await p.close();
- });
  await check("real CSV and Excel browser extraction workers",async()=>{
   const p=await pageFor(false,"light");await p.goto(url+"#documents");
   const XLSX=await import("xlsx");const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([["Date","Description","Amount"],["2026-11-03","Fixture",-240]]),"Statement");

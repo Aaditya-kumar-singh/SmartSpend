@@ -1,10 +1,8 @@
-// Self-hosted decorative artwork, with a local SVG fallback and no third-party runtime.
-import {useState} from "react";
+// Decorative, locally rendered illustration. No network requests or financial figures.
 export function AuthArt(){
- const [orbitReady,setOrbitReady]=useState(false),[orbitFailed,setOrbitFailed]=useState(false);
  return <aside className="auth-art" aria-hidden="true">
   <div className="auth-art-top"><span className="art-index">SMARTSPEND / PERSONAL FINANCE</span><span className="art-index">LEDGER / INSIGHTS</span></div>
-  <div className="auth-art-scene" data-financial-orbit={orbitReady&&!orbitFailed?"ready":"fallback"}><div className="auth-depth">{!orbitFailed&&<img className="financial-orbit-image" src="/financial-orbit.webp" alt="" width={800} height={900} decoding="async" fetchPriority="high" onLoad={()=>setOrbitReady(true)} onError={()=>{setOrbitFailed(true);setOrbitReady(false)}}/>}<div className="auth-orbit"><i/></div><div className="auth-orbit-secondary"><i/><i/></div>
+  <div className="auth-art-scene"><div className="auth-depth"><div className="auth-orbit"><i/></div><div className="auth-orbit-secondary"><i/><i/></div>
    <svg viewBox="0 0 680 600" fill="none" xmlns="http://www.w3.org/2000/svg" className="auth-illustration">
     <defs>
      <linearGradient id="ledger-face" x1="112" y1="133" x2="559" y2="439" gradientUnits="userSpaceOnUse"><stop stopColor="#E6EDDA"/><stop offset="1" stopColor="#AABEA9"/></linearGradient>
