@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07 — Interactive depth and tactile UI
+Added original pointer-responsive CSS 3D login layers, orbit and lighting, hover shine/press feedback, busy spinner, subtle navigation/card feedback and working document drop zone. Preserved five palettes, explicit reduced-motion preferences and short-height login fit. Typecheck, 110/110 units and 68/68 isolated Chrome checks passed. No dependencies or financial writes. See docs/39_INTERACTION_ROADMAP.md.
+
 ## 2026-12-07 — Personalization and theme gallery
 Five original palettes with explicit light/dark/system modes, live previews, desktop density and sidebar layout, reduced motion, reporting currency and startup route. Browser-local validated preferences survive reloads and synchronize across tabs; reset preserves unrelated storage. Typecheck, 110/110 unit tests and 65/65 isolated Chrome checks passed. Ten palette/mode combinations passed six text-contrast token pairs each. No backend or financial changes, new dependencies or migrations. See docs/38_PERSONALIZATION.md.
 

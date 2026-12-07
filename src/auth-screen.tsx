@@ -44,7 +44,7 @@ function AuthScreen({client,recovery,onComplete,initialError=""}:{client:GoTrueC
  {newPassword&&<PasswordField key={mode+"-confirm"} id="auth-confirm" label="Confirm password" value={confirm} change={v=>{setConfirm(v);clearField("confirm")}} error={fields.confirm??(confirm&&confirm!==password?"Passwords do not match.":undefined)} busy={busy} newPassword={true}/>}
  {error&&<p role="alert" className="auth-error">{error}</p>}
  {message&&<p role="status" className="auth-notice">{message}</p>}
- <button className="primary auth-full" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":mode==="forgot"?"Send reset email":mode==="reset"?"Update password":"Sign in"}</button></form>
+ <button className="primary auth-full" disabled={busy}>{busy&&<span className="auth-submit-spinner" aria-hidden="true"/>}{busy?"Please wait…":mode==="signup"?"Create account":mode==="forgot"?"Send reset email":mode==="reset"?"Update password":"Sign in"}</button></form>
  {mode!=="reset"&&<div className="auth-links">{mode==="login"?<><div className="auth-link-copy">New here? <button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("signup")}>Create account</button></div><button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("forgot")}>Forgot password?</button></>:<button type="button" className="text-action" disabled={busy} onClick={()=>switchMode("login")}>Back to sign in</button>}</div>}
  </>}</section><p className="auth-footnote">SmartSpend · Pilot workspace. Use synthetic statements only.</p></div></main>
 }

@@ -12,6 +12,7 @@ function prettyStatus(status:string){return status==="needs_mapping"?"Ready for 
 export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  const [docs,setDocs]=useState<DocumentInfo[]>([]),[active,setActive]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[results,setResults]=useState<string[]>([]);
  const controller=useRef<AbortController|null>(null),previewRequest=useRef<AbortController|null>(null),previewHeading=useRef<HTMLHeadingElement>(null);
+ const [dragging,setDragging]=useState(false),dragDepth=useRef(0);
  const [previewBusy,setPreviewBusy]=useState(false),[previewOffset,setPreviewOffset]=useState(0),[previewError,setPreviewError]=useState(""),[original,setOriginal]=useState<DocumentInfo|null>(null),[mappingSource,setMappingSource]=useState<Preview|null>(null),[discardTarget,setDiscardTarget]=useState<DocumentInfo|null>(null);
  const [ledgerRefresh,setLedgerRefresh]=useState(0);
  const [docCursors,setDocCursors]=useState<(string|null)[]>([null]),[docNext,setDocNext]=useState<string|null>(null),[docsLoading,setDocsLoading]=useState(false),[usage,setUsage]=useState<StorageUsage|null>(null);
@@ -60,8 +61,8 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  const suggested=active?findHeader(active.rows):null;
  return <><section hidden={view!=="documents"} className="import-area" aria-labelledby="import-heading">
   <div className="section-heading"><div><h2 id="import-heading">Import statements</h2><p className="muted">CSV, XLS, XLSX or text-based PDF. Up to 5 MiB each. Original files are retained.</p></div></div>
-  <div className="panel upload-panel">
-   <label htmlFor="statement-files" className="upload-label">Choose statement files</label>
+  <div className="panel upload-panel" data-dragging={dragging&&!busy} onDragEnter={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();dragDepth.current++;if(!busy)setDragging(true)}} onDragOver={e=>{if(!e.dataTransfer.types.includes("Files"))return;e.preventDefault();e.dataTransfer.dropEffect=busy?"none":"copy"}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false)}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragging(false);if(!busy)void run(Array.from(e.dataTransfer.files))}}>
+   <div className="upload-drop-title"><div className="upload-drop-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg></div><div><label htmlFor="statement-files" className="upload-label">Choose statement files</label><p className="muted">{dragging&&!busy?"Drop files to begin import":"Drag and drop here, or choose files below"}</p></div></div>
    <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
    <p className="muted">Extraction runs in your browser. Review source rows before any ledger approval.</p>
    {usage&&<div className="mapping-note" aria-label="Workspace storage usage"><p>Originals: {(usage.usage.source_bytes/1048576).toFixed(2)} / {usage.limits.source_bytes/1048576} MiB · Extracted evidence: {(usage.usage.raw_bytes/1048576).toFixed(2)} / {usage.limits.raw_bytes/1048576} MiB</p><p>Source rows: {usage.usage.raw_rows.toLocaleString()} / {usage.limits.raw_rows.toLocaleString()} · Approved ledger capacity: {usage.usage.canonical_rows.toLocaleString()} / {usage.limits.canonical_rows.toLocaleString()}</p></div>}

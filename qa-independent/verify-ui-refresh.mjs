@@ -22,7 +22,7 @@ try{
  for(const theme of ["light","dark"]){
   const p=await pageFor(true,theme);
   await p.goto(url,{waitUntil:"domcontentloaded"});await p.getByRole("heading",{name:"Welcome back"}).waitFor();
-  await check("auth desktop "+theme,async()=>{assert.equal(await p.locator(".auth-art svg").count(),1);assert.ok((await p.locator(".auth-art").boundingBox()).width>400);await p.screenshot({path:out+"/login-desktop-"+theme+".png",fullPage:true});});
+  await check("auth desktop "+theme,async()=>{assert.equal(await p.locator(".auth-art .auth-illustration").count(),1);assert.ok((await p.locator(".auth-art").boundingBox()).width>400);await p.screenshot({path:out+"/login-desktop-"+theme+".png",fullPage:true});});
   for(const width of [320,390,768,1024,1440])await check("login "+theme+" "+width,()=>layout(p,width));
   for(const [width,height] of [[1920,1080],[1649,814],[1366,650],[1280,630],[1024,576],[800,600]]){
    await check("login viewport fit "+theme+" "+width+"x"+height,async()=>{
@@ -89,6 +89,22 @@ try{
  });
  await check("invalid preferences fall back safely",async()=>{
   await q.evaluate(k=>localStorage.setItem(k,'{"palette":"unknown","currency":"BAD","mode":123}'),key);await q.reload();await q.getByRole("heading",{name:"Appearance",exact:true}).waitFor();assert.equal(await attr("palette"),"forest");assert.equal(await q.getByLabel(/Default reporting currency/).inputValue(),"INR");
+ });
+ await check("real 3D pointer interaction and reduced-motion fallback",async()=>{
+  const p=await pageFor(true,"light");await p.setViewportSize({width:1280,height:630});await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url);await p.getByRole("heading",{name:"Welcome back"}).waitFor();
+  const scene=p.locator(".auth-art-scene"),depth=p.locator(".auth-depth");const b=await scene.boundingBox();
+  assert.ok(b&&b.height>100);await p.mouse.move(b.x+b.width*.8,b.y+b.height*.25);await p.waitForFunction(()=>document.querySelector(".auth-art-scene").style.getPropertyValue("--ry")!=="");await p.waitForTimeout(400);
+  assert.notEqual(await depth.evaluate(el=>getComputedStyle(el).transform),"matrix(1, 0, 0, 1, 0, 0)");assert.ok(await scene.evaluate(el=>parseFloat(el.style.getPropertyValue("--ry"))>0));
+  await p.mouse.move(1250,10);await p.waitForFunction(()=>document.querySelector(".auth-art-scene").style.getPropertyValue("--ry")==="");await p.emulateMedia({reducedMotion:"reduce"});await p.mouse.move(b.x+b.width*.7,b.y+b.height*.3);assert.equal(await depth.evaluate(el=>getComputedStyle(el).transform),"none");
+  assert.equal(await scene.evaluate(el=>el.style.getPropertyValue("--ry")),"");assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));await p.screenshot({path:out+"/login-depth-1280x630.png"});await p.close();
+ });
+ await check("primary button hover and press feedback",async()=>{
+  const p=await pageFor(true,"light");await p.emulateMedia({reducedMotion:"no-preference"});await p.goto(url);const button=p.getByRole("button",{name:"Sign in",exact:true});await button.hover();await p.waitForTimeout(260);assert.equal(await button.evaluate(el=>getComputedStyle(el,"::after").opacity),"1");const b=await button.boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.waitForTimeout(180);assert.ok((await button.evaluate(el=>getComputedStyle(el).transform)).includes("0.985"));await p.mouse.move(10,10);await p.mouse.up();await p.close();
+ });
+ await check("upload drag and drop shares existing validation",async()=>{
+  await q.goto(url+"#documents");await q.getByLabel("Choose statement files").waitFor();const zone=q.locator(".upload-panel");
+  const transfer=await q.evaluateHandle(()=>{const dt=new DataTransfer();for(let i=0;i<11;i++)dt.items.add(new File(["a,b"],"sample-"+i+".csv",{type:"text/csv"}));return dt});
+  await zone.dispatchEvent("dragenter",{dataTransfer:transfer});assert.equal(await zone.getAttribute("data-dragging"),"true");await zone.dispatchEvent("drop",{dataTransfer:transfer});await q.getByText("Select at most 10 files.",{exact:true}).waitFor();assert.equal(await zone.getAttribute("data-dragging"),"false");assert.equal(await q.getByLabel("Choose statement files").isEnabled(),true);await transfer.dispose();
  });
  await q.close();
 }finally{await browser?.close();await server.close()}

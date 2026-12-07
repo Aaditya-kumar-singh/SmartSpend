@@ -3,6 +3,7 @@ import {createRoot} from "react-dom/client";
 import "./styles.css";
 import "./design.css";
 import "./themes.css";
+import "./interaction.css";
 import {getPreferences,initializePreferences} from "./preferences";
 import {SettingsScreen} from "./settings-screen";
 import {ImportScreen} from "./import-screen";
