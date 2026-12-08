@@ -1,4 +1,7 @@
-# Stage 6 — Reporting, exports and workspace UI
+# Stage 6: Reporting, exports and workspace UI
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: implementation saved; backend and export serialization verified, final browser/build gates open. Do not mark Stage 6 completely verified.
 
 ## Implementation
@@ -18,4 +21,6 @@ Status: implementation saved; backend and export serialization verified, final b
 - Independent QA handoff and scripts left unchanged. No new dependencies, paid activation, remote deployment or real statement data.
 
 ## Outstanding gates
-Browser download/export cancel/version drift, visual desktop/mobile/dark/keyboard and full navigation regression, production build clean exit. Review screen currently reuses documents; dedicated central queue, inline corrections, full filter preservation, mobile list and full source audit UI remain partial. Refund/reversal allocations are authoritative in reports; manual metadata only affects unallocated refund remainder. Candidate warnings/linked reversal category correction UX still needs review. Full mixed-format 219-record import/approval/reconciliation/export and sample placement pending; independent seed is not complete ingestion acceptance. Empty CSV lacks scope metadata, spreadsheet compatibility untested. Remote auth/readiness/quotas, free CPU and security gates pending. Custom SKILLS/ACTIVE missing. LocalMCP, Wrangler, Vitest, Playwright and independent Node SQLite scripts used.
+Browser download/export cancel/version drift, visual desktop/mobile/dark/keyboard and full navigation regression, production build clean exit. Review screen currently reuses documents; dedicated central queue, inline corrections, full filter preservation, mobile list and full source audit UI remain partial. Refund/reversal allocations are authoritative in reports; manual metadata only affects unallocated refund remainder. Candidate warnings/linked reversal category correction UX still needs review.
+
+Full mixed-format 219-record import/approval/reconciliation/export and sample placement pending; independent seed is not complete ingestion acceptance. Empty CSV lacks scope metadata, spreadsheet compatibility untested. Remote auth/readiness/quotas, free CPU and security gates pending. Custom SKILLS/ACTIVE missing. LocalMCP, Wrangler, Vitest, Playwright and independent Node SQLite scripts used.

@@ -1,5 +1,5 @@
-# 02 — Product requirements
-Document-first, evidence-backed ledger; Cloudflare Free hosted web SPA/API, local Wrangler development. Authentication is optional in the original assignment; the owner additionally requested Supabase authentication on the main deployment. The separate public evaluator uses synthetic data only. **Current status (2026-12-07):** see [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md) and [R01–R17 evidence matrix](../qa-independent/SUBMISSION_EVIDENCE_MATRIX.md) for the actual implementation, verification scope and open gates.
+# 02: Product requirements
+SmartSpend starts with source documents and builds a ledger that can be checked against them. The web application and API run on Cloudflare Free, with Wrangler for local development. Authentication is optional in the original assignment; the main deployment also uses Supabase authentication at the owner’s request. The separate public evaluator contains synthetic data only. **Current status (2026-12-07):** see [33_ASSIGNMENT_STATUS.md](33_ASSIGNMENT_STATUS.md) and [R01–R17 evidence matrix](../qa-independent/SUBMISSION_EVIDENCE_MATRIX.md) for the actual implementation, verification scope and open gates.
 
 | ID | Priority | Acceptance | Test | Current status |
 |---|---|---|---|---|

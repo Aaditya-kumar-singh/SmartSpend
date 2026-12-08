@@ -1,6 +1,6 @@
 # Extended finance features (2026-12-08)
 
-These additions build on the existing reviewed ledger. They do not alter the assignment's original rubric, the golden dataset or the canonical reporting semantics.
+The tools described here work with the reviewed ledger. They leave the original assignment requirements, expected sample results and core reporting rules unchanged.
 
 | Feature | Implementation and evidence | Limits |
 |---|---|---|

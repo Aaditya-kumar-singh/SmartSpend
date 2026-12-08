@@ -1,5 +1,5 @@
-# 16 — Synthetic assessment dataset
-Plan 200–250 unique expected canonical records plus overlapping raw/invalid/metadata, fixed seed Sep–Nov 2026, no real user data. Institution-inspired, not official statements. Generate actual formats in local Node/TypeScript tooling: reviewed PDF generator, SheetJS CE XLS/XLSX, CSV serializer. Verify legacy XLS output/license; no fixture generation inside hosted Worker.
+# 16: Synthetic assessment dataset
+The original dataset plan called for 200 to 250 unique canonical records, plus overlaps, invalid rows and metadata, with a fixed seed covering September to November 2026. The statements are inspired by institutions but are not official bank documents. No real user data is used. Generate actual formats in local Node/TypeScript tooling: reviewed PDF generator, SheetJS CE XLS/XLSX, CSV serializer. Verify legacy XLS output/license; no fixture generation inside hosted Worker.
 | Fixture | Format and purpose |
 |---|---|
 | HDFC-inspired | PDF withdrawal/deposit/running balance/repeated headers |

@@ -1,4 +1,7 @@
-# Stage 7A — Access authentication and workspace isolation
+# Stage 7A: Access authentication and workspace isolation
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: implemented and tested in process; deployed authentication and browser/production build remain unverified. Do not enable remote mode until gates are met.
 
 ## Design

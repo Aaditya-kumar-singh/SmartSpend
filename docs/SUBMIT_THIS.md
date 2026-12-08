@@ -1,4 +1,4 @@
-# SmartSpend — submission handoff
+# SmartSpend: submission handoff
 Engineering hiring assignment: Payment & Credit Card Statement Analyzer. Date: 8 December 2026.
 
 ## Share these links
@@ -9,7 +9,7 @@ Engineering hiring assignment: Payment & Credit Card Statement Analyzer. Date: 8
 - [Current release evidence](43_SUBMISSION_RELEASE.md), [assignment crosswalk](33_ASSIGNMENT_STATUS.md), [API contract](../qa-independent/openapi.current.json), [architecture and database diagrams](../qa-independent/diagrams/README.md), [evaluator guide](../qa-independent/EVALUATOR_GUIDE.md).
 - [Seven sample inputs](../samples/input) and [normalized expected outputs](../samples/expected).
 
-Both environments are synthetic-data pilots. Use the populated evaluator read-only; use an isolated local checkout for mutation testing. The authenticated main requires a verified account and has limited pilot capacity.
+The populated demo is the easiest place to begin: it needs no login and already contains reviewed sample statements. Please keep that shared dataset unchanged. To try imports, corrections and approvals, use an isolated local checkout or an authorized synthetic account in the authenticated application. The latter requires a verified account and has limited capacity.
 
 ## What to demonstrate
 1. Overview and page guides, import a fictional statement, compare original PDF and raw rows.
@@ -45,4 +45,4 @@ Aaditya Kumar
 - Optional: attach the current source-only ZIP and its manifest, or rely on Git as required.
 - Verify the linked demo recording plays and can be opened by the evaluator without requesting access.
 - Do not share credentials, personal statements or local database files.
-- Actual evaluator handoff remains the owner's action.
+- Send the submission message and links to the evaluator once the recording access has been checked.

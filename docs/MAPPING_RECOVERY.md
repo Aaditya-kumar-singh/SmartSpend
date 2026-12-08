@@ -1,6 +1,6 @@
-# Financial mapping recovery — 2026-12-08
+# Financial mapping recovery: 2026-12-08
 
-The reported PDF preview had a recognized transaction header at row 8, but the mapping form selected row 4 (account metadata). Invalid configuration reached the API and returned INVALID_MAPPING.
+During statement testing, SmartSpend correctly identified the transaction header at row 8. However, the mapping form allowed row 4 (account metadata) to be selected. Submitting that configuration returned the API error INVALID_MAPPING. The form now highlights the suggested header, validates the selection before submission and explains how to recover.
 
 ## Changes
 - Suggested header uses the mapping source's first preview page and stable row ID, so later preview pages do not substitute another header. The matching evidence row and dropdown option are labeled.

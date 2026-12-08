@@ -1,4 +1,7 @@
-# Stage 3 — Normalization and controlled ledger approval
+# Stage 3: Normalization and controlled ledger approval
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: local vertical slice implemented and tested. Full assignment not complete.
 
 ## Implemented
@@ -18,4 +21,8 @@ Status: local vertical slice implemented and tested. Full assignment not complet
 - No remote deployment, paid activation, real financial statement ingestion or modification of existing cloud databases.
 
 ## Limitations and decisions
-Per-document confirmed mapping with selected sheet/header, not reusable cross-document profiles. Raw source and normalization history retained; incorrect mapping can be revised before approval, but no per-row manual corrections, rejection workflow or bulk approval yet. Unrecognized footer/summary remains invalid; metadata rules limited to header/preamble, other worksheets and blank/repeated headers. Date serial conversion depends on confirmed epoch, and full typed-cell fidelity remains incomplete. Missing balance marked unavailable; inconsistent/incomplete supplied balances block approval. A balance match is not proof of correct extraction. Economic type and reason manually selected; reversals excluded from approval until linking is implemented. Account type and ownership user-confirmed. No automatic category/merchant/payment method inference, no cross-account transfer/refund/settlement linking or spend analytics. Possible duplicates are conservatively blocked, including genuine cross-document equal purchases until review is added. Source extraction remains client-side and untrusted; full fixture coverage, remote CPU/size/quota limits, public authentication, performance and final responsive UI remain unverified. Custom SKILLS/ACTIVE unavailable. Existing synthetic Stage 2 source records were not removed from normal local D1; new tests isolated.
+Per-document confirmed mapping with selected sheet/header, not reusable cross-document profiles. Raw source and normalization history retained; incorrect mapping can be revised before approval, but no per-row manual corrections, rejection workflow or bulk approval yet. Unrecognized footer/summary remains invalid; metadata rules limited to header/preamble, other worksheets and blank/repeated headers. Date serial conversion depends on confirmed epoch, and full typed-cell fidelity remains incomplete. Missing balance marked unavailable; inconsistent/incomplete supplied balances block approval. A balance match is not proof of correct extraction. Economic type and reason manually selected; reversals excluded from approval until linking is implemented. Account type and ownership user-confirmed.
+
+No automatic category/merchant/payment method inference, no cross-account transfer/refund/settlement linking or spend analytics. Possible duplicates are conservatively blocked, including genuine cross-document equal purchases until review is added. Source extraction remains client-side and untrusted; full fixture coverage, remote CPU/size/quota limits, public authentication, performance and final responsive UI remain unverified. Custom SKILLS/ACTIVE unavailable.
+
+Existing synthetic Stage 2 source records were not removed from normal local D1; new tests isolated.

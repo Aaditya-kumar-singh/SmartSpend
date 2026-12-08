@@ -1,13 +1,23 @@
-# Guided statement recovery and review — 2026-12-08
+# Guided statement recovery and review: 2026-12-08
 
 ## User experience
-Source-labeled opening and closing balances are suggested from the available preamble, only when both are unambiguous and parseable using the selected currency and grouping. No reported balance is inferred from calculated totals. Monotonic dates in the available parsed sample suggest oldest/newest-first; equal or mixed dates remain undecided. A sample running-balance comparison can warn when bank asset vs card liability convention disagrees with the selected account. All are suggestions, not automatic changes. Use suggested balances and order explicitly applies the detected values; the original and mapping revision rules are retained.
+When the opening and closing balances appear under clear labels before the transaction header, SmartSpend suggests both values, provided they can be parsed using the selected currency and number format. It never presents a calculated total as a balance reported by the source.
 
-Saved mapping settings are visible after normalization. On mismatch/incomplete results, the existing normalized GET route produces read-only, workspace-scoped row diagnostics using the same source order and account convention as validation. Up to 25 discrepancies are displayed with source locator, expected and actual balance, and total count. Existing saved mappings are supported without database migration. Overall closing mismatch remains visible in the existing balance summary. Approval blocked messages give corrective instructions and a direct revise action when the mapping is revisable.
+Dates in the parsed sample can suggest oldest-first or newest-first ordering. If the dates are equal or mixed, the order remains undecided. Running balances can also warn that the selected account type does not match a bank asset or card liability convention.
+
+Select **Use suggested balances and order** to apply the suggestions after checking the original. The system does not change the mapping automatically, and the existing revision rules still apply.
+
+Saved mapping settings are visible after normalization. On mismatch/incomplete results, the existing normalized GET route produces read-only, workspace-scoped row diagnostics using the same source order and account convention as validation. Up to 25 discrepancies are displayed with source locator, expected and actual balance, and total count.
+
+Existing saved mappings are supported without database migration. Overall closing mismatch remains visible in the existing balance summary. Approval blocked messages give corrective instructions and a direct revise action when the mapping is revisable.
 
 Conservative narration/sign rules suggest economic types for recognizable salary, purchase, refund, fees and cash withdrawals. Ambiguous credits, ownership transfers, gateway entries and reversals are not inferred. The user must choose/verify economic type and audit reason. Ordinary rows hide reversal controls by default; an explicit advanced option remains available. Blocked rows do not expose approval/reconciliation controls in the document view.
 
-Bulk review is limited to the currently loaded normalized page (up to 25 rows). It requires explicit selection, a valid type for each selected row, an audit reason and final acknowledgement. Each approval uses the existing authenticated API, with existing direction, duplicate, balance, capacity and audit protections. It is sequential, not atomic: on first failure, later requests are not sent; the UI reports acknowledged rows and the blocking reason, then refreshes the ledger. No automatic posting or bypass. Closing/navigating away from an unmounted bulk review stops further requests after an in-flight approval. A shared reason is applied to selected rows only. Existing mapping revision and locked evidence limits remain.
+Bulk review is limited to the currently loaded normalized page (up to 25 rows). It requires explicit selection, a valid type for each selected row, an audit reason and final acknowledgement. Each approval uses the existing authenticated API, with existing direction, duplicate, balance, capacity and audit protections. The approvals run sequentially, rather than as one atomic batch.
+
+If a request fails, SmartSpend stops submitting the remaining rows, reports the acknowledged approvals and explains the failure. It then refreshes the ledger. This workflow does not bypass review or post transactions automatically. Closing/navigating away from an unmounted bulk review stops further requests after an in-flight approval. A shared reason is applied to selected rows only.
+
+Existing mapping revision and locked evidence limits remain.
 
 ## Verification
 - 151/151 unit tests; TypeScript passed.

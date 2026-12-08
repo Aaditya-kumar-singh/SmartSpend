@@ -1,5 +1,5 @@
-# 01 — Research and evidence
-Reviewed 2026-12-05. Assignment pp. 1–9 is the controlling source. Public research informs designs, not proof of working code.
+# 01: Research and evidence
+Research was reviewed on 5 December 2026. The nine-page assignment defines the requirements. These references explain the design choices; implementation evidence is recorded separately.
 
 | Source | Decision |
 |---|---|

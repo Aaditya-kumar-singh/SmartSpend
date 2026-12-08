@@ -1,4 +1,4 @@
-# SmartSpend — consolidated release QA tracker
+# SmartSpend: consolidated release QA tracker
 Snapshot updated 2026-12-07 using recorded recent QA and hosted evidence. 26 consolidated issue IDs retained; no new issue or grade inferred. Verified means tested scope, partial means a remaining acceptance boundary. See ../docs/33_ASSIGNMENT_STATUS.md for mandatory versus optional requirements. Historical regression results below are not current reproduced failures.
 
 | ID | Priority | Status | Consolidated issue | Original QA IDs / requirements | Evidence / remaining acceptance |

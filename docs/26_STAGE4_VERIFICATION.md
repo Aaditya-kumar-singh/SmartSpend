@@ -1,4 +1,7 @@
-# Stage 4 — Financial reconciliation verification
+# Stage 4: Financial reconciliation verification
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: local reconciliation vertical slice implemented and verified; not full assignment completion or remote deployment.
 
 ## Implementation
@@ -21,4 +24,6 @@ Status: local reconciliation vertical slice implemented and verified; not full a
 - No remote cloud resources, paid services, dependency changes or actual customer statements.
 
 ## Remaining limitations
-Manual evidence decisions, not automatic detection/classification of economic type or confidence ranking. Same-account and same-currency refund/reversal limits; 90-day reversal/refund window and 5-day transfer window; gateway batch requires a common reference and max 20 components. Candidate lists capped at 20, history at 50 per type; broad ambiguous cases may remain blocked. Rejection of a candidate recorded as distinct, and consumed distinct decision cannot be undone independently; full correction workflow pending. Reversal undo is blocked if additional duplicate sources depend on it. Unmatched approved transfer/refund types still affect totals according to their manually approved economic type; dedicated unmatched coverage warnings and category inheritance not yet implemented. No filtered analytics, reusable categories/rules, full fixture pack, authentication, remote CPU/quota or final responsive visual review. Future transaction editing must respect active link allocations and source provenance. Custom SKILLS/ACTIVE directory unavailable. Stage 5 next: deterministic merchant recognition, categories, correction and reusable rules before optional AI.
+Manual evidence decisions, not automatic detection/classification of economic type or confidence ranking. Same-account and same-currency refund/reversal limits; 90-day reversal/refund window and 5-day transfer window; gateway batch requires a common reference and max 20 components. Candidate lists capped at 20, history at 50 per type; broad ambiguous cases may remain blocked. Rejection of a candidate recorded as distinct, and consumed distinct decision cannot be undone independently; full correction workflow pending. Reversal undo is blocked if additional duplicate sources depend on it. Unmatched approved transfer/refund types still affect totals according to their manually approved economic type; dedicated unmatched coverage warnings and category inheritance not yet implemented.
+
+No filtered analytics, reusable categories/rules, full fixture pack, authentication, remote CPU/quota or final responsive visual review. Future transaction editing must respect active link allocations and source provenance. Custom SKILLS/ACTIVE directory unavailable. Stage 5 next: deterministic merchant recognition, categories, correction and reusable rules before optional AI.

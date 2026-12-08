@@ -1,4 +1,4 @@
-# 14 — Optional external APIs
+# 14: Optional external APIs
 
 ## Current implementation (2026-12-08)
 - Frankfurter v2: explicit browser-side pair/date lookup and exact-date validation, no fallback to a different date; consolidated estimates with full versioned inputs and per-transaction rounding. No persistent cache. [Details](EXTENDED_FINANCE.md).

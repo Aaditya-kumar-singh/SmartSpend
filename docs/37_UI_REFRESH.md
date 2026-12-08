@@ -1,4 +1,4 @@
-# 37 — UI/UX refresh (2026-12-07)
+# 37: UI/UX refresh (2026-12-07)
 
 ## Design review and changes
 

@@ -1,5 +1,7 @@
-# 03 — Financial semantics (normative)
-Signed amount: negative outflow/purchase, positive receipt/refund/card repayment; for card negative increases debt and positive reduces debt. Preserve source DR/CR separately. Parse source decimal strings with BigInt and supported ISO currency exponent table. D1 INTEGER amount_minor; abs <= 100000000000, <=10000 canonical rows/workspace including superseded; total absolute <=10^15. Checked safe integer at binding boundary, BigInt domain arithmetic. Reject excess precision/unknown currency; API decimal strings; no binary float conversion or REAL sums.
+# 03: Financial semantics (normative)
+A negative signed amount represents an outflow or purchase. A positive amount represents a receipt, refund or card repayment. For credit cards, negative amounts increase debt and positive amounts reduce it. The original DR/CR notation is retained separately.
+
+The system parses decimal source values using BigInt and the supported ISO currency exponent table. D1 stores `amount_minor` as an INTEGER. The absolute amount is limited to 100000000000 minor units, with at most 10000 canonical rows per workspace (including superseded rows) and a total absolute amount no greater than 10^15. Bindings are checked for safe integers; domain arithmetic uses BigInt. The API returns decimal strings and rejects excess precision or unknown currencies. It does not convert financial values to binary floats or sum them using REAL.
 
 | Type | Sign | Expense impact | Income impact |
 |---|---|---|---|
@@ -15,7 +17,7 @@ Signed amount: negative outflow/purchase, positive receipt/refund/card repayment
 | gateway_settlement | either | 0 | 0 |
 | unknown | either | excluded pending review | excluded |
 
-Credit is not automatically income; unknown P2P review; verified loan principal/wallet topup movement, fees expense. Confirmed one-sided card settlement neutral with warning. Category uncertainty can be approved as Uncategorized if type/amount verified; unknown economic type excluded.
+A credit is not necessarily income. Review unknown peer-to-peer payments. Verified loan principal and wallet top-ups are movements of funds, while fees are expenses. A confirmed one-sided card settlement is neutral, with a warning about its missing counterpart. A transaction can be approved as Uncategorized if its amount and economic type are verified. Transactions with an unknown economic type remain excluded.
 Aggregate approved non-superseded canonical rows by currency and transaction_date inclusive. Gross expense = positive expense contributions; net = gross minus refund/reversal adjustments; income net of income reversals/refunds. Income less expenses is NOT account balance/net worth. Refund recognized in refund period and original category if matched; allow negative groups, use signed bars. Account filters don't reinterpret transfer. Review absolute amounts by currency, unknown amount count separate. All metrics, drilldown, exports share query/version.
-Bank closing = opening + signed flows. Card liability closing = opening - signed flows. Check running balances in source order; nontransaction opening/closing/due are metadata. Missing balances unavailable, matching balance not proof of correctness.
+For a bank account, the closing balance equals the opening balance plus signed flows. For a card liability, subtract signed flows instead. Check running balances in source order. Opening balance, closing balance and payment-due rows are metadata, not transactions. If balances are absent, the check is unavailable. Even a matching balance does not prove that every row was extracted correctly.
 FX rate canonical decimal TEXT; exact rational BigInt conversion. FX billed amount primary; original foreign value metadata, no second purchase. Optional frozen historical provider rate effective <= transaction date, half-even target minor-unit rounding, no current-rate fallback. Missing conversion => separate totals and warning.

@@ -1,4 +1,7 @@
-# Stage 6B — Review, corrections and readiness
+# Stage 6B: Review, corrections and readiness
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: implemented; isolated correction API verified. Current browser/build gates remain open.
 
 ## Changes
@@ -15,7 +18,9 @@ Status: implemented; isolated correction API verified. Current browser/build gat
 - TypeScript commands timed out at 35 and 60 seconds without confirmed exit. Final production build and browser regression not confirmed.
 
 ## Decisions and limitations
-Corrections preserve original extraction and normalization snapshots. Source correction is explicit correction plus approval, limited to balance-unavailable statements; verified/incomplete/mismatched balance scenarios need a separate safe revalidation workflow. Approved transaction edits require one source and no active overlap, reversal, pair or gateway membership. Date/amount edits require unavailable balances and no new cross-document overlap. Account/currency/reference changes, category edit inside tracker, bulk approve/reject, balance-revalidation, correction undo UI and comprehensive source re-extraction remain pending. Effective narration is separate from original. PDF timeout safeguard is not yet browser stress-tested; no new archive resource controls. QA should verify review and correction workflows, audit/exports, concurrency, invalid inputs, dark/mobile layout, PDF timeout and earlier browser release gates. Remote auth/isolation, quotas and deployment remain open. Custom SKILLS/ACTIVE was not present.
+Corrections preserve original extraction and normalization snapshots. Source correction is explicit correction plus approval, limited to balance-unavailable statements; verified/incomplete/mismatched balance scenarios need a separate safe revalidation workflow. Approved transaction edits require one source and no active overlap, reversal, pair or gateway membership. Date/amount edits require unavailable balances and no new cross-document overlap. Account/currency/reference changes, category edit inside tracker, bulk approve/reject, balance-revalidation, correction undo UI and comprehensive source re-extraction remain pending. Effective narration is separate from original. PDF timeout safeguard is not yet browser stress-tested; no new archive resource controls. QA should verify review and correction workflows, audit/exports, concurrency, invalid inputs, dark/mobile layout, PDF timeout and earlier browser release gates.
+
+Remote auth/isolation, quotas and deployment remain open. Custom SKILLS/ACTIVE was not present.
 
 ## Independent QA handoff
 Independent chat owns qa-independent/ only; main development owns source and migrations. Read this document and qa-independent/ISSUE_TRACKER.md. Use isolated test DB and dynamically derived actual Vite URL. Run latest typecheck/build/unit/core DB and browser suites if command runner permits. Check current schema readiness at every migration prefix (including all ten), source/transaction corrections and concurrency/stale replay, verified-balance/linked guard, unchanged raw/source evidence, category invalidation after type edits, effective description search and export, review queue disappearance and document statuses. Validate all 7 sample input files against manifest, actual browser downloads, cancellation/version drift, nine routes, keyboard/320–1440px/light/dark. Test PDF abort/timeouts safely. Record evidence, failures and updated status in qa-independent/ only; no source edits, remote deployment, live financial data or paid services.

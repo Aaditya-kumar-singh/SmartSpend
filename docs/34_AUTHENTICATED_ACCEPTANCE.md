@@ -1,4 +1,4 @@
-# 34 — Authenticated production acceptance
+# 34: Authenticated production acceptance
 2026-12-07. Current main pilot: https://smartspend-qa-261206.kumaraaditya324.workers.dev. Separate public evaluator remains unchanged. Use synthetic statements only.
 
 ## Completed in this pass
@@ -21,7 +21,11 @@ From the project root:
 node qa-independent/verify-hosted-authenticated-workflow.mjs --preflight
 .\scripts\run-hosted-authenticated-qa.ps1
 ```
-The PowerShell wrapper prompts for passwords securely on the local machine and passes credentials only to its child process. The Node runner verifies both authenticated workspaces are empty, checks exact main origin and configured project, requires explicit synthetic-only approval, never saves sessions, refuses any prior run state, and uses real verified password sessions. It executes the seven-file import, normalization, approval, reconciliation, reviewed classification, golden INR/USD totals, CSV/XLSX serialization and separate identity denial checks at two points. Evidence and checkpoints are under ignored release/. A partial failure must be inspected; do not delete state and replay writes automatically. Tests retain synthetic financial records in the disposable test workspace; no automatic cleanup of protected approved evidence. Password sessions do not verify Google callback or email delivery. Revoke/delete disposable accounts only after separate owner-approved cleanup and retention review.
+The PowerShell wrapper prompts for passwords securely on the local machine and passes credentials only to its child process. The Node runner verifies both authenticated workspaces are empty, checks exact main origin and configured project, requires explicit synthetic-only approval, never saves sessions, refuses any prior run state, and uses real verified password sessions.
+
+It executes the seven-file import, normalization, approval, reconciliation, reviewed classification, golden INR/USD totals, CSV/XLSX serialization and separate identity denial checks at two points. Evidence and checkpoints are under ignored release/. A partial failure must be inspected; do not delete state and replay writes automatically.
+
+Tests retain synthetic financial records in the disposable test workspace; no automatic cleanup of protected approved evidence. Password sessions do not verify Google callback or email delivery. Revoke/delete disposable accounts only after separate owner-approved cleanup and retention review.
 
 ## Evidence boundary
 A successful login and full signed-in workflow with two real test identities remain pending. The connected tools expose no supported Auth Admin create-user action. No password, session, service key or actual private financial content was accessed. No application/deployment or cloud database changes in this pass.

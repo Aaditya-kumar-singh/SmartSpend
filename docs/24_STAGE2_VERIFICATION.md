@@ -1,9 +1,13 @@
-# Stage 2 — raw ingestion verification
+# Stage 2: raw ingestion verification
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
 
 Status: local raw-ingestion vertical slice implemented; normalized ledger and remote deployment not complete.
 
 ## Implementation
-Papa Parse 5.7.1, SheetJS CE 0.20.3 official tarball, PDF.js 6.5.438, browser workers and Playwright 1.65.2. Dependency lock updated with lifecycle scripts disabled. D1 migrations 0002 (local workspace/source hash uniqueness/verified chunk deletion guard) and 0003 (raw staging state/count guards) applied locally. Hono document API verifies full original SHA-256, bounds chunks, checks retry conflicts, persists raw rows with locators, returns paged preview. Browser import UI supports multiple files, progress, pause, original retrieval and resume. Header aliases identify A/B/C/D without downstream changes.
+Papa Parse 5.7.1, SheetJS CE 0.20.3 official tarball, PDF.js 6.5.438, browser workers and Playwright 1.65.2. Dependency lock updated with lifecycle scripts disabled. D1 migrations 0002 (local workspace/source hash uniqueness/verified chunk deletion guard) and 0003 (raw staging state/count guards) applied locally. Hono document API verifies full original SHA-256, bounds chunks, checks retry conflicts, persists raw rows with locators, returns paged preview.
+
+Browser import UI supports multiple files, progress, pause, original retrieval and resume. Header aliases identify A/B/C/D without downstream changes.
 
 ## Executed evidence
 - TypeScript typecheck: passed after removing obsolete PDF.js configuration option.

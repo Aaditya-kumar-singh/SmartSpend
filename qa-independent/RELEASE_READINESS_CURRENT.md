@@ -1,6 +1,6 @@
-# SmartSpend — consolidated release readiness (2026-12-08)
+# SmartSpend: consolidated release readiness (2026-12-08)
 
-**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](../docs/43_SUBMISSION_RELEASE.md).
+For the latest verified application revision, test results and deployment status, see the [current release](../docs/43_SUBMISSION_RELEASE.md). Older dated results in this document describe the revisions tested at that time.
 
 The assignment's major mandatory features are implemented at documented synthetic scope. Current delivery is not a grade, full production certification or actual evaluator submission. See [assignment crosswalk](../docs/33_ASSIGNMENT_STATUS.md), [release](../docs/43_SUBMISSION_RELEASE.md) and [extended finance](../docs/EXTENDED_FINANCE.md).
 

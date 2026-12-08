@@ -1,7 +1,7 @@
-# SmartSpend — active independent QA handoff
+# SmartSpend: active independent QA handoff
 
 ## 2026-12-08 current candidate
-[Submission release](../docs/43_SUBMISSION_RELEASE.md), [assignment status](../docs/33_ASSIGNMENT_STATUS.md), [extended finance](../docs/EXTENDED_FINANCE.md). Combined TypeScript and 138/138 unit, 13/13 schema, 24/24 fixture and 6/6 bank mock tests passed. OCR and bank integration are separate. Actual two-user test deferred, external handoff pending. Historical reports below remain intact.
+[Submission release](../docs/43_SUBMISSION_RELEASE.md), [assignment status](../docs/33_ASSIGNMENT_STATUS.md), [extended finance](../docs/EXTENDED_FINANCE.md). The latest recorded application review passed TypeScript, 151/151 unit tests, 13/13 schema checks, 24/24 fixture checks and 6/6 bank mock tests. Refer to the current release for the exact scope. OCR and bank integration are separate. Actual two-user test deferred, external handoff pending. Historical reports below remain intact.
 Main development chat: review these findings against current code before the next roadmap gate. Some may be resolved by now. Main chat owns implementation; independent QA owns only qa-independent/. Do not duplicate changes.
 
 ## Current priority tracker — 2026-12-07

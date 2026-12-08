@@ -1,4 +1,4 @@
-# 40 — Workbench verification and release safety (2026-12-07)
+# 40: Workbench verification and release safety (2026-12-07)
 
 ## Changes and audit findings
 

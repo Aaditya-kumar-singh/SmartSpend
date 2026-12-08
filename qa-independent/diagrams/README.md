@@ -1,6 +1,6 @@
 # Rendered technical diagrams
 
-All SVG files open directly in a browser and remain vector-editable. Architecture diagrams reflect the deployed Supabase main and separate public evaluator, plus optional Access/local modes. ER sheets are derived from all 15 source migrations; Supabase identity is external, not a D1 table. Each declared FK appears once, grouped by child entity; repeated endpoints denote the same table.
+Open any SVG in a browser. The diagrams remain editable as vector files. Architecture diagrams reflect the deployed Supabase main and separate public evaluator, plus optional Access/local modes. ER sheets are derived from all 16 source migrations; Supabase identity is external, not a D1 table. Each declared FK appears once, grouped by child entity; repeated endpoints denote the same table.
 
 - [01-architecture.svg](01-architecture.svg)
 - [02-financial-lifecycle.svg](02-financial-lifecycle.svg)

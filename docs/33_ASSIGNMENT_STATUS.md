@@ -1,7 +1,7 @@
-# SmartSpend — assignment status (2026-12-08)
+# SmartSpend: assignment status (2026-12-08)
 
-**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](43_SUBMISSION_RELEASE.md).
-Canonical status against the original nine-page SmartSpend Hiring Assignment, sections 1–12. Original rubric is unchanged. This is an evidence-based requirements review, not an awarded grade or unrestricted production certification. Historical stage reports retain their original dates. The public synthetic evaluator and authenticated main application are distinct deployments.
+For the latest verified application revision, test results and deployment status, see the [current release](43_SUBMISSION_RELEASE.md). Older dated results in this document describe the revisions tested at that time.
+This document maps the original nine-page SmartSpend Hiring Assignment, sections 1 to 12, to the implementation and test evidence. The rubric is unchanged. The results are not an awarded grade or unrestricted production certification. Earlier reports retain their original dates, and the public synthetic evaluator is separate from the authenticated main application.
 
 TypeScript passed; 151/151 unit tests (16 files), 13/13 base SQLite checks, 24/24 fixture integrity checks and 6/6 bank-sandbox tests. The 100/100 isolated Chrome checks were recorded for the extended-finance source before the OCR merge; dedicated real-browser OCR and isolated Hono tests are documented separately. See [submission release](43_SUBMISSION_RELEASE.md).
 
@@ -27,7 +27,7 @@ Status key: **Implemented / verified** = demonstrated within stated synthetic or
 | R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — final external delivery pending | Main and separate synthetic evaluator; 52 operations, 63 success statuses, 143 isolated requests, 118 mocked auth checks; 16 migrations, 31 tables, 45 FKs | Latest build and individual logs separate; handoff not sent; live two-user test deferred |
 | R14 / T14 | Mixed suggested 100–300 transaction dataset and expected output (p.7) | Implemented / verified | 7 synthetic documents, 246 raw incl17 metadata, 229 candidates, 10 overlaps, 219 unique candidates, 218 approved, 1 pending; 24/24 sample integrity checks | Synthetic examples only, not proof of universal bank parser accuracy |
 
-No major mandatory feature is known missing. This does not mean every mandatory edge case is independently tested on the new authenticated main version. R13 remains partial until current artifacts and delivery access are aligned.
+The major mandatory features are implemented within the documented test scope. Some edge cases still need to be tested on the current authenticated main application. R13 remains partial until the final artifacts and delivery access are confirmed.
 
 ## Required edge cases (p.7)
 | Scenario | Evidence/status |
@@ -43,7 +43,9 @@ No major mandatory feature is known missing. This does not mean every mandatory 
 | Opening/closing balance and payment due | Verified metadata filtering, 17 nontransaction rows and PDF balance checks |
 
 ## Technical expectations (p.5)
-Parser registry/browser extraction separated from Hono APIs; chunked resumable processing and durable status, idempotency, checked D1 constraints/atomic commands, immutable source and normalized/audit data, validation and tests implemented. Larger files do not run as unattended server jobs; browser extraction is bounded and resumes via retained evidence. Stack choice is permitted: React/Vite/TypeScript, Hono/Cloudflare Workers, D1/SQLite, PDF.js, SheetJS and Papa Parse. No required PostgreSQL migration, AI/LLM or authentication in original rubric. Supabase Auth is an owner-requested additional feature.
+Parser registry/browser extraction separated from Hono APIs; chunked resumable processing and durable status, idempotency, checked D1 constraints/atomic commands, immutable source and normalized/audit data, validation and tests implemented. Larger files do not run as unattended server jobs; browser extraction is bounded and resumes via retained evidence. Stack choice is permitted: React/Vite/TypeScript, Hono/Cloudflare Workers, D1/SQLite, PDF.js, SheetJS and Papa Parse.
+
+No required PostgreSQL migration, AI/LLM or authentication in original rubric. Supabase Auth is an owner-requested additional feature.
 
 ## Optional features (p.7)
 | Bonus | Status |
@@ -75,7 +77,7 @@ AI optional and disabled; no external AI, FX or paid enrichment APIs required. D
 | Sample input and normalized output | Verified fixtures/expected JSON |
 | Duplicate/reconciliation/categorization explanation | Documented, deterministic confidence and limitations disclosed |
 | Known limitations / third-party services | Current inventory and runtime notices refreshed; standalone notice exceptions, bundled assets and legal review remain |
-| Screen recording or demo walkthrough if possible | Written walkthrough ready; video optional |
+| Screen recording or demo walkthrough if possible | Written walkthrough and candidate-provided video link available; playback/access verification pending |
 | Final archive | Source-only archive with exact-commit manifest, regenerated separately from reviewed committed tree; see submission release. Git repository is required; ZIP supplementary |
 | Send submission | Pending owner action; no external delivery or collaborator invite |
 

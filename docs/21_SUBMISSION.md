@@ -1,6 +1,6 @@
-# 21 — Submission checklist
+# 21: Submission checklist
 
-**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](43_SUBMISSION_RELEASE.md).
+For the latest verified application revision, test results and deployment status, see the [current release](43_SUBMISSION_RELEASE.md). Older dated results in this document describe the revisions tested at that time.
 Updated 2026-12-08 against the original nine-page assignment. See [canonical assignment status](33_ASSIGNMENT_STATUS.md) and [evidence matrix](../qa-independent/SUBMISSION_EVIDENCE_MATRIX.md). Checked items are implemented or verified within the documented scope; unchecked items remain open, not necessarily missing mandatory functionality.
 
 ## Required deliverables
@@ -13,7 +13,7 @@ Updated 2026-12-08 against the original nine-page assignment. See [canonical ass
 - [x] Mixed CSV/XLS/XLSX/PDF fixtures and expected normalized output, verified 24/24.
 - [x] Financial logic, duplicate detection, reconciliation, categorization, assumptions and limitations explained.
 - [x] Third-party notices and documented free service choices; current 319-entry inventory refreshed. Notice exceptions and bundled-asset/legal review disclosed.
-- [x] Written evaluator walkthrough (recording optional).
+- [x] Written evaluator walkthrough and candidate-provided video link (playback and access verification listed below).
 
 ## Final revision alignment and delivery
 - [ ] Additional owner scope: actual authenticated two-user financial workflow deferred by owner after second identity failed sign-in; no financial test checkpoint or write. [Runner and scope](34_AUTHENTICATED_ACCEPTANCE.md).

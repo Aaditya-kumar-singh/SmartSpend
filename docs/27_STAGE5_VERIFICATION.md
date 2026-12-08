@@ -1,4 +1,7 @@
-# Stage 5 — Deterministic categorization
+# Stage 5: Deterministic categorization
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: locally verified categorization vertical slice; no external AI service or remote deployment.
 
 ## Implemented

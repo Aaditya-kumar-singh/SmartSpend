@@ -1,5 +1,5 @@
-# 15 — Test strategy and acceptance
-Current suites use Vitest, fast-check, local Node SQLite, isolated Wrangler/D1 API tests and Playwright/Chrome. Latest application: 117/117 units, 91/91 isolated browser checks, 13/13 SQLite schema checks, 24/24 fixture checks and TypeScript pass. Native cloud build success and live static/readiness checks verified. Historical golden workflow is independently documented; real authenticated financial acceptance remains pending. See [43_SUBMISSION_RELEASE.md](43_SUBMISSION_RELEASE.md). The matrix below defines acceptance coverage, not a claim that every edge case has passed.
+# 15: Test strategy and acceptance
+Current suites use Vitest, fast-check, local Node SQLite, isolated Wrangler/D1 API tests and Playwright/Chrome. An earlier application revision passed 117/117 unit tests and 91/91 isolated browser checks, as well as 13/13 SQLite schema checks, 24/24 fixture checks and TypeScript. See the current release for the latest 151/151 unit result and focused browser checks. Native cloud build success and live static/readiness checks verified. Historical golden workflow is independently documented; real authenticated financial acceptance remains pending. See [43_SUBMISSION_RELEASE.md](43_SUBMISSION_RELEASE.md). The matrix below defines acceptance coverage, not a claim that every edge case has passed.
 | Test | Acceptance |
 |---|---|
 | T01 | multi CSV/XLS/XLSX/PDF status, malformed/unsupported |

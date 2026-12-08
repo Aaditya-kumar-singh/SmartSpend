@@ -1,16 +1,22 @@
 # SmartSpend
 
-**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](docs/43_SUBMISSION_RELEASE.md).
+SmartSpend is a web application for turning bank, credit card and payment statements into a single, auditable transaction ledger.
 
-**A statement-first personal finance workspace for importing, reviewing, reconciling and understanding financial transactions.**
-
-SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
+Import CSV, Excel or PDF statements, review the extracted transactions, resolve duplicates and transfers, and explore spending across accounts. The original statement stays linked to each transaction so the figures in a report can be checked against their source. Supported English scans can also be processed locally using OCR.
 
 [Live application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) · [Explore the sample workspace](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) · [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md) · [Assignment status](docs/33_ASSIGNMENT_STATUS.md) · [Demo recording (MP4)](https://drive.google.com/file/d/1xnnQVSyjlwc5gFp5eWXEKFqcb0MxSTAK/view?usp=sharing)
 
-> Hiring assignment submission candidate. Both hosted environments are pilots for synthetic statements only. The populated evaluator is public and shared: inspect and export its sample data, but do not upload personal statements or modify its golden dataset.
+> Both hosted environments are for synthetic statements only. The public demo already contains seven reviewed sample statements. You can explore and export the sample data without signing in. Please do not upload personal statements or change the shared dataset.
 
-## What you can do
+## How SmartSpend works
+
+1. Create an account in the statement's currency and upload a file.
+2. Check the extracted rows against the original statement. Confirm the suggested columns, transaction order and balances.
+3. Review each transaction's amount and economic type. Resolve possible duplicate sources and leave uncertain records pending.
+4. Approve verified transactions, reconcile related records such as transfers and card payments, and correct categories.
+5. Explore the reports and export the filtered ledger to CSV or Excel.
+
+## Features
 
 | Area | Capabilities |
 |---|---|
@@ -36,7 +42,7 @@ SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF s
 
 ### Expected sample results
 
-The reviewed golden dataset contains 246 source rows from seven statements, including 17 metadata rows, 10 overlapping candidates, 218 approved transactions and one pending transaction. Amounts below are decimal values in each respective currency.
+The seven sample statements contain 246 extracted rows: 17 metadata rows and 229 transaction candidates. Ten candidates overlap with records in another statement. After reconciliation and review, the ledger contains 218 approved transactions and one pending transaction. The figures below are shown separately for each currency.
 
 | Metric | INR | USD |
 |---|---:|---:|
@@ -48,9 +54,9 @@ The reviewed golden dataset contains 246 source rows from seven statements, incl
 | Income | 60,000.00 | 20,000.00 |
 | Pending absolute value | 432.10 | 0.00 |
 
-The new optional tools do not change these golden totals. See [extended finance and integration notes](docs/EXTENDED_FINANCE.md).
+The optional planning and currency conversion tools do not change these expected totals. See [extended finance and integration notes](docs/EXTENDED_FINANCE.md).
 
-See [the walkthrough](qa-independent/FINAL_DEMO.md) and [fixture mapping instructions](qa-independent/EVALUATOR_GUIDE.md). The golden classifications were reviewed, not a measure of automatic prediction accuracy.
+Use [the walkthrough](qa-independent/FINAL_DEMO.md) and [fixture mapping instructions](qa-independent/EVALUATOR_GUIDE.md) to reproduce these results. The expected categories reflect reviewed decisions; they do not measure automatic classification accuracy.
 
 ## Architecture
 
@@ -66,7 +72,7 @@ Read [architecture](docs/04_ARCHITECTURE.md), [financial rules](docs/03_FINANCIA
 
 ## Run locally
 
-Prerequisites: Git, Node.js 24 recommended (tested with 24.22.1), npm. Installed Chrome is needed for browser regression tests. Use a fresh checkout rather than an existing financial workspace.
+You need Git, npm and Node.js (version 24 is recommended; 24.22.1 was used for testing). Install Chrome if you want to run the browser regression tests. Start from a fresh checkout rather than an existing financial workspace.
 
 ```powershell
 git clone https://github.com/Aaditya-kumar-singh/SmartSpend.git
@@ -77,7 +83,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/. The local application should report that its API and database are ready. Check the exit status of each command; stop and investigate a failure before continuing. Do not overwrite an existing environment file or database.
+Open http://127.0.0.1:5173/ once the development server starts. The application should indicate that its API and database are ready. If any setup command fails, resolve the error before continuing. Keep any existing environment file or database intact.
 
 For a guided import, use the seven files in [samples/input](samples/input), in numerical order. The [expected outputs](samples/expected) and [evaluator guide](qa-independent/EVALUATOR_GUIDE.md) provide the account assignments, column mapping, balance checkpoints and reconciliation decisions. No paid API, Supabase credentials or bank login is required for local evaluation.
 
@@ -87,14 +93,17 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 |---|---:|---|
 | TypeScript | Pass | Current application source |
 | Unit tests | 151/151 | 16 test files; current installed-tree run |
-| Browser regression | 100/100 | Prior extended-finance isolated Chrome run; API/auth/rates intercepted; dedicated actual OCR tests documented separately |
+| Browser regression | 100/100 | Earlier extended-finance run with mocked APIs, authentication and rates |
+| Recent focused browser checks | 8/8 mapping; 9/9 bulk review and highlighting; 16/16 guide; 5/5 discard | Isolated Chrome with mocked API responses |
+| Latest public financial retest | 15/15 | 29 read-only API requests; expected totals unchanged |
+| Statement balance recovery | 41 API requests | Reconstructed synthetic statement; wrong mapping blocked, corrected mapping and approval passed |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
 | Hosted export / document checks | 6/6 and 9/9 | Earlier public evaluator browser acceptance |
 | Cloudflare build | Successful for f541b58 | Native GitHub Workers Builds; live suggestion assets and OCR worker verified |
 
-The earlier isolated seven-file workflow executed 650 API requests and passed 5/5 acceptance checks. Historical runs are not presented as fresh tests of every later revision. See [latest release verification](docs/43_SUBMISSION_RELEASE.md) for evidence and limitations.
+An earlier isolated end-to-end run imported all seven statements using 650 API requests and passed all five acceptance checks. These results describe that tested revision; they are not a new end-to-end run of the latest application. See [latest release verification](docs/43_SUBMISSION_RELEASE.md) for evidence and limitations.
 
 ```powershell
 npm run typecheck
@@ -123,7 +132,7 @@ For an independent local production build, run `npm run build`; the hosted proje
 
 ## Documentation
 
-Start with [submission handoff](docs/SUBMIT_THIS.md), [submission release](docs/43_SUBMISSION_RELEASE.md), [requirements and assignment crosswalk](docs/33_ASSIGNMENT_STATUS.md), and [submission checklist](docs/21_SUBMISSION.md).
+Start with the [documentation index](docs/README.md). For the hiring assignment, use the [submission guide](docs/SUBMIT_THIS.md), [release verification](docs/43_SUBMISSION_RELEASE.md), [requirements crosswalk](docs/33_ASSIGNMENT_STATUS.md) and [submission checklist](docs/21_SUBMISSION.md).
 
 - **Engineering:** [architecture](docs/04_ARCHITECTURE.md), [data model](docs/05_DATA_MODEL.md), [ingestion](docs/06_INGESTION.md), [reconciliation](docs/07_RECONCILIATION.md), [categorization](docs/08_CATEGORIZATION_AI.md), [API](docs/09_API.md), [analytics](docs/10_ANALYTICS_EXPORT.md).
 - **Experience:** [design system](docs/11_DESIGN_SYSTEM.md), [UI/UX](docs/12_UI_UX.md), [personalization](docs/38_PERSONALIZATION.md), [typography](docs/44_TYPOGRAPHY.md), [account management and remaining work](docs/45_ACCOUNT_MANAGEMENT_AND_REMAINING.md), [workbench](docs/40_WORKBENCH_VERIFICATION.md), [asset recovery](docs/41_ASSET_RECOVERY_AND_GOOEY_NAV.md), [profile](docs/42_ACCOUNT_PROFILE.md).
@@ -140,4 +149,4 @@ The complete numbered specification and historical verification reports are pres
 - Full live authenticated import-to-export, real two-identity isolation and provider email delivery are still pending. The current browser suite uses mocked authentication. Cloudflare per-step build logs, maximum-load/security testing and formal accessibility certification are not independently accepted.
 - Licensed React Bits Pro blocks and a published Unicorn Studio scene are not required or included. The active login uses the original local SVG artwork and ambient CSS.
 
-The project is prepared for evaluator handoff at the documented synthetic scope. External submission has not yet been sent.
+The repository is ready to share for evaluation using the supplied synthetic statements. See the [submission guide](docs/SUBMIT_THIS.md) for the links to send.

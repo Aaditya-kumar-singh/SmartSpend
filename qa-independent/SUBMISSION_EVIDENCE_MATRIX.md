@@ -1,6 +1,6 @@
-# SmartSpend — assignment submission evidence matrix
+# SmartSpend: assignment submission evidence matrix
 
-**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](../docs/43_SUBMISSION_RELEASE.md).
+For the latest verified application revision, test results and deployment status, see the [current release](../docs/43_SUBMISSION_RELEASE.md). Older dated results in this document describe the revisions tested at that time.
 Snapshot 2026-12-08. Existing assignment rubric unchanged. Current installed-tree unit 151/151, base schema 13/13, fixture 24/24, bank sandbox 6/6; prior extended-finance UI 100/100. See [current release](../docs/43_SUBMISSION_RELEASE.md).
 
 ## Mandatory requirements (assignment pp. 2–5, 9)
@@ -23,7 +23,7 @@ Status key: **Implemented / verified** = demonstrated within stated synthetic or
 | R13 / T13 | Working app, Git, schema/migrations, API, README, architecture, tests, logic and assumptions | Partial — final external delivery pending | 52 operations, 63 success statuses, 16 migrations, 31 tables, 45 FKs; source, setup, diagrams and fixture evidence updated | Latest cloud verification separate; real two-user test deferred; handoff pending |
 | R14 / T14 | Mixed suggested 100–300 transaction dataset and expected output (p.7) | Implemented / verified | 7 synthetic documents, 246 raw incl17 metadata, 229 candidates, 10 overlaps, 219 unique candidates, 218 approved, 1 pending; 24/24 sample integrity checks | Synthetic examples only, not proof of universal bank parser accuracy |
 
-No major mandatory feature is known missing. This does not mean every mandatory edge case is independently tested on the new authenticated main version. R13 remains partial until current artifacts and delivery access are aligned.
+The major mandatory features are implemented within the documented test scope. Some edge cases still need to be tested on the current authenticated main application. R13 remains partial until the final artifacts and delivery access are confirmed.
 
 ## Required edge cases (p.7)
 | Scenario | Evidence/status |

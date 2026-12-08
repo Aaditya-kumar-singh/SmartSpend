@@ -1,4 +1,4 @@
-# 38 — Personalization and working settings
+# 38: Personalization and working settings
 
 ## Behavior
 - Forest, Ocean, Graphite, Sandstone and Iris; each supports light and dark modes. System mode responds to OS changes; explicit mode overrides it.

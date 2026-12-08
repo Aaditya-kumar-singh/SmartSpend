@@ -1,4 +1,4 @@
-# 36 — Bonus feature acceptance
+# 36: Bonus feature acceptance
 
 ## 2026-12-08 follow-up
 Historical FX retrieval and consolidated reports, manual entry, budgets and savings goals implemented; 10 additional units and three isolated browser scenarios passed (100/100 overall before OCR merge). Live non-sensitive Frankfurter USD/INR API smoke returned 200/CORS; mock rate fixture calculations passed. [Extended finance](EXTENDED_FINANCE.md). The December 7 snapshot below describes the previous manual-FX implementation; hosted acceptance still pending.

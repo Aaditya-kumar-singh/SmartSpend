@@ -1,4 +1,7 @@
-# Stage 1 — executed verification
+# Stage 1: executed verification
+
+This is a historical stage report. The status and results below describe that stage, not the latest release. See the [current release](43_SUBMISSION_RELEASE.md) for newer evidence.
+
 Status: local foundation passed; full assignment and remote deployment not complete.
 
 ## Evidence
@@ -14,4 +17,6 @@ Status: local foundation passed; full assignment and remote deployment not compl
 - Git initialized; files uncommitted. Local secrets/state/dependencies/backups ignored.
 
 ## Pending gates
-No complete ingestion, parser adapters, real document fixtures, transaction mutations, category learning, reconciliation, dashboards, exports, auth or browser visual/E2E testing. Initial schema does not implement all planned tables. SQL checks structural completeness, not cryptographic file hash; upload API must verify digest. Actual D1 command-level rollback/races and remote CPU/quota checks remain pending. Source delete authorization and revision assertions must be implemented before writes. No remote deploy, D1 creation, paid activation or changes to existing databases. Wrangler config uses local placeholder ID and remote access locked. No third-party paid APIs. Custom SKILLS/ACTIVE not found in workspace. Local setup uses official Cloudflare docs and registry metadata, not independent package source audit.
+No complete ingestion, parser adapters, real document fixtures, transaction mutations, category learning, reconciliation, dashboards, exports, auth or browser visual/E2E testing. Initial schema does not implement all planned tables. SQL checks structural completeness, not cryptographic file hash; upload API must verify digest. Actual D1 command-level rollback/races and remote CPU/quota checks remain pending.
+
+Source delete authorization and revision assertions must be implemented before writes. No remote deploy, D1 creation, paid activation or changes to existing databases. Wrangler config uses local placeholder ID and remote access locked. No third-party paid APIs. Custom SKILLS/ACTIVE not found in workspace. Local setup uses official Cloudflare docs and registry metadata, not independent package source audit.

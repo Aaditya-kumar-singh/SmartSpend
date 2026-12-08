@@ -1,5 +1,5 @@
-# 20 — ADRs and risks
-Proposed baseline; implementation unverified.
+# 20: ADRs and risks
+These architectural decisions record the original proposed baseline, before implementation was verified. The follow-up decisions at the end document later changes. See the [current release](43_SUBMISSION_RELEASE.md) for test evidence and current limitations.
 | ADR | Decision and tradeoff |
 |---|---|
 | 001 | React/Vite + Hono Workers; Cloudflare Free same-origin TypeScript |

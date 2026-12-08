@@ -1,4 +1,4 @@
-# 39 — Interactive experience and motion roadmap
+# 39: Interactive experience and motion roadmap
 
 ## Research (2026-12-07)
 Reviewed the actual component catalogs and examples:

@@ -1,6 +1,6 @@
-# 42 — Account profile
+# 42: Account profile
 
-- Profile is separate from financial Accounts and workspace Settings. Accessible from Manage, top-bar avatar and Ctrl+K.
+- Profile is separate from the financial Accounts page and workspace Settings. Open it from Manage, the top-bar avatar or Ctrl+K.
 - Supabase session identity is passed through a keyed React context. Account details are fetched with getUser(), checked against the bound identity, and display email, verification status, sign-in providers, creation date and last sign-in when available.
 - Display name (1–80 characters) is saved via updateUser({data:{display_name}}), not a financial record. Metadata is presentation-only; no permission decisions use it. Provider avatars are not downloaded. Initials are derived locally.
 - Password recovery requests a link for the server-verified email with the existing /auth/callback?flow=recovery route. A 60-second client cooldown follows successful requests; Supabase enforces server limits. Email delivery is not guaranteed. Passwords are set through the existing recovery screen, not exposed in Profile. Email change and identity linking are not implemented.

@@ -1,4 +1,7 @@
-# Current clean-copy dependency and source release check — 2026-12-07
+# Current clean-copy dependency and source release check: 2026-12-07
+
+This dated report records the scope and results of the original investigation. For the latest verification and remaining work, see the [current release](../../docs/43_SUBMISSION_RELEASE.md).
+
 Source application snapshot: GitHub and local HEAD 0e375497563c927c60dad05dee6969ae3509b69a matched, no tracked changes before this pass. No application source or package versions changed; documentation and release tooling only.
 
 - Windows Node v24.22.1, npm 12.0.2. Resource preflight measured 1395 MiB free RAM, below the existing 2048 MiB build/browser gate; disk 26214 MiB free. Initial archive differed from Git blob only in CRLF conversion (core.autocrlf=true); verified equal normalized content and JSON. Created a new archive with core.autocrlf=false and verified extracted lock exactly matches committed Git blob before and after installation (SHA256 4a28458f7d4b88adbc53f37d9d307c1c67b572739a9142c59053208f706ac8d4).

@@ -1,4 +1,4 @@
-# Bank connectivity — Setu Account Aggregator sandbox
+# Bank connectivity: Setu Account Aggregator sandbox
 
 ## Scope and release status
 
@@ -34,7 +34,9 @@ No provider credentials were present in the local environment. The real Setu san
 
 ## Production implementation prerequisites
 
-Sahamati defines FIU eligibility and technical onboarding; an individual assignment app should not claim direct live AA access. A regulated partner and written permission for the actual purpose, data fields, retention, consent revocation and storage model are necessary. The hosted integration would require server-managed credentials, workspace-owned consent/session records, authenticated provider notifications, idempotent synchronization, tested revocation/deletion policies, verified financial source provenance and actual user isolation testing. Review costs before activating any live fetch. Do not route real accounts through the sandbox tool.
+Sahamati defines FIU eligibility and technical onboarding; an individual assignment app should not claim direct live AA access. A regulated partner and written permission for the actual purpose, data fields, retention, consent revocation and storage model are necessary. The hosted integration would require server-managed credentials, workspace-owned consent/session records, authenticated provider notifications, idempotent synchronization, tested revocation/deletion policies, verified financial source provenance and actual user isolation testing. Review costs before activating any live fetch.
+
+Do not route real accounts through the sandbox tool.
 
 References: [Sahamati FIU eligibility and onboarding](https://sahamati.org.in/financial-information-user-fiu/), [Setu consent flow](https://docs.setu.co/data/account-aggregator/api-integration/consent-flow), [Setu data flow](https://docs.setu.co/data/account-aggregator/api-integration/data-apis), [Setu go-live requirements](https://docs.setu.co/data/account-aggregator/licenses-and-go-live/go-live).
 
