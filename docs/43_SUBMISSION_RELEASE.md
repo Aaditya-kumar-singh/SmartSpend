@@ -11,6 +11,7 @@ Application revision [f541b58](https://github.com/Aaditya-kumar-singh/SmartSpend
 - [API reference](../qa-independent/openapi.current.json), [architecture and ER diagrams](../qa-independent/diagrams/README.md), [sample statements](../samples/input), [expected outputs](../samples/expected), [third-party notices](../THIRD_PARTY_NOTICES.md).
 - [Latest usability changes](STATEMENT_REVIEW_GUIDANCE.md), [workspace guidance](WORKSPACE_GUIDE.md), [mapping recovery](MAPPING_RECOVERY.md), [extended finance](EXTENDED_FINANCE.md), [OCR](OCR_IMPLEMENTATION.md), [bank sandbox](BANK_CONNECTIVITY_SANDBOX.md).
 - [Submission handoff and recording checklist](SUBMIT_THIS.md).
+- [Demo recording (MP4)](https://drive.google.com/file/d/1xnnQVSyjlwc5gFp5eWXEKFqcb0MxSTAK/view?usp=sharing) — Drive metadata verified; playback and evaluator access not independently verified.
 
 ## Evidence and boundaries
 | Gate | Result | Scope |

@@ -6,7 +6,7 @@
 
 SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
 
-[Live application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) · [Explore the sample workspace](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) · [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md) · [Assignment status](docs/33_ASSIGNMENT_STATUS.md)
+[Live application](https://smartspend-qa-261206.kumaraaditya324.workers.dev) · [Explore the sample workspace](https://smartspend-e2e-261206.kumaraaditya324.workers.dev/#analytics) · [Evaluator guide](qa-independent/EVALUATOR_GUIDE.md) · [Assignment status](docs/33_ASSIGNMENT_STATUS.md) · [Demo recording (MP4)](https://drive.google.com/file/d/1xnnQVSyjlwc5gFp5eWXEKFqcb0MxSTAK/view?usp=sharing)
 
 > Hiring assignment submission candidate. Both hosted environments are pilots for synthetic statements only. The populated evaluator is public and shared: inspect and export its sample data, but do not upload personal statements or modify its golden dataset.
 

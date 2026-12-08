@@ -24,7 +24,8 @@ Updated 2026-12-08 against the original nine-page assignment. See [canonical ass
 - [x] Historical r3 source-only packaging workflow and exact Git blob/hash verification; 241 files verified at28e384f. ZIP and manifest generated outside Git.
 - [ ] Confirm latest supplementary ZIP/manifest against final Git commit; Git source, not ZIP, is mandatory.
 - [ ] Send public GitHub URL, evaluator demo and sample evidence to evaluator. Collaborator invite not required for current public visibility; do not change visibility without owner approval.
-- [ ] Optional screen recording.
+- [x] Candidate-provided [Demo recording (MP4)](https://drive.google.com/file/d/1xnnQVSyjlwc5gFp5eWXEKFqcb0MxSTAK/view?usp=sharing) added.
+- [ ] Verify recording playback and evaluator sharing access.
 
 ## Evidence
 Seven-file hosted workflow (historical): 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 public retest: financial15/15, downloads6/6, original/preview9/9. TypeScript passed; 151/151 unit tests (16 files), 13/13 base SQLite checks, 24/24 fixture integrity checks and 6/6 bank-sandbox tests. The 100/100 isolated Chrome checks were recorded for the extended-finance source before the OCR merge; dedicated real-browser OCR and isolated Hono tests are documented separately. See [submission release](43_SUBMISSION_RELEASE.md).
