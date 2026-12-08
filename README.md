@@ -1,5 +1,7 @@
 # SmartSpend
 
+**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](docs/43_SUBMISSION_RELEASE.md).
+
 **A statement-first personal finance workspace for importing, reviewing, reconciling and understanding financial transactions.**
 
 SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF statements into an auditable ledger. It preserves the original evidence, requires explicit review of uncertain records, prevents duplicate counting, and produces explainable financial reports without mixing currencies.
@@ -15,7 +17,8 @@ SmartSpend turns CSV, Excel, text-based PDFs and supported English scanned PDF s
 | Import and verify | CSV, XLS, XLSX, text-PDF extraction and local English scanned-page OCR; configurable column mapping; resumable source storage; original PDF viewer and raw-row preview |
 | Build a ledger | Direct statement-account creation, audited metadata editing, reversible archival and restoration, paginated account loading and filters, exact currency arithmetic, account-aware normalization, balance checks, explicit approvals and source-level audit history |
 | Reconcile | Duplicate evidence, owned transfers, card repayments, refunds, reversals and gateway settlements; reviewed matching and undo |
-| Categorize | Explainable rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
+| Categorize | Highlighted rule-based suggestions, merchant aliases, manual and bulk corrections, custom categories |
+| Guided review | Contextual page guides, real loading states, suggested source balances/order, row-level mismatch diagnostics, economic type suggestions, explicitly confirmed page-level bulk approval, discard confirmation |
 | Analyze and export | Monthly, category, merchant, account and payment breakdowns; transaction filters, CSV/XLSX exports, monthly summary CSV |
 | Explore additional insights | Recurring-payment suggestions, unusual-spending explanations, manual or automatic historical FX previews and consolidated currency reports |
 | Record and plan | User-entered transactions through the evidence/review pipeline; monthly spending budgets and self-reported savings goals stored in the current browser |
@@ -83,13 +86,13 @@ For a guided import, use the seven files in [samples/input](samples/input), in n
 | Suite | Latest verified result | Scope |
 |---|---:|---|
 | TypeScript | Pass | Current application source |
-| Unit tests | 138/138 | 14 test files; includes extended finance and OCR |
+| Unit tests | 151/151 | 16 test files; current installed-tree run |
 | Browser regression | 100/100 | Prior extended-finance isolated Chrome run; API/auth/rates intercepted; dedicated actual OCR tests documented separately |
 | Database schema | 13/13 | Local Node SQLite, not remote D1 |
 | Fixture integrity | 24/24 | Input hashes, expected ledger and totals |
 | Hosted financial workflow | 462 requests / 4 of 4 golden checks | Earlier populated synthetic evaluator run |
 | Hosted export / document checks | 6/6 and 9/9 | Earlier public evaluator browser acceptance |
-| Cloudflare build | See current release status | Native GitHub Workers Builds; latest revision verification separate |
+| Cloudflare build | Successful for f541b58 | Native GitHub Workers Builds; live suggestion assets and OCR worker verified |
 
 The earlier isolated seven-file workflow executed 650 API requests and passed 5/5 acceptance checks. Historical runs are not presented as fresh tests of every later revision. See [latest release verification](docs/43_SUBMISSION_RELEASE.md) for evidence and limitations.
 
@@ -120,7 +123,7 @@ For an independent local production build, run `npm run build`; the hosted proje
 
 ## Documentation
 
-Start with [submission release](docs/43_SUBMISSION_RELEASE.md), [requirements and assignment crosswalk](docs/33_ASSIGNMENT_STATUS.md), and [submission checklist](docs/21_SUBMISSION.md).
+Start with [submission handoff](docs/SUBMIT_THIS.md), [submission release](docs/43_SUBMISSION_RELEASE.md), [requirements and assignment crosswalk](docs/33_ASSIGNMENT_STATUS.md), and [submission checklist](docs/21_SUBMISSION.md).
 
 - **Engineering:** [architecture](docs/04_ARCHITECTURE.md), [data model](docs/05_DATA_MODEL.md), [ingestion](docs/06_INGESTION.md), [reconciliation](docs/07_RECONCILIATION.md), [categorization](docs/08_CATEGORIZATION_AI.md), [API](docs/09_API.md), [analytics](docs/10_ANALYTICS_EXPORT.md).
 - **Experience:** [design system](docs/11_DESIGN_SYSTEM.md), [UI/UX](docs/12_UI_UX.md), [personalization](docs/38_PERSONALIZATION.md), [typography](docs/44_TYPOGRAPHY.md), [account management and remaining work](docs/45_ACCOUNT_MANAGEMENT_AND_REMAINING.md), [workbench](docs/40_WORKBENCH_VERIFICATION.md), [asset recovery](docs/41_ASSET_RECOVERY_AND_GOOEY_NAV.md), [profile](docs/42_ACCOUNT_PROFILE.md).
@@ -133,7 +136,7 @@ The complete numbered specification and historical verification reports are pres
 - This is an assignment demonstration, not a regulated or production-certified finance service. Use synthetic statements only.
 - Text PDF extraction and configurable tabular layouts are supported; universal OCR and arbitrary bank format accuracy are not guaranteed. Source integrity is verified, but the server does not independently re-extract the document.
 - Categorization and reconciliation require review. Unknown transactions remain pending; no fabricated confidence score or automatic financial mutation.
-- Currencies remain separate. Optional FX previews require user-supplied exact-date rates and do not consolidate a multi-currency ledger.
+- Native ledger amounts stay in their original currencies. Optional consolidated reference reports use explicit exact-date manual or retrieved rates; missing rates suppress the converted total. They do not rewrite native ledger amounts.
 - Full live authenticated import-to-export, real two-identity isolation and provider email delivery are still pending. The current browser suite uses mocked authentication. Cloudflare per-step build logs, maximum-load/security testing and formal accessibility certification are not independently accepted.
 - Licensed React Bits Pro blocks and a published Unicorn Studio scene are not required or included. The active login uses the original local SVG artwork and ambient CSS.
 

@@ -1,4 +1,6 @@
 # 21 — Submission checklist
+
+**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](43_SUBMISSION_RELEASE.md).
 Updated 2026-12-08 against the original nine-page assignment. See [canonical assignment status](33_ASSIGNMENT_STATUS.md) and [evidence matrix](../qa-independent/SUBMISSION_EVIDENCE_MATRIX.md). Checked items are implemented or verified within the documented scope; unchecked items remain open, not necessarily missing mandatory functionality.
 
 ## Required deliverables
@@ -25,7 +27,7 @@ Updated 2026-12-08 against the original nine-page assignment. See [canonical ass
 - [ ] Optional screen recording.
 
 ## Evidence
-Seven-file hosted workflow (historical): 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 public retest: financial15/15, downloads6/6, original/preview9/9. TypeScript passed; 138/138 unit tests (14 files), 13/13 base SQLite checks, 24/24 fixture integrity checks and 6/6 bank-sandbox tests. The 100/100 isolated Chrome checks were recorded for the extended-finance source before the OCR merge; dedicated real-browser OCR and isolated Hono tests are documented separately. See [submission release](43_SUBMISSION_RELEASE.md).
+Seven-file hosted workflow (historical): 462 requests, 246 raw records, 218 approved, 10 overlaps, one pending. Dec 7 public retest: financial15/15, downloads6/6, original/preview9/9. TypeScript passed; 151/151 unit tests (16 files), 13/13 base SQLite checks, 24/24 fixture integrity checks and 6/6 bank-sandbox tests. The 100/100 isolated Chrome checks were recorded for the extended-finance source before the OCR merge; dedicated real-browser OCR and isolated Hono tests are documented separately. See [submission release](43_SUBMISSION_RELEASE.md).
 
 ## Optional improvements (assignment section7; not required)
 | Bonus | Current status |

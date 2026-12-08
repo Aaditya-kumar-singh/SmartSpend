@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — Guided statement review and final handoff
+Added guided mapping validation, labeled balance/order suggestions, discrepancy diagnostics, explicit bulk approval, contextual help/loading, discard confirmation and accessible suggestion highlights. Updated evaluator documentation and optional API diagnostics schema. Latest build and fresh regression results: [current release](docs/43_SUBMISSION_RELEASE.md). Earlier dated results remain historical.
+
 ## 2026-12-08 — Extended finance and submission alignment
 Added historical reference-rate retrieval and consolidated FX reports, auditable manual-entry staging, browser-local monthly budgets and savings goals. Incorporated the separately committed bounded English OCR and local synthetic Setu sandbox connector. Updated the evaluator documents, schema inventory, dependency notices and source distribution checks. Real provider connectivity and real two-user acceptance remain unverified.
 

@@ -757,6 +757,60 @@
                 "type": "null"
               }
             ]
+          },
+          "diagnosticCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total balance discrepancies; returned on eligible mismatch/incomplete normalized previews."
+          },
+          "diagnostics": {
+            "type": "array",
+            "maxItems": 25,
+            "items": {
+              "type": "object",
+              "properties": {
+                "locator": {
+                  "$ref": "#/components/schemas/Locator"
+                },
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expected": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "Running balance",
+                    "Closing balance"
+                  ]
+                }
+              },
+              "required": [
+                "locator",
+                "actual",
+                "expected",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Read-only first 25 row-level discrepancies. Omitted when unavailable or not applicable."
           }
         },
         "required": [

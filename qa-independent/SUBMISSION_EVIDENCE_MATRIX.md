@@ -1,5 +1,7 @@
 # SmartSpend — assignment submission evidence matrix
-Snapshot 2026-12-08. Existing assignment rubric unchanged. Combined source unit 138/138, base schema 13/13, fixture 24/24, bank sandbox 6/6; prior extended-finance UI 100/100. See [current release](../docs/43_SUBMISSION_RELEASE.md).
+
+**Current revision update (8 December 2026):** Application commit `f541b58` passed the native Cloudflare build and live asset checks. Fresh TypeScript, 151/151 unit tests (16 files), 13/13 SQLite, 24/24 fixture checks, 6/6 sandbox mocks, 41-request balance recovery and 15/15 hosted read-only checks passed. Recent focused browser checks: guide 16/16, mapping 8/8, bulk review/highlighting 9/9, discard dialog 5/5. Earlier dated counts and deployment identifiers below are historical, not current combined acceptance. Latest feature details and verification boundaries: [current release](../docs/43_SUBMISSION_RELEASE.md).
+Snapshot 2026-12-08. Existing assignment rubric unchanged. Current installed-tree unit 151/151, base schema 13/13, fixture 24/24, bank sandbox 6/6; prior extended-finance UI 100/100. See [current release](../docs/43_SUBMISSION_RELEASE.md).
 
 ## Mandatory requirements (assignment pp. 2–5, 9)
 Status key: **Implemented / verified** = demonstrated within stated synthetic or isolated scope; **Partial** = an implementation/evidence gap remains; **Pending** = not completed. Hosted evidence below is from the public synthetic evaluator unless expressly marked authenticated main.
