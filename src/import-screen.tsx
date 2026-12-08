@@ -1,6 +1,7 @@
 import { useEffect,useRef,useState } from "react";
 import { findHeader } from "../shared/mapping";
 import {LoadingState} from "./workspace-guide";
+import {DiscardDialog} from "./discard-dialog";
 import {ManualEntryForm} from "./manual-entry";
 import { OriginalPreview } from "./original-preview";
 import { NormalizationScreen, LedgerList } from "./normalization-screen";
@@ -43,7 +44,8 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  const [workbenchTab,setWorkbenchTab]=useState<"raw"|"pdf">("raw");
  const [ledgerRefresh,setLedgerRefresh]=useState(0),[reviewNotice,setReviewNotice]=useState<{id:string;text:string}|null>(null);
  const [docCursors,setDocCursors]=useState<(string|null)[]>([null]),[docNext,setDocNext]=useState<string|null>(null),[docsLoading,setDocsLoading]=useState(true),[usage,setUsage]=useState<StorageUsage|null>(null),[documentsError,setDocumentsError]=useState(""),[downloading,setDownloading]=useState<string|null>(null);
- const docsRequest=useRef<AbortController|null>(null);
+ const docsRequest=useRef<AbortController|null>(null),discardRunning=useRef(false);
+ const [discardError,setDiscardError]=useState(""),[discardNotice,setDiscardNotice]=useState("");
 
  async function refresh(cursors:(string|null)[]=[null]){
   docsRequest.current?.abort();const a=new AbortController();docsRequest.current=a;setDocsLoading(true);setDocumentsError("");
@@ -53,7 +55,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
 
  useEffect(()=>()=>{controller.current?.abort();previewRequest.current?.abort();docsRequest.current?.abort()},[]);
  useEffect(()=>{if(view==="documents")void refresh().catch(e=>setError(String(e.message)));return()=>docsRequest.current?.abort()},[view]);
- useEffect(()=>{if(view!=="documents"){previewRequest.current?.abort();setOriginal(null);setPreviewBusy(false)}},[view]);
+ useEffect(()=>{if(view!=="documents"){previewRequest.current?.abort();setOriginal(null);setPreviewBusy(false);if(!discardRunning.current)setDiscardTarget(null)}},[view]);
 
  async function show(doc:DocumentInfo,offset=0,focus=false){
   previewRequest.current?.abort();const abort=new AbortController();previewRequest.current=abort;setPreviewBusy(true);setPreviewError("");
@@ -87,18 +89,17 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  }
 
  async function discard(){
-  if(!discardTarget||busy)return;
-  const doc=discardTarget;setBusy(true);setError("");
+  if(!discardTarget||busy||discardRunning.current)return;
+  const doc=discardTarget;discardRunning.current=true;setBusy(true);setDiscardError("");setDiscardNotice("");setError("");
   try{
    await discardDocument(doc);previewRequest.current?.abort();setPreviewBusy(false);
    if(active?.document.id===doc.id){setActive(null);setMappingSource(null)}
    if(original?.id===doc.id)setOriginal(null);
-   setDocs(old=>old.filter(d=>d.id!==doc.id));setDiscardTarget(null);setMessage("Uncommitted document discarded.");setResults([]);await refresh();setLedgerRefresh(n=>n+1);onUpdate();
+   setDocs(old=>old.filter(d=>d.id!==doc.id));setDiscardTarget(null);setDiscardNotice("Discarded "+doc.filename+".");setResults([]);setLedgerRefresh(n=>n+1);onUpdate();await refresh().catch(e=>setError(e.message));
   }catch(e){
    const code=e instanceof Error?e.message:"Discard failed";
-   setError(code==="DISCARD_PROTECTED_OR_STALE"?"This document changed or contains financial review history. Refresh the list; protected evidence cannot be discarded.":code);
-   setDiscardTarget(null);await refresh().catch(()=>{});
-  }finally{setBusy(false)}
+   setDiscardError(code==="DISCARD_PROTECTED_OR_STALE"?"This statement changed or contains protected financial history. Close this popup and review the refreshed document list.":"Could not confirm deletion. Close this popup and check the refreshed document list before trying again.");await refresh().catch(()=>{});
+  }finally{discardRunning.current=false;setBusy(false)}
  }
 
  async function download(doc:DocumentInfo){
@@ -118,8 +119,8 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
    <input id="statement-files" type="file" multiple accept=".csv,.xls,.xlsx,.pdf" disabled={busy||moduleUnavailable} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void run(files)}}/>
    <p className="muted">Extraction runs in your browser. Review source rows before any ledger approval.</p>
    {usage&&<div className="mapping-note" aria-label="Workspace storage usage"><p>Originals: {(usage.usage.source_bytes/1048576).toFixed(2)} / {usage.limits.source_bytes/1048576} MiB · Extracted evidence: {(usage.usage.raw_bytes/1048576).toFixed(2)} / {usage.limits.raw_bytes/1048576} MiB</p><p>Source rows: {usage.usage.raw_rows.toLocaleString()} / {usage.limits.raw_rows.toLocaleString()} · Approved ledger capacity: {usage.usage.canonical_rows.toLocaleString()} / {usage.limits.canonical_rows.toLocaleString()}</p></div>}
-   {busy&&<button type="button" className="secondary" onClick={()=>controller.current?.abort()}>Pause import</button>}
-   {busy?<LoadingState label={message||"Processing statement…"} detail="Original evidence is retained. You can pause an import and resume a verified source."/>:message&&<p role="status" className="progress-text">{message}</p>}
+   {busy&&!discardTarget&&<button type="button" className="secondary" onClick={()=>controller.current?.abort()}>Pause import</button>}
+   {busy&&!discardTarget?<LoadingState label={message||"Processing statement…"} detail="Original evidence is retained. You can pause an import and resume a verified source."/>:message&&<p role="status" className="progress-text">{message}</p>}
    {results.length>0&&<ul className="results">{results.map((r,i)=><li key={i}>{r}</li>)}</ul>}
    {error&&<p role="alert" className="error">{error}</p>}
    {moduleUnavailable&&<div className="mapping-note" role="alert"><strong>Application update or connection issue</strong><p>{recoveryMessage}</p><button type="button" className="primary" disabled={busy||docsLoading} onClick={()=>location.reload()}>Reload application</button></div>}
@@ -127,8 +128,9 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
 
   <ManualEntryForm disabled={busy||moduleUnavailable} onImport={file=>run([file])}/>
   <h2 className="list-heading">Documents</h2>
-  <div className="document-actions"><button className="secondary" disabled={busy||docsLoading||docCursors.length<=1} onClick={()=>void refresh(docCursors.slice(0,-1)).catch(e=>setError(e.message))}>Previous documents</button><span role="status">{docsLoading?"Loading documents…":"Page "+docCursors.length+" · "+docs.length+" documents"}</span><button className="secondary" disabled={busy||docsLoading||!docNext} onClick={()=>{if(docNext)void refresh([...docCursors,docNext]).catch(e=>setError(e.message))}}>Next documents</button><button className="secondary" disabled={busy||docsLoading} onClick={()=>void refresh().catch(e=>setError(e.message))}>Refresh documents</button></div>
-  {discardTarget&&<div className="panel" role="alert" aria-label="Confirm document discard"><h3>Discard {discardTarget.filename}?</h3><p>The original and uncommitted extracted rows will be permanently removed from the active workspace. Documents with approved or reconciliation history are protected.</p><div className="document-actions"><button className="secondary" disabled={busy} onClick={()=>setDiscardTarget(null)}>Cancel</button><button className="secondary danger" disabled={busy} onClick={()=>void discard()}>Confirm discard</button></div></div>}
+  <div className="document-actions"><button className="secondary" disabled={busy||docsLoading||docCursors.length<=1} onClick={()=>void refresh(docCursors.slice(0,-1)).catch(e=>setError(e.message))}>Previous documents</button><span role="status">{docsLoading?"Loading documents…":"Page "+docCursors.length+" · "+docs.length+" documents"}</span><button className="secondary" disabled={busy||docsLoading||!docNext} onClick={()=>{if(docNext)void refresh([...docCursors,docNext]).catch(e=>setError(e.message))}}>Next documents</button><button className="secondary" data-discard-focus disabled={busy||docsLoading} onClick={()=>void refresh().catch(e=>setError(e.message))}>Refresh documents</button></div>
+  {discardNotice&&<p role="status" className="mapping-note">{discardNotice}</p>}
+  {discardTarget&&view==="documents"&&<DiscardDialog key={discardTarget.id} document={discardTarget} busy={busy} error={discardError} onCancel={()=>{if(!discardRunning.current)setDiscardTarget(null)}} onConfirm={()=>void discard()}/>}
 
   <div className="panel documents-panel" data-guide-target="documents" aria-busy={docsLoading}>
    {docsLoading?<LoadingState label="Loading documents…" blocks={2}/>:documentsError?<div role="alert"><p>{documentsError}</p><button className="secondary" onClick={()=>void refresh().catch(()=>{})}>Retry documents</button></div>:docs.length===0?<div className="rich-empty"><p className="empty">No uploaded documents yet. Select a CSV, Excel workbook, or bank PDF above to inspect raw rows and confirm column mappings.</p></div>:docs.map(doc=><div className="document-row" data-selected={active?.document.id===doc.id} key={doc.id}>
@@ -142,7 +144,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
      {doc.sha256&&doc.mime==="application/pdf"&&<button className="secondary" disabled={busy} onClick={()=>{setOriginal(doc);if(active?.document.id===doc.id)setWorkbenchTab("pdf")}}>View PDF</button>}
      {doc.sha256&&doc.status==="verified"&&<button className="secondary" disabled={busy||moduleUnavailable} onClick={()=>void resume(doc)}>Resume</button>}
      <button className="secondary" disabled={busy||previewBusy||!doc.sha256} onClick={()=>void show(doc,0,true)}>Preview rows</button>
-     {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary danger" disabled={busy} onClick={()=>setDiscardTarget(doc)}>Discard</button>}
+     {!["partially_committed","committed"].includes(doc.status)&&<button className="secondary danger" disabled={busy} onClick={()=>{setDiscardError("");setDiscardNotice("");setDiscardTarget(doc)}}>Discard</button>}
     </div>
    </div>)}
   </div>
