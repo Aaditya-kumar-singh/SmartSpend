@@ -2,6 +2,7 @@ import { useEffect,useRef,useState } from "react";
 import { findHeader } from "../shared/mapping";
 import {LoadingState} from "./workspace-guide";
 import {DiscardDialog} from "./discard-dialog";
+import {SuggestionNote} from "./suggestion-ui";
 import {ManualEntryForm} from "./manual-entry";
 import { OriginalPreview } from "./original-preview";
 import { NormalizationScreen, LedgerList } from "./normalization-screen";
@@ -172,7 +173,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
     <div className="workbench-left">
      {workbenchTab==="pdf"&&isPdf?<OriginalPreview key={active.document.id} document={active.document} onClose={()=>setWorkbenchTab("raw")}/>:<>
       <p className="muted">Raw extracted evidence. Review the original and confirm financial mappings before approving individual ledger entries.</p>
-      {suggested&&<p className="mapping-note">Suggested header: {formatLocator(suggested.row.locator)}. Verify this suggestion in the mapping form.</p>}
+      {suggested&&<SuggestionNote title={"Suggested header: "+formatLocator(suggested.row.locator)}>Verify the highlighted source row in the mapping form.</SuggestionNote>}
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Raw statement records"><table><thead><tr><th scope="col">Source</th><th scope="col">Extracted cells</th><th scope="col">Extraction issues</th></tr></thead><tbody>
        {active.rows.map(row=><tr key={row.id} data-header-row={suggestedId===row.id}><td>{formatLocator(row.locator)}{suggestedId===row.id&&<span className="suggested-header-label">Suggested header</span>}</td><td className="cell-list">{row.cells.map((cell,i)=><span key={i}>{cell||"—"}</span>)}</td><td>{row.issues.length?row.issues.join("; "):"—"}</td></tr>)}
       </tbody></table></div>

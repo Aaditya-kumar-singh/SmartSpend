@@ -25,6 +25,7 @@ import {apiFetch} from "./auth-client";
 import {ProfileScreen,ProfileShortcut} from "./profile-screen";
 import "./profile.css";
 import "./typography.css";
+import "./suggestions.css";
 import {pageTitle,SETTINGS_ICON_PATH,BRAND_MARK_URL} from "./brand";
 const pages=[
  ["overview","Overview","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z","Your financial activity, based on approved statements."],

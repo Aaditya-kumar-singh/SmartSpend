@@ -1,6 +1,7 @@
 import {apiFetch} from "./auth-client";
 import {LoadingState} from "./workspace-guide";
 import {suggestEconomicType,reversalHint} from "./statement-guidance";
+import {SuggestionNote,SuggestedField,suggestionState} from "./suggestion-ui";
 import {useEffect,useMemo,useState} from "react";
 import {approvalTypeSchema} from "../shared/normalization";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
@@ -16,7 +17,7 @@ async function api<T>(path:string,data?:unknown):Promise<T>{
 
 function EditFields({date,setDate,description,setDescription,amount,setAmount,type,setType,reason,setReason,currency,editable=true}:{date:string;setDate:(v:string)=>void;description:string;setDescription:(v:string)=>void;amount:string;setAmount:(v:string)=>void;type:string;setType:(v:string)=>void;reason:string;setReason:(v:string)=>void;currency:string;editable?:boolean}){
  return <>
-  <div className="mapping-grid">{editable&&<><label>Correct date<input required type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Correct signed amount ({currency})<input required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Correct description<input required maxLength={4096} value={description} onChange={e=>setDescription(e.target.value)}/></label></>}<label>Economic type<select required value={type} onChange={e=>setType(e.target.value)}><option value="">Select confirmed type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label><label>Decision reason<input required minLength={3} maxLength={300} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Audit reason (min 3 chars)"/></label></div>
+  <div className="mapping-grid">{editable&&<><label>Correct date<input required type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Correct signed amount ({currency})<input required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Correct description<input required maxLength={4096} value={description} onChange={e=>setDescription(e.target.value)}/></label></>}<label data-suggestion={suggestionState(type,suggestEconomicType(description,amount)?.type)}>Economic type<SuggestedField state={suggestionState(type,suggestEconomicType(description,amount)?.type)}/><select required value={type} onChange={e=>setType(e.target.value)}><option value="">Select confirmed type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label><label>Decision reason<input required minLength={3} maxLength={300} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Audit reason (min 3 chars)"/></label></div>
   <div className="reason-presets" aria-label="Audit reason presets">
    {["Verified against statement","Confirmed personal expense","Confirmed business spend","Corrected extracted value"].map(preset=><button type="button" key={preset} className="preset-chip" onClick={()=>setReason(preset)}>{preset}</button>)}
   </div>
@@ -43,7 +44,7 @@ function ReviewItem({row,onChange}:{row:QueueRow;onChange:()=>Promise<void>}){
    </div>
   </div>
   {row.reason&&<p className="report-error">{row.reason}</p>}
-  {suggestEconomicType(row.description,row.amount)&&<p className="muted">Suggested economic type: {suggestEconomicType(row.description,row.amount)?.type.replaceAll("_"," ")}. Verify against the original before approving.</p>}
+  {row.disposition==="candidate"&&!row.linked_type&&(suggestEconomicType(description,amount)?<SuggestionNote title={"Suggested economic type: "+suggestEconomicType(description,amount)?.type.replaceAll("_"," ")}>{suggestEconomicType(description,amount)?.note}. Verify against the original before approving.</SuggestionNote>:<SuggestionNote review title="Manual decision needed">No reliable type suggestion for these values.</SuggestionNote>)}
   <div className="source-evidence-card">
    <div className="source-evidence-head"><strong>Original extracted cells</strong><span className="muted">{formatLocator(row.locator)}</span></div>
    <div className="cell-chip-list">{row.source.cells.map((c,i)=><span className="cell-chip" key={i}>{c||"—"}</span>)}</div>

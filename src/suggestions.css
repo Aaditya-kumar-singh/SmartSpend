@@ -1,0 +1,19 @@
+/* Recommendations use their own visual language, not the verified/success status. */
+:root{--suggestion-ink:#1d4c91;--suggestion-bg:#eef5ff;--suggestion-line:#729bd2;--suggestion-review-ink:#825207;--suggestion-review-bg:#fff6e4;--suggestion-review-line:#c58c38}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]){--suggestion-ink:#bad7ff;--suggestion-bg:#20354f;--suggestion-line:#78a9e9;--suggestion-review-ink:#ffdb91;--suggestion-review-bg:#3e3020;--suggestion-review-line:#d6a85d}}
+:root[data-mode=dark]{--suggestion-ink:#bad7ff;--suggestion-bg:#20354f;--suggestion-line:#78a9e9;--suggestion-review-ink:#ffdb91;--suggestion-review-bg:#3e3020;--suggestion-review-line:#d6a85d}
+.suggestion-label,.suggestion-note,.mapping-suggestion,.suggestion-field-label{--rec-ink:var(--suggestion-ink);--rec-bg:var(--suggestion-bg);--rec-line:var(--suggestion-line)}
+.suggestion-label[data-review=true],.suggestion-note[data-review=true]{--rec-ink:var(--suggestion-review-ink);--rec-bg:var(--suggestion-review-bg);--rec-line:var(--suggestion-review-line)}
+.suggestion-label{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:3px 7px;border:1px solid var(--rec-line);border-radius:5px;background:var(--rec-bg);color:var(--rec-ink);font-size:.8em;font-weight:650;line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+.suggestion-note,.mapping-suggestion{border:1px solid var(--rec-line);border-inline-start:3px solid var(--rec-line);border-radius:8px;background:var(--rec-bg);color:var(--rec-ink);padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;min-width:0}
+.suggestion-note strong,.mapping-suggestion strong{display:block;color:var(--rec-ink);font-weight:650}
+.suggestion-detail{color:var(--fg);font-size:.88em;line-height:1.5;margin-top:4px}
+.mapping-suggestion{margin:8px 0 16px}.mapping-suggestion p{color:var(--fg)}.mapping-suggestion button,.suggestion-action.secondary{border-color:var(--suggestion-line);color:var(--suggestion-ink);background:var(--suggestion-bg);font-weight:650}
+.mapping-suggestion button:not(:disabled):hover,.suggestion-action.secondary:not(:disabled):hover{background:color-mix(in srgb,var(--suggestion-bg) 88%,var(--suggestion-ink))}
+.suggestion-field-label{display:block;color:var(--rec-ink);font-size:.78em;font-weight:650;line-height:1.35}
+label[data-suggestion=selected] select,label[data-suggestion=selected] input,select[data-suggestion=selected]{border-color:var(--suggestion-line);background-color:var(--suggestion-bg)}
+label[data-suggestion=selected] select:focus-visible,label[data-suggestion=selected] input:focus-visible,select[data-suggestion=selected]:focus-visible{outline:2px solid var(--suggestion-line);outline-offset:2px}
+.workbench-left tr[data-header-row=true]>td{background:var(--suggestion-bg)}.workbench-left tr[data-header-row=true]>td:first-child{box-shadow:inset 3px 0 var(--suggestion-line)}.suggested-header-label{color:var(--suggestion-ink)}
+.suggestion-cell{min-width:0}.suggestion-cell .suggestion-note{margin:0;min-width:10rem}.suggestion-cell .suggestion-label{margin-bottom:5px}
+.suggestion-cell .suggestion-detail{font-size:.85em}.suggestion-note p{margin:4px 0}
+@media(max-width:480px){.mapping-suggestion button{width:100%;white-space:normal}.suggestion-note{padding:8px 10px}.suggestion-cell .suggestion-note{min-width:8rem}}

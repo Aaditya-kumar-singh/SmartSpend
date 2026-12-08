@@ -7,6 +7,7 @@ import "./mapping-validation.css";
 import {LoadingState} from "./workspace-guide";
 import {suggestStatementSettings,suggestEconomicType,reversalHint} from "./statement-guidance";
 import {BulkStatementReview} from "./bulk-statement-review";
+import {SuggestionNote,SuggestedField,suggestionState} from "./suggestion-ui";
 import {approvalTypeSchema,normalizeRow,type VersionedAccount,type MappingConfig} from "../shared/normalization";
 import {CreateAccountDialog} from "./account-management";
 import {loadAccounts} from "./account-list";
@@ -36,8 +37,8 @@ function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprov
  if(row.approvedType==="pending reversal")return <span className="status-badge" data-kind="pending">Pending reversal — link original again.</span>;
  if(row.disposition!=="candidate")return <span className="status-badge" data-kind={row.disposition==="metadata"?"neutral":"blocked"}>{row.disposition==="metadata"?"Metadata":"Needs review"}</span>;
  return <form className="approval-form" onSubmit={async e=>{e.preventDefault();if(disabled||busy||!type||reason.trim().length<3)return;setBusy(true);setError("");try{await onApprove(type,reason)}catch(e){setError(e instanceof Error?e.message:"Approval failed")}finally{setBusy(false)}}}>
-  <label>Economic type<select value={type} required disabled={busy||disabled} onChange={e=>setType(e.target.value)}><option value="">Select type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
-  {suggestion&&<small className="muted">Suggested: {suggestion.note}. Confirm before approving.</small>}
+  <label data-suggestion={suggestionState(type,suggestion?.type)}>Economic type<SuggestedField state={suggestionState(type,suggestion?.type)}/><select value={type} required disabled={busy||disabled} onChange={e=>setType(e.target.value)}><option value="">Select type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
+  {suggestion?<SuggestionNote title={"Suggested type: "+suggestion.type.replaceAll("_"," ")}>{suggestion.note}. {type!==suggestion.type?"You selected a different type. Verify your choice.":"Confirm against the original before approving."}</SuggestionNote>:<SuggestionNote title="Manual decision needed" review>Not enough evidence to suggest a type.</SuggestionNote>}
   <label>Review reason<input value={reason} minLength={3} maxLength={300} required disabled={busy||disabled} onChange={e=>setReason(e.target.value)} placeholder="Reason for approval"/></label>
   <div className="reason-presets" aria-label="Quick approval reason presets">
    {["Verified statement line","Confirmed business spend","Confirmed personal expense"].map(p=><button type="button" key={p} className="preset-chip" disabled={busy||disabled} onClick={()=>setReason(p)}>{p}</button>)}
@@ -67,6 +68,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  function selectHeader(id:string){const r=source.rows.find(row=>row.id===id),m=r?suggestMapping(r.cells):null;setError("");setConfig(old=>({...old,headerId:r?.id??"",date:m?.date??-1,description:m?.description??-1,mode:m?.debit!==undefined?"split":m?.direction!==undefined?"direction":"signed",debit:m?.debit,credit:m?.credit,amount:m?.amount,direction:m?.direction,reference:m?.reference,balance:m?.balance}))}
  const head=source.rows.find(r=>r.id===config.headerId);
  const columns=head?.cells??[];
+ const columnSuggestion=head?suggestMapping(head.cells):null;
  const selectedAccount=accounts.find(a=>a.id===config.accountId);
  const manualCurrency=/^manual-entry-[0-9a-f-]{36}\.csv$/.test(source.document.filename)&&source.rows.length===2&&source.rows[1]?.cells[4]==="User-entered (not a bank statement)"?source.rows[1].cells[5]:undefined;
 
@@ -107,7 +109,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  }
 
  const mappingLocked=["partially_committed","committed"].includes(source.document.status);
- const selectColumn=(key:"date"|"description"|"debit"|"credit"|"amount"|"direction"|"reference"|"balance",label:string,optional=false)=><label>{label}<select value={config[key]===-1?"":config[key]??""} required={!optional} onChange={e=>change(key,e.target.value===""?undefined:Number(e.target.value))}><option value="">{optional?"Not supplied":"Select column"}</option>{columns.map((v,i)=><option value={i} key={i}>{i+1}. {v||"(empty)"}</option>)}</select></label>;
+ const selectColumn=(key:"date"|"description"|"debit"|"credit"|"amount"|"direction"|"reference"|"balance",label:string,optional=false)=><label data-suggestion={suggestionState(config[key],columnSuggestion?.[key])}>{label}<SuggestedField state={suggestionState(config[key],columnSuggestion?.[key])}/><select value={config[key]===-1?"":config[key]??""} required={!optional} onChange={e=>change(key,e.target.value===""?undefined:Number(e.target.value))}><option value="">{optional?"Not supplied":"Select column"}</option>{columns.map((v,i)=><option value={i} key={i}>{i+1}. {v||"(empty)"}{columnSuggestion?.[key]===i?" (Suggested)":""}</option>)}</select></label>;
 
  return <section className="normalization-section" aria-label="Financial normalization" data-guide-target="mapping" aria-busy={busy||loading}>
   <h2>Confirm financial mapping</h2>
@@ -123,23 +125,24 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
   {!loading&&!loadError&&(!saved||editing)&&<div className="panel">
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
     <div className="report-heading"><h3>Statement columns</h3><button type="button" className="secondary" onClick={()=>setAccountModalOpen(true)}>+ New account</button></div>
+    {suggestedHeader&&<p className="muted">Blue fields match suggested values. A suggestion is not a confirmed financial decision; verify it against the original.</p>}
     {suggestedHeader&&<div className="mapping-suggestion"><div><strong>Suggested header · {formatLocator(suggestedHeader.locator)}</strong><p>{suggestedHeader.cells.join(" · ")}</p></div><button type="button" className="secondary" disabled={busy} onClick={()=>selectHeader(suggestedHeader.id)}>Use suggested mapping</button></div>}
     {head&&suggestedHeader&&head.id!==suggestedHeader.id&&<p role="status" className="mapping-note">The selected row differs from the detected transaction header. Use the suggested mapping or verify your manual selection against the original.</p>}
     <div className="mapping-grid">
      <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>(!a.archived||a.id===saved?.config.accountId)&&(!manualCurrency||a.currency===manualCurrency)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency} · {a.type}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
-     <label>Header row<select required value={config.headerId} aria-invalid={!!head&&head.cells.filter(c=>c.trim()).length<3} onChange={e=>selectHeader(e.target.value)}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}{r.id===suggestedHeader?.id?" (Suggested)":""}</option>)}</select></label>
+     <label data-suggestion={suggestionState(config.headerId,suggestedHeader?.id)}>Header row<SuggestedField state={suggestionState(config.headerId,suggestedHeader?.id)}/><select required value={config.headerId} aria-invalid={!!head&&head.cells.filter(c=>c.trim()).length<3} onChange={e=>selectHeader(e.target.value)}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}{r.id===suggestedHeader?.id?" (Suggested)":""}</option>)}</select></label>
      {selectColumn("date","Date column")}{selectColumn("description","Description column")}
-     <label>Amount layout<select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>
+     <label data-suggestion={suggestionState(config.mode,columnSuggestion?(columnSuggestion.debit!==undefined?"split":columnSuggestion.direction!==undefined?"direction":"signed"):undefined)}>Amount layout<SuggestedField state={suggestionState(config.mode,columnSuggestion?(columnSuggestion.debit!==undefined?"split":columnSuggestion.direction!==undefined?"direction":"signed"):undefined)}/><select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>
      {config.mode==="split"?<>{selectColumn("debit","Debit column")}{selectColumn("credit","Credit column")}</>:<>{selectColumn("amount","Amount column")}{config.mode==="direction"?selectColumn("direction","DR/CR column"):<label>Signed amount convention<select value={config.signedConvention} onChange={e=>change("signedConvention",e.target.value as MappingConfig["signedConvention"])}><option value="outflow-negative">Negative = outflow</option><option value="outflow-positive">Positive = outflow</option></select></label>}</>}
      {selectColumn("reference","Reference column",true)}{selectColumn("balance","Running balance column",true)}
      <label>Date format<select value={config.dateOrder} onChange={e=>change("dateOrder",e.target.value as MappingConfig["dateOrder"])}>{["ISO","DMY","MDY","EXCEL1900","EXCEL1904"].map(v=><option key={v}>{v}</option>)}</select></label>
      <label>Thousands grouping<select value={config.grouping} onChange={e=>change("grouping",e.target.value as MappingConfig["grouping"])}><option value="indian">Indian</option><option value="western">Western</option><option value="none">None</option></select></label>
-     <label>Source order<select value={config.order} onChange={e=>change("order",e.target.value as MappingConfig["order"])}><option value="oldest-first">Oldest first</option><option value="newest-first">Newest first</option></select></label>
-     <label>Opening balance (optional)<input value={config.opening??""} onChange={e=>change("opening",e.target.value||undefined)}/></label>
-     <label>Closing balance (optional)<input value={config.closing??""} onChange={e=>change("closing",e.target.value||undefined)}/></label>
+     <label data-suggestion={suggestionState(config.order,suggestions?.order)}>Source order<SuggestedField state={suggestionState(config.order,suggestions?.order)}/><select value={config.order} onChange={e=>change("order",e.target.value as MappingConfig["order"])}><option value="oldest-first">Oldest first</option><option value="newest-first">Newest first</option></select></label>
+     <label data-suggestion={suggestionState(config.opening,suggestions?.opening)}>Opening balance (optional)<SuggestedField state={suggestionState(config.opening,suggestions?.opening)}/><input value={config.opening??""} onChange={e=>change("opening",e.target.value||undefined)}/></label>
+     <label data-suggestion={suggestionState(config.closing,suggestions?.closing)}>Closing balance (optional)<SuggestedField state={suggestionState(config.closing,suggestions?.closing)}/><input value={config.closing??""} onChange={e=>change("closing",e.target.value||undefined)}/></label>
     </div>
 
-    {suggestions?.accountHint&&<p role="status" className="mapping-note">{suggestions.accountHint}</p>}
+    {suggestions?.accountHint&&<SuggestionNote review title="Check account type">{suggestions.accountHint}</SuggestionNote>}
     {suggestions&&(suggestions.opening!==undefined||suggestions.order)&&<div className="mapping-suggestion"><div><strong>Suggested statement settings</strong>{suggestions.opening!==undefined&&<p>Source-reported balances: opening {suggestions.opening} · closing {suggestions.closing}</p>}{suggestions.order&&<p>Detected order: {suggestions.order.replaceAll("-"," ")} ({suggestions.sampleCount} sample transactions)</p>}<p>Compare these suggestions with the original before applying.</p></div><button type="button" className="secondary" disabled={busy} onClick={applySettings}>Use suggested balances and order</button></div>}
     {samplePreview.length>0&&<div className="live-parse-preview" aria-label="Live mapping preview">
      <strong>Live sample parse ({selectedAccount?.currency})</strong>
