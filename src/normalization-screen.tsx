@@ -4,6 +4,7 @@ import {findHeader,suggestMapping} from "../shared/mapping";
 import {mappingProblems,mappingErrorMessage} from "./mapping-validation";
 import {formatLocator} from "./workspace-state";
 import "./mapping-validation.css";
+import {LoadingState} from "./workspace-guide";
 import {approvalTypeSchema,normalizeRow,type VersionedAccount,type MappingConfig} from "../shared/normalization";
 import {CreateAccountDialog} from "./account-management";
 import {loadAccounts} from "./account-list";
@@ -37,14 +38,14 @@ function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprov
   <div className="reason-presets" aria-label="Quick approval reason presets">
    {["Verified statement line","Confirmed business spend","Confirmed personal expense"].map(p=><button type="button" key={p} className="preset-chip" disabled={busy||disabled} onClick={()=>setReason(p)}>{p}</button>)}
   </div>
-  <button className="primary" disabled={busy||disabled||!type||reason.trim().length<3}>Approve row</button>{error&&<p role="alert" className="error">{error}</p>}
+  <button className="primary" disabled={busy||disabled||!type||reason.trim().length<3}>{busy?"Approving row…":"Approve row"}</button>{error&&<p role="alert" className="error">{error}</p>}
  </form>;
 }
 
 export function NormalizationScreen({source,onChange}:{source:Preview;onChange:()=>Promise<void>}){
  const path="/documents/"+source.document.id;
  const [accounts,setAccounts]=useState<VersionedAccount[]>([]),[config,setConfig]=useState<MappingConfig>(()=>initial(source)),[saved,setSaved]=useState<Saved|null>(null),[result,setResult]=useState<Result|null>(null),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[editing,setEditing]=useState(false);
- const [accountModalOpen,setAccountModalOpen]=useState(false);
+ const [accountModalOpen,setAccountModalOpen]=useState(false),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState("");
 
  async function loadRows(at=0){const r=await api<Result>(path+"/normalized?offset="+at);setResult(r);setOffset(at)}
  async function load(){
@@ -52,7 +53,8 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
   if(m.mapping){setConfig(m.mapping.config);await loadRows()}
  }
 
- useEffect(()=>{void load().catch(e=>setError(e.message))},[source.document.id]);
+ async function initialize(){setLoading(true);setLoadError("");try{await load()}catch(e){setLoadError((e as Error).message)}finally{setLoading(false)}}
+ useEffect(()=>{void initialize()},[source.document.id]);
 
 
  function change<K extends keyof MappingConfig>(k:K,v:MappingConfig[K]){setError("");setConfig(old=>({...old,[k]:v}))}
@@ -98,16 +100,18 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  const mappingLocked=["partially_committed","committed"].includes(source.document.status);
  const selectColumn=(key:"date"|"description"|"debit"|"credit"|"amount"|"direction"|"reference"|"balance",label:string,optional=false)=><label>{label}<select value={config[key]===-1?"":config[key]??""} required={!optional} onChange={e=>change(key,e.target.value===""?undefined:Number(e.target.value))}><option value="">{optional?"Not supplied":"Select column"}</option>{columns.map((v,i)=><option value={i} key={i}>{i+1}. {v||"(empty)"}</option>)}</select></label>;
 
- return <section className="normalization-section" aria-label="Financial normalization">
+ return <section className="normalization-section" aria-label="Financial normalization" data-guide-target="mapping" aria-busy={busy||loading}>
   <h2>Confirm financial mapping</h2>
   <p className="muted">Select the actual account, date format and transaction direction. A positive credit is not automatically income.</p>{manualCurrency&&<p className="mapping-note">User-entered source · {manualCurrency}. This is not bank-issued evidence. Select an account with the same currency.</p>}
   {!saved&&!findHeader(source.rows)&&<p role="note" className="mapping-note">No supported statement layout detected. Choose a genuine header and columns manually only if this is a financial statement. Otherwise discard the document; no transactions will be created automatically.</p>}
   {error&&<p role="alert" className="error">{error}</p>}
-  {progress&&<p role="status">{progress}</p>}
+  {busy?<LoadingState label={progress||"Checking mapping…"} detail="Validating source rows and statement balances."/>:progress&&<p role="status">{progress}</p>}
 
   {accountModalOpen&&<CreateAccountDialog onClose={()=>setAccountModalOpen(false)} onCreated={a=>{setAccounts(old=>[...old.filter(v=>v.id!==a.id),a]);change("accountId",a.id);setAccountModalOpen(false)}}/>}
 
-  {(!saved||editing)&&<div className="panel">
+  {loading&&<LoadingState label="Loading financial mapping…" detail="Retrieving your accounts and saved mapping." blocks={2}/>}
+  {loadError&&<div role="alert" className="panel"><p>{loadError}</p><button className="secondary" disabled={loading} onClick={()=>void initialize()}>Retry mapping</button></div>}
+  {!loading&&!loadError&&(!saved||editing)&&<div className="panel">
    <form className="mapping-form" onSubmit={e=>{e.preventDefault();void run(true)}}>
     <div className="report-heading"><h3>Statement columns</h3><button type="button" className="secondary" onClick={()=>setAccountModalOpen(true)}>+ New account</button></div>
     {suggestedHeader&&<div className="mapping-suggestion"><div><strong>Suggested header · {formatLocator(suggestedHeader.locator)}</strong><p>{suggestedHeader.cells.join(" · ")}</p></div><button type="button" className="secondary" disabled={busy} onClick={()=>selectHeader(suggestedHeader.id)}>Use suggested mapping</button></div>}

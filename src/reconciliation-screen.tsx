@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {LoadingState} from "./workspace-guide";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {parseMinor} from "../shared/money";
 import {formatSourceRecord} from "./workspace-state";
@@ -54,14 +55,14 @@ export function OverlapReview({documentId,rawId,onChange}:{documentId:string;raw
 export function ReconciliationScreen({refreshKey,onChange}:{refreshKey:number;onChange:()=>Promise<void>}){
  const [anchors,setAnchors]=useState<Tx[]>([]),[anchorSearch,setAnchorSearch]=useState(""),[offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[matches,setMatches]=useState<Matches|null>(null),[selected,setSelected]=useState(""),[amount,setAmount]=useState(""),[reason,setReason]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[history,setHistory]=useState<{overlaps:Decision[];links:Decision[];truncated:boolean}>({overlaps:[],links:[],truncated:false}),[totals,setTotals]=useState<Totals[]>([]),[extended,setExtended]=useState<{reversals:Decision[];gatewayBatches:Decision[];truncated:boolean}>({reversals:[],gatewayBatches:[],truncated:false});
  const [undoTarget,setUndoTarget]=useState<{scope:string;id:string}|null>(null),[undoReason,setUndoReason]=useState("");
- const [anchorId,setAnchorId]=useState(""),[candidateLoading,setCandidateLoading]=useState(false);
+ const [anchorId,setAnchorId]=useState(""),[candidateLoading,setCandidateLoading]=useState(false),[loading,setLoading]=useState(true);
  const candidateRequest=useRef<AbortController|null>(null),refreshRequest=useRef<AbortController|null>(null);
 
  async function refresh(){
-  refreshRequest.current?.abort();const controller=new AbortController();refreshRequest.current=controller;
+  refreshRequest.current?.abort();const controller=new AbortController();refreshRequest.current=controller;setLoading(true);
   try{const [a,h,t,e]=await Promise.all([api<{transactions:Tx[];next:number|null}>("/anchors?offset="+offset,undefined,controller.signal),api<typeof history>("/history",undefined,controller.signal),api<{currencies:Totals[]}>("/totals",undefined,controller.signal),api<typeof extended>("/extended-history",undefined,controller.signal)]);
    if(controller.signal.aborted||refreshRequest.current!==controller)return;setAnchors(a.transactions);setNext(a.next);setHistory(h);setTotals(t.currencies);setExtended(e)
-  }catch(e){if(!controller.signal.aborted&&refreshRequest.current===controller)throw e}
+  }catch(e){if(!controller.signal.aborted&&refreshRequest.current===controller)throw e}finally{if(!controller.signal.aborted&&refreshRequest.current===controller)setLoading(false)}
  }
  useEffect(()=>{void refresh().catch(e=>setError(e.message));return()=>refreshRequest.current?.abort()},[refreshKey,offset]);
  useEffect(()=>()=>candidateRequest.current?.abort(),[]);
@@ -92,16 +93,16 @@ export function ReconciliationScreen({refreshKey,onChange}:{refreshKey:number;on
 
  const counterpart=matches?.matches.find(t=>t.id===selected);
 
- return <section className="preview-section reconciliation-screen" aria-label="Reconciliation">
+ return <section className="preview-section reconciliation-screen" aria-label="Reconciliation" aria-busy={loading||busy}>
   <h2>Reconciliation</h2>
   <p className="muted">Review matches manually. Matching does not reclassify transactions. Card repayments, owned transfers and gateway payout legs are already neutral when explicitly approved as such.</p>
   {error&&<p role="alert" className="report-error">{error}</p>}
 
-  <div className="panel mapping-form">
-   <h3>Match a transaction</h3>
+  <div className="panel mapping-form" data-guide-target="reconcile">
+   <h3>Match a transaction</h3>{loading&&<LoadingState label="Loading reconciliation…" detail="Retrieving transactions and previous decisions."/>}{busy&&<LoadingState label="Saving reconciliation decision…"/>}
    <div className="mapping-grid">
     <label>Filter outgoing anchors<input type="search" value={anchorSearch} onChange={e=>setAnchorSearch(e.target.value)} placeholder="Search description, account or amount"/></label>
-    <label>Outgoing transaction<select aria-label="Outgoing transaction" disabled={busy} value={anchorId} onChange={e=>void choose(e.target.value)}><option value="">Choose an outgoing transaction ({filteredAnchors.length})</option>{filteredAnchors.map(a=><option key={a.id} value={a.id}>{a.transaction_date} · {a.description} · {a.currency} {a.amount}</option>)}</select></label>
+    <label>Outgoing transaction<select aria-label="Outgoing transaction" disabled={busy||loading} value={anchorId} onChange={e=>void choose(e.target.value)}><option value="">Choose an outgoing transaction ({filteredAnchors.length})</option>{filteredAnchors.map(a=><option key={a.id} value={a.id}>{a.transaction_date} · {a.description} · {a.currency} {a.amount}</option>)}</select></label>
    </div>
    <div className="document-actions">{offset>0&&<button className="secondary" disabled={busy} onClick={()=>{void choose("");setOffset(Math.max(0,offset-20))}}>Previous candidates</button>}{next!==null&&<button className="secondary" disabled={busy} onClick={()=>{void choose("");setOffset(next)}}>More outgoing transactions</button>}</div>
 
@@ -139,8 +140,8 @@ export function ReconciliationScreen({refreshKey,onChange}:{refreshKey:number;on
   <GatewayReview refreshKey={refreshKey} onChange={async()=>{await refresh();await onChange()}}/>
 
   <h3 className="list-heading">Decision history</h3>
-  <div className="panel">
-   {!history.links.length&&!history.overlaps.length&&!extended.reversals.length&&!extended.gatewayBatches.length&&<p className="empty">No reconciliation decisions yet.</p>}
+  <div className="panel" data-guide-target="reconcile-history">
+   {!loading&&!error&&!history.links.length&&!history.overlaps.length&&!extended.reversals.length&&!extended.gatewayBatches.length&&<p className="empty">No reconciliation decisions yet.</p>}
    {(["overlaps","links","reversals","gateway-batches"] as const).flatMap(scope=>(scope==="reversals"?extended.reversals:scope==="gateway-batches"?extended.gatewayBatches:history[scope]).map(d=>{
     const isUndoing=undoTarget?.scope===scope&&undoTarget.id===d.id;
     return <div className="document-row" key={d.id}>

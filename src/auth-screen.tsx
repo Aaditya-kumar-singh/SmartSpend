@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import type {GoTrueClient,Session} from "@supabase/auth-js";
 import {bindSession,initAuth} from "./auth-client";
 import {AuthArt} from "./auth-art";
+import {LoadingState} from "./workspace-guide";
 import {ProfileIdentity} from "./profile-context";
 import {pageTitle,BRAND_MARK_URL} from "./brand";
 import {authError,callbackError,validateAuth,MIN_PASSWORD,type AuthMode,type AuthFields} from "./auth-feedback";
@@ -73,7 +74,7 @@ export function AuthGate({children}:{children:React.ReactNode}){
  },[]);
  if(phase==="plain")return <>{children}</>;
  if(phase==="error")return <main className="auth-page"><section className="panel auth-panel" role="alert"><h1>Unable to connect</h1><button className="primary" onClick={()=>location.reload()}>Retry</button></section></main>;
- if(phase==="checking"||!client)return <main className="auth-page"><p role="status">Connecting to SmartSpend…</p></main>;
+ if(phase==="checking"||!client)return <main className="auth-page"><LoadingState label="Connecting to SmartSpend…" detail="Checking your sign-in session."/></main>;
  if(blocked)return <main className="auth-page"><section className="panel auth-panel"><h1>Session unavailable</h1><p>Sign in again to continue.</p><div className="auth-links"><button className="primary" onClick={()=>location.reload()}>Retry session</button><button className="secondary" onClick={()=>{void client.signOut().finally(()=>location.replace(location.origin+"/"))}}>Sign out</button></div></section></main>;
  if(!session||recovery)return <AuthScreen client={client} recovery={!!session&&recovery} initialError={initialError} onComplete={()=>{setRecovery(false);history.replaceState(null,"",location.origin+"/")}}/>;
  if(location.pathname==="/auth/callback")history.replaceState(null,"",location.origin+"/");

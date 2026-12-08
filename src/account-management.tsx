@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {apiFetch} from "./auth-client";
+import {LoadingState} from "./workspace-guide";
 import {accountSchema,accountEditSchema,type VersionedAccount} from "../shared/normalization";
 import {CURRENCY_EXPONENTS} from "../shared/money";
 import {usePreferences} from "./preferences";
@@ -83,11 +84,11 @@ export function AccountsScreen({refreshKey,onChanged,sessionMode}:{refreshKey:nu
  useEffect(()=>{const a=new AbortController();setLoading(true);setError("");void loadAccounts(a.signal).then(r=>{if(!a.signal.aborted)setAccounts(r)}).catch(e=>{if(!a.signal.aborted)setError(e.message)}).finally(()=>{if(!a.signal.aborted)setLoading(false)});return()=>a.abort()},[refreshKey,attempt]);
  const query=q.trim().toLocaleLowerCase(),visible=accounts.filter(a=>(statusFilter==="all"||(statusFilter==="archived"?!!a.archived:!a.archived))&&(!type||a.type===type)&&(!currency||a.currency===currency)&&(!query||[a.name,a.institution,a.masked_identifier].some(v=>v?.toLocaleLowerCase().includes(query))));
  const created=(account:VersionedAccount)=>{setAccounts(old=>[...old.filter(a=>a.id!==account.id),account]);setOpen(false);setQ("");setType("");setCurrency("");setStatusFilter("all");setNotice("Account created. You can now select it during document mapping.");setError("");onChanged()};
- return <section className="report-screen accounts-screen" aria-label="Account overview"><div className="panel">
+ return <section className="report-screen accounts-screen" aria-label="Account overview" data-guide-target="accounts" aria-busy={loading}><div className="panel">
   <div className="report-heading"><div><h2>Statement accounts</h2><p className="muted">Create and manage the accounts used to map imported statements. Statement coverage does not imply a current balance.</p></div><button className="primary" type="button" onClick={()=>{setNotice("");setOpen(true)}} disabled={loading||!!error||sessionMode==="demo"}>+ Add account</button></div>
   {sessionMode==="demo"&&<p className="muted">Account creation is disabled on this shared evaluator screen. Use the authenticated application or a local copy.</p>}
   {notice&&<p role="status">{notice}</p>}
-  {error?<div role="alert" className="error"><p>{error}</p><button className="secondary" type="button" onClick={()=>setAttempt(n=>n+1)}>Retry accounts</button></div>:loading?<p role="status">Loading accounts…</p>:<>
+  {error?<div role="alert" className="error"><p>{error}</p><button className="secondary" type="button" onClick={()=>setAttempt(n=>n+1)}>Retry accounts</button></div>:loading?<LoadingState label="Loading accounts…" blocks={2}/>:<>
    {accounts.length>0&&<><div className="filter-bar account-filters">
     <label>Search accounts<input type="search" value={q} onChange={e=>setQ(e.target.value)} maxLength={80} placeholder="Name, institution or last four digits"/></label>
     <label>Filter by type<select value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option>{types.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>

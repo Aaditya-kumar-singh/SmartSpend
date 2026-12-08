@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {LoadingState} from "./workspace-guide";
 import {loadAccounts} from "./account-list";
 import {SpendInsights} from "./spend-insights";
 import {FxPreview} from "./fx-preview";
@@ -79,7 +80,7 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
  const [options,setOptions]=useState<Options|null>(null),[draft,setDraft]=useState<ReportFilter>(filter),[summary,setSummary]=useState<Summary|null>(null),[page,setPage]=useState<Page|null>(null),[offset,setOffset]=useState(0),[error,setError]=useState(""),[loading,setLoading]=useState(true),[exporting,setExporting]=useState(""),[refresh,setRefresh]=useState(0);
  const [inspector,setInspector]=useState<InspectorTarget|null>(null);
  const abort=useRef<AbortController|null>(null),pageRequest=useRef<AbortController|null>(null);
- const [advanced,setAdvanced]=useState(true);
+ const [advanced,setAdvanced]=useState(true),[paging,setPaging]=useState(false);
 
  useEffect(()=>{setDraft(filter)},[filter]);
 
@@ -106,7 +107,7 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
  const dirty=params(draft)!==params(filter);
 
  useLayoutEffect(()=>()=>{pageRequest.current?.abort();abort.current?.abort()},[filter,refresh,refreshKey,view]);
- useEffect(()=>{const a=new AbortController();setLoading(true);setError("");setSummary(null);setPage(null);setOffset(0);
+ useEffect(()=>{const a=new AbortController();setLoading(true);setPaging(false);setError("");setSummary(null);setPage(null);setOffset(0);
   void (async()=>{try{const [o,s]=await Promise.all([api<Options>("/options",a.signal),api<Summary>("/summary?"+params(filter),a.signal)]);const p=await api<Page>("/transactions?"+params(filter,{version:String(s.version)}),a.signal);if(!a.signal.aborted){validatePage(p,s.version,filter.currency,0,s.summary.count);const accounts=o.accounts.length===200?await loadAccounts(a.signal):o.accounts;if(a.signal.aborted)return;setOptions({...o,accounts});setSummary(s);setPage(p)}}catch(e){if(!a.signal.aborted)setError((e as Error).message)}finally{if(!a.signal.aborted)setLoading(false)}})();return()=>a.abort();
  },[filter,refresh,refreshKey,view]);
 
@@ -114,12 +115,12 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
  const apply=()=>{setWorkspaceFilter({...draft});setOffset(0)};
 
  async function go(at:number){
-  if(!summary)return;pageRequest.current?.abort();const controller=new AbortController();pageRequest.current=controller;setError("");
+  if(!summary)return;pageRequest.current?.abort();const controller=new AbortController();pageRequest.current=controller;setError("");setPaging(true);
   try{const p=await api<Page>("/transactions?"+params(filter,{offset:String(at),version:String(summary.version)}),controller.signal);
    if(controller.signal.aborted||pageRequest.current!==controller)return;
    validatePage(p,summary.version,filter.currency,at,summary.summary.count);setPage(p);setOffset(at)
   }catch(e){if(!controller.signal.aborted&&pageRequest.current===controller)setError((e as Error).message)}
-  finally{if(pageRequest.current===controller)pageRequest.current=null}
+  finally{if(pageRequest.current===controller){pageRequest.current=null;setPaging(false)}}
  }
 
  async function loadInsights(signal:AbortSignal):Promise<Tx[]>{
@@ -191,7 +192,7 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
  const s=summary?.summary;
  return <section aria-label={view==="transactions"?"Transaction tracker":"Financial report"} className="report-screen">
  <>
- <form className="filter-bar interactive-filter" onSubmit={e=>{e.preventDefault();apply()}}>
+ <form className="filter-bar interactive-filter" data-guide-target="filters" onSubmit={e=>{e.preventDefault();apply()}}>
   <div className="filter-heading"><strong>Report filters</strong><button type="button" className="text-action" aria-expanded={advanced} aria-controls="advanced-report-filters" onClick={()=>setAdvanced(v=>!v)}>{advanced?"Hide advanced filters":"Show advanced filters"} <span aria-hidden="true">{advanced?"−":"+"}</span></button></div>
   <label>Currency<select aria-label="Currency" value={draft.currency} onChange={e=>change("currency",e.target.value)}>{[...new Set([draft.currency,filter.currency,...(options?.currencies??[])])].map(c=><option key={c}>{c}</option>)}</select></label>
   <div id="advanced-report-filters" className="advanced-report-filters" hidden={!advanced}>
@@ -208,11 +209,11 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
 
  {activeFilters.length>0&&<div className="active-filters" aria-label="Applied report filters">{activeFilters.map(k=><button type="button" className="filter-chip" key={k} aria-label={"Remove "+k+" filter"} onClick={()=>commitFilter({...filter,[k]:""})}>{k==="q"?"Search":k.charAt(0).toUpperCase()+k.slice(1)}: {filterLabel(k)} <span aria-hidden="true">×</span></button>)}</div>}
  {error&&<div role="alert" className="report-error">{error} <button className="secondary" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>}
- {loading&&<p role="status">Loading financial report…</p>}
+ {loading&&<LoadingState label="Loading financial report…" detail="Retrieving approved transactions and calculating totals for the selected filters." blocks={view==="transactions"?2:4}/>}
 
  {summary&&s&&<>
   <div className="scope-line"><span>Approved ledger · {summary.currency} · {s.first_date??"No dates"} to {s.last_date??"—"} · v{summary.version}</span><button className="secondary" onClick={()=>setRefresh(n=>n+1)}>Refresh</button></div>
-  {view!=="transactions"&&<><div className="metric-grid">
+  {view!=="transactions"&&<><div className="metric-grid" data-guide-target="metrics">
    {([["Net income",s.income],["Net expenses",s.netExpense],["Income less expenses",s.surplus],["Approved transactions",String(s.count)]] as const).map(([label,value],i)=><div className="metric" data-kind={i===0?"income":undefined} key={label}><span>{label}</span><strong>{i===3?value:fmt(summary.currency,value)}</strong><small>{i===0?"After linked income reversals":i===1?"After refunds and reversals":i===2?"Not a bank balance":"Canonical records in scope"}</small></div>)}</div>
    <div className="report-grid"><div className="panel"><div className="report-heading"><h2>Monthly activity</h2><button className="secondary" onClick={downloadMonthly}>Download monthly report</button></div><div className="legend"><span>Expenses</span><span>Income</span><span>Negative adjustments</span></div><Breakdown key={"monthly"+params(filter)} rows={summary.months.slice(-12)} currency={summary.currency} monthly onMonth={monthScope}/>{summary.monthsTruncated&&<p className="muted">Monthly history capped at 120 groups.</p>}</div>
    <div className="panel"><div className="report-heading"><h2>Expense breakdown</h2><select aria-label="Breakdown dimension" value={filter.dimension} onChange={e=>{const dimension=e.target.value;setDraft(old=>({...old,dimension}));setWorkspaceFilter({...filter,dimension})}}>{["category","merchant","account","payment","month"].map(v=><option key={v}>{v}</option>)}</select></div><Breakdown key={"groups"+params(filter)} rows={summary.breakdown} currency={summary.currency} dimension={filter.dimension} onDrilldown={dimensionDrilldown}/>{summary.breakdownTruncated&&<p>Only the first 100 groups are shown. Narrow the filters for full detail.</p>}</div></div>
@@ -224,11 +225,12 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
 
   {view==="analytics"&&!filter.account&&options&&<ConsolidatedReport key={"consolidated:"+params(filter)+":"+summary.version+":"+refresh+":"+refreshKey} currency={summary.currency} currencies={[...new Set([summary.currency,...options.accounts.map(a=>a.currency)])]} version={summary.version} scope={params({...filter,currency:""})} load={loadCurrency}/>}
 
-  <div className="panel tracker-panel">
+  <div className="panel tracker-panel" data-guide-target="export" aria-busy={paging||!!exporting}>
    <div className="report-heading"><h2>{view==="transactions"?"Transactions":"Contributing transactions"}</h2><div className="document-actions">{view==="transactions"&&<a className="secondary" href="#documents">Record manual transaction</a>}<button className="secondary" disabled={!!exporting} onClick={()=>void download("csv")}>Export CSV</button><button className="secondary" disabled={!!exporting} onClick={()=>void download("xlsx")}>Export Excel</button></div></div>
-   {exporting&&<p role="status">{exporting} <button className="secondary" onClick={()=>abort.current?.abort()}>Cancel export</button></p>}
+   {exporting&&<><LoadingState label={exporting} detail="Preparing a consistent report snapshot."/><button className="secondary" onClick={()=>abort.current?.abort()}>Cancel export</button></>}
    <p className="muted">Signed account amount is the whole transaction. Scoped net expenses and income reflect the current filters. Edit categories in <a href="#rules">Rules & categories</a>.</p>
 
+   {paging&&<LoadingState label="Loading transaction page…"/>}
    <div className="table-scroll tracker-table desktop-ledger-table" tabIndex={0} role="region" aria-label="Transaction evidence table">
     <table><thead><tr><th>Date / description</th><th>Merchant / category</th><th>Account / type</th><th>Signed amount</th><th>Scoped net expense</th><th>Scoped income</th><th>Evidence</th></tr></thead><tbody>
      {page?.rows.map(r=><tr key={r.id}>
@@ -265,7 +267,7 @@ export function ReportScreen({view,refreshKey,sessionMode}:{view:"overview"|"ana
    </div>}
 
    {!page?.rows.length&&<div className="rich-empty"><p className="empty">No approved transactions match these filters. {activeFilters.length>0?<button type="button" className="text-action" onClick={()=>{const next=defaultReportFilter();setDraft(next);resetWorkspaceFilter()}}>Clear active filters</button>:<a href="#documents">Import a statement</a>}</p></div>}
-   <div className="scope-line"><span>{s.count?offset+1:0}–{offset+(page?.rows.length??0)} of {s.count}</span><div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void go(Math.max(0,offset-50))}>Previous page</button>}{page?.next!=null&&<button className="secondary" onClick={()=>void go(page.next!)}>Next page</button>}</div></div>
+   <div className="scope-line"><span>{s.count?offset+1:0}–{offset+(page?.rows.length??0)} of {s.count}</span><div className="document-actions">{offset>0&&<button className="secondary" disabled={paging} onClick={()=>void go(Math.max(0,offset-50))}>Previous page</button>}{page?.next!=null&&<button className="secondary" disabled={paging} onClick={()=>void go(page.next!)}>Next page</button>}</div></div>
   </div>
  </>}</>
  {inspector&&<EvidenceDrawer key={inspector.id} target={inspector} onClose={()=>setInspector(null)} onChanged={()=>setRefresh(n=>n+1)}/>}

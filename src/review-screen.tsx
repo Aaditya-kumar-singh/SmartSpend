@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {LoadingState} from "./workspace-guide";
 import {useEffect,useMemo,useState} from "react";
 import {approvalTypeSchema} from "../shared/normalization";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
@@ -46,7 +47,7 @@ function ReviewItem({row,onChange}:{row:QueueRow;onChange:()=>Promise<void>}){
    <div className="cell-chip-list">{row.source.cells.map((c,i)=><span className="cell-chip" key={i}>{c||"—"}</span>)}</div>
   </div>
   {error&&<p role="alert" className="error">{error}</p>}
-  {row.linked_type==="reversal"?<p>Pending reversal: select the original below.</p>:<><label className="checkbox-label"><input type="checkbox" checked={correct} disabled={row.disposition==="invalid"} onChange={e=>setCorrect(e.target.checked)}/> Correct extracted values from verified evidence</label>{!permitted&&<p className="muted">Approval is blocked for this mode. Check statement balances or revise the mapping in Documents.</p>}<form className="mapping-form" onSubmit={e=>{e.preventDefault();void save()}}><EditFields {...{date,setDate,description,setDescription,amount,setAmount,type,setType,reason,setReason,currency:row.currency,editable:correct}}/><button className="primary" disabled={!permitted||busy||!type||reason.trim().length<3}>{correct?"Correct and approve":"Approve reviewed row"}</button></form></>}
+  {row.linked_type==="reversal"?<p>Pending reversal: select the original below.</p>:<><label className="checkbox-label"><input type="checkbox" checked={correct} disabled={row.disposition==="invalid"} onChange={e=>setCorrect(e.target.checked)}/> Correct extracted values from verified evidence</label>{!permitted&&<p className="muted">Approval is blocked for this mode. Check statement balances or revise the mapping in Documents.</p>}<form className="mapping-form" onSubmit={e=>{e.preventDefault();void save()}}><EditFields {...{date,setDate,description,setDescription,amount,setAmount,type,setType,reason,setReason,currency:row.currency,editable:correct}}/><button className="primary" disabled={!permitted||busy||!type||reason.trim().length<3}>{busy?"Saving review…":correct?"Correct and approve":"Approve reviewed row"}</button></form></>}
   {row.disposition==="candidate"&&<><OverlapReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/><ReversalReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/></>}
  </article>;
 }
@@ -73,7 +74,7 @@ export function ReviewScreen({refreshKey,onChange}:{refreshKey:number;onChange:(
   return true;
  }),[rows,filterMode]);
 
- return <section aria-label="Review queue" className="review-queue">
+ return <section aria-label="Review queue" className="review-queue" data-guide-target="review" aria-busy={loading}>
   <div className="scope-line">
    <span className="muted">Pending and invalid normalized rows across statements. Triage counts apply to this page only. Original records remain unchanged.</span>
    <a className="secondary" href="#documents">Open documents and mappings</a>
@@ -82,9 +83,9 @@ export function ReviewScreen({refreshKey,onChange}:{refreshKey:number;onChange:(
    {([["all","All ("+counts.all+")"],["ready","Ready ("+counts.ready+")"],["blocked","Balance blocked ("+counts.blocked+")"],["invalid","Invalid ("+counts.invalid+")"],["linked","Linked/reversals ("+counts.linked+")"]] as const).map(([key,label])=><button key={key} type="button" className="preset-chip" aria-pressed={filterMode===key} onClick={()=>setFilterMode(key)}>{label}</button>)}
   </div>}
   {error&&<p role="alert" className="report-error">{error}</p>}
-  {loading&&<p role="status">Loading review queue…</p>}
+  {loading&&<LoadingState label="Loading review queue…" detail="Retrieving pending and invalid records." blocks={2}/>}
   {!loading&&!error&&!visible.length&&<div className="rich-empty"><p className="empty">{rows.length?"No items match the selected triage filter.":"No unresolved normalized rows on this page."}</p></div>}
-  {visible.map(r=><ReviewItem key={r.raw_id+":"+r.version} row={r} onChange={async()=>{await load(0);onChange()}}/>)}
-  <div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void load(Math.max(0,offset-25))}>Previous review page</button>}{next!==null&&<button className="secondary" onClick={()=>void load(next)}>Next review page</button>}</div>
+  {!loading&&visible.map(r=><ReviewItem key={r.raw_id+":"+r.version} row={r} onChange={async()=>{await load(0);onChange()}}/>)}
+  <div className="document-actions">{offset>0&&<button className="secondary" disabled={loading} onClick={()=>void load(Math.max(0,offset-25))}>Previous review page</button>}{next!==null&&<button className="secondary" disabled={loading} onClick={()=>void load(next)}>Next review page</button>}</div>
  </section>;
 }

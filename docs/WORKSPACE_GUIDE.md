@@ -1,0 +1,13 @@
+# Workspace guidance and loading states — 2026-12-08
+
+## Experience
+The Overview shows a five-step statement-to-report walkthrough by default; the other nine workspace routes expose a collapsible page-specific guide. Guide links navigate to the relevant route, while Highlight section scrolls to and outlines the actual control group and moves keyboard focus there. Highlights are removable and cleared on route changes. If a mapping preview or report section is not available, the guide explains the prerequisite rather than pretending to show it. The guide does not approve, mutate, or upload financial records. It does not record completion or store financial data.
+
+Contextual instructions cover accounts/currency, supported statement uploads and OCR, source preview, suggested mapping and balance validation, approval, reconciliation and duplicate checks, categories, report filters, audit evidence, export, manual entry, settings and profile. Existing dock, hamburger, and rail navigation remain unchanged. The overview guide opens on each visit; other guides start collapsed. Theme tokens and reduced-motion preferences are respected.
+
+## Loading
+Shared spinner/skeleton/status component is driven by existing requests and added request state: auth/bootstrap, workspace readiness, documents and source preview, import progress, original retrieval, initial mapping and normalization, review queue and row approval, account list, reconciliation, classification, financial reports, transaction pagination, export and profile loading. Document list distinguishes loading, request failure/retry and actual empty data. Mapping waits for saved configuration and accounts; failed initial load provides retry rather than an editable incomplete mapping. No artificial time delay or fabricated percentage. Existing granular upload/OCR progress is retained.
+
+## Verification
+144/144 unit tests and TypeScript passed. 16/16 isolated Chrome guide checks and 8/8 mapping-recovery checks passed: delayed requests, empty-state handling, failure/retry, actual element focus/outline, route cleanup, unavailable target messaging, all ten workspace pages and 320/390/768/1440px layouts. A duplicate React key between the page heading and guide was found during testing and corrected. Browser APIs mocked; no external calls, financial mutations or private production access. The custom project skills directory was unavailable; used existing theme/style code and Playwright. Full historical UI suite, actual authenticated deployment acceptance and visual review of saved screenshot are separate.
+Reproduce: node qa-independent/verify-workspace-guide.mjs

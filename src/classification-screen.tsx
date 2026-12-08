@@ -1,4 +1,5 @@
 import {apiFetch} from "./auth-client";
+import {LoadingState} from "./workspace-guide";
 import {loadAccounts} from "./account-list";
 import {useEffect,useMemo,useState} from "react";
 import {normalizeText,type Rule,type Suggestion} from "../shared/classification";
@@ -18,7 +19,8 @@ export function ClassificationScreen({refreshKey,onChange}:{refreshKey:number;on
  const [category,setCategory]=useState(""),[merchant,setMerchant]=useState(""),[reason,setReason]=useState(""),[newCategory,setNewCategory]=useState("");
  const [pattern,setPattern]=useState(""),[mode,setMode]=useState<"exact"|"contains">("contains"),[ruleType,setRuleType]=useState("purchase"),[account,setAccount]=useState(""),[priority,setPriority]=useState("50"),[ruleCategory,setRuleCategory]=useState(""),[ruleMerchant,setRuleMerchant]=useState(""),[ruleReason,setRuleReason]=useState("");
 
- async function load(at=offset){const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),loadAccounts()]);setSettings(s);setPreview(p);setAccounts(a);setOffset(at);setSelected([])}
+ const [loading,setLoading]=useState(true);
+ async function load(at=offset){setLoading(true);try{const [s,p,a]=await Promise.all([api<Settings>("/settings"),api<Preview>("/preview?offset="+at),loadAccounts()]);setSettings(s);setPreview(p);setAccounts(a);setOffset(at);setSelected([])}finally{setLoading(false)}}
  useEffect(()=>{void load().catch(e=>setError(e.message))},[refreshKey]);
 
  const cats=settings?.categories.filter(c=>!c.archived)??[];
@@ -49,32 +51,32 @@ export function ClassificationScreen({refreshKey,onChange}:{refreshKey:number;on
   return {matching,conflicts};
  },[pattern,mode,ruleType,account,priority,preview,settings]);
 
- return <section className="preview-section classification-screen" aria-label="Categorization">
+ return <section className="preview-section classification-screen" aria-label="Categorization" aria-busy={loading||busy}>
   <h2>Categorization</h2>
   <p className="muted">Suggestions use deterministic evidence, not calibrated probability scores. Rule-backed suggestions and uncertain candidates are labeled; review before applying. Amounts, dates and financial types never change here.</p>
   {error&&<p role="alert" className="report-error">{error}</p>}{message&&<p role="status" className="mapping-note">{message}</p>}
 
-  <div className="panel mapping-form">
-   <h3>Review and classify transactions</h3>
+  <div className="panel mapping-form" data-guide-target="classify">
+   <h3>Review and classify transactions</h3>{loading&&<LoadingState label="Loading categories and suggestions…"/>}{busy&&<LoadingState label="Saving classification…"/>}
    <p className="muted">Select up to 10 rows on this page. Manual corrections take precedence over future suggestions.</p>
    <div className="table-scroll" role="region" aria-label="Transaction classification table" tabIndex={0}><table><thead><tr><th>Select</th><th>Transaction</th><th>Saved category</th><th>Suggestion</th><th>Rule</th></tr></thead><tbody>{preview?.rows.map(r=><tr key={r.id}><td><input type="checkbox" aria-label={"Select "+r.description} checked={selected.includes(r.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,r.id]:old.filter(x=>x!==r.id))}/></td><td>{r.description}<br/><span className="muted">{r.transaction_date} · {r.account_name} · {r.currency} {r.amount} · {r.type}</span></td><td>{categoryName(r.category_id)}<br/>{r.merchant??"—"}<br/><span className="muted">{r.source??"Not reviewed"}{r.explanation?" · "+r.explanation:""}</span></td><td>{categoryName(r.suggestion.categoryId)} · {r.suggestion.merchant??"Unknown merchant"}<br/><span className="status-badge" data-kind={r.suggestion.review?"pending":"verified"}>{r.suggestion.review?"Needs review":"Rule-backed"}</span> <span className="muted">{r.suggestion.paymentMethod} · {r.suggestion.explanation}</span></td><td>{["purchase","purchase_refund","gateway_sale","gateway_refund"].includes(r.type)&&<button className="secondary" onClick={()=>learn(r)}>Learn rule</button>}</td></tr>)}</tbody></table></div>
-   {preview?.rows.length===0&&<p className="empty">No approved transactions to classify.</p>}
+   {!loading&&!error&&preview?.rows.length===0&&<p className="empty">No approved transactions to classify.</p>}
    <div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void load(Math.max(0,offset-10)).catch(e=>setError(e.message))}>Previous classification page</button>}{preview?.next!=null&&<button className="secondary" onClick={()=>void load(preview.next!).catch(e=>setError(e.message))}>Next classification page</button>}</div>
    <div className="mapping-grid"><label>Classification reason<input value={reason} maxLength={300} onChange={e=>setReason(e.target.value)}/></label><label>Manual category<select value={category} onChange={e=>setCategory(e.target.value)}>{options()}</select></label><label>Merchant override (optional)<input value={merchant} maxLength={80} onChange={e=>setMerchant(e.target.value)} placeholder="Keep saved merchant if empty"/></label></div>
    <div className="reason-presets">
     {["Verified merchant category","Confirmed recurring spend","Manual classification correction"].map(p=><button type="button" key={p} className="preset-chip" onClick={()=>setReason(p)}>{p}</button>)}
    </div>
    <p>{current.length} selected</p>
-   <div className="document-actions"><button className="secondary" disabled={busy||!current.length||current.some(r=>r.suggestion.review||r.source==="manual")||reason.trim().length<3} onClick={()=>void apply("suggested")}>Apply selected suggestions</button><button className="primary" disabled={busy||!current.length||!category||reason.trim().length<3} onClick={()=>void apply("manual")}>Apply manual category</button></div>
+   <div className="document-actions"><button className="secondary" disabled={busy||loading||!current.length||current.some(r=>r.suggestion.review||r.source==="manual")||reason.trim().length<3} onClick={()=>void apply("suggested")}>Apply selected suggestions</button><button className="primary" disabled={busy||loading||!current.length||!category||reason.trim().length<3} onClick={()=>void apply("manual")}>Apply manual category</button></div>
   </div>
 
   <div className="panel mapping-form">
    <h3>Categories</h3>
-   <form onSubmit={e=>{e.preventDefault();void act(()=>api("/categories",{id:crypto.randomUUID(),name:newCategory}),"Category created.").then(()=>setNewCategory(""))}}><label>New category<input required value={newCategory} maxLength={80} onChange={e=>setNewCategory(e.target.value)}/></label><button className="secondary" disabled={busy||!newCategory.trim()}>Create category</button></form>
+   <form onSubmit={e=>{e.preventDefault();void act(()=>api("/categories",{id:crypto.randomUUID(),name:newCategory}),"Category created.").then(()=>setNewCategory(""))}}><label>New category<input required value={newCategory} maxLength={80} onChange={e=>setNewCategory(e.target.value)}/></label><button className="secondary" disabled={busy||loading||!newCategory.trim()}>Create category</button></form>
    <div className="category-list">{settings?.categories.map(c=><div className="document-row" key={c.id}><span>{c.name}{c.archived?" (archived)":""}</span>{c.id.length===36&&!c.archived&&<button className="secondary" disabled={busy} onClick={()=>void act(()=>api("/categories/"+c.id+"/archive",{}),"Category archived; existing assignments retained.")}>Archive</button>}</div>)}</div>
   </div>
 
-  <div className="panel mapping-form">
+  <div className="panel mapping-form" data-guide-target="rules">
    <h3>Reusable classification rules</h3>
    <p className="muted">Saving a rule changes suggestions, not existing assignments. Preview its matches above and explicitly apply selected rows. Higher priority wins; equal-priority conflicts need review.</p>
    <form onSubmit={e=>{e.preventDefault();void act(()=>api("/rules",{id:crypto.randomUUID(),pattern,mode,accountId:account||null,type:ruleType,priority:Number(priority),categoryId:ruleCategory||null,merchant:ruleMerchant.trim()||null,reason:ruleReason}),"Rule saved. Review the updated suggestions.")}}>
@@ -84,7 +86,7 @@ export function ClassificationScreen({refreshKey,onChange}:{refreshKey:number;on
      {rulePreview.conflicts.length>0&&<span className="status-badge" data-kind="blocked">Potential priority {priority} overlap — review existing rule</span>}
      {rulePreview.matching.slice(0,3).map(m=><div key={m.id} className="muted">• {m.transaction_date} · {m.description} ({m.currency} {m.amount})</div>)}
     </div>}
-    <button className="primary" disabled={busy||(!ruleCategory&&!ruleMerchant.trim())}>Save rule</button>
+    <button className="primary" disabled={busy||loading||(!ruleCategory&&!ruleMerchant.trim())}>Save rule</button>
    </form>
    {settings?.rules.map(r=><div className="document-row" key={r.id}><div className="document-name"><strong>{r.pattern} · {r.mode} · priority {r.priority}</strong><span>{r.type} · {r.account_id?accounts.find(a=>a.id===r.account_id)?.name??"Scoped account":"All accounts"} · {r.category_id?categoryName(r.category_id):"Alias only"} · {r.merchant_name??"No merchant"} · {r.enabled?"Enabled":"Disabled"}</span></div>{!!r.enabled&&<button className="secondary" disabled={busy} onClick={()=>void act(()=>api("/rules/"+r.id+"/disable",{}),"Rule disabled.")}>Disable rule</button>}</div>)}
   </div>
