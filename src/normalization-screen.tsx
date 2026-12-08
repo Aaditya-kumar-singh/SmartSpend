@@ -5,13 +5,15 @@ import {mappingProblems,mappingErrorMessage} from "./mapping-validation";
 import {formatLocator} from "./workspace-state";
 import "./mapping-validation.css";
 import {LoadingState} from "./workspace-guide";
+import {suggestStatementSettings,suggestEconomicType,reversalHint} from "./statement-guidance";
+import {BulkStatementReview} from "./bulk-statement-review";
 import {approvalTypeSchema,normalizeRow,type VersionedAccount,type MappingConfig} from "../shared/normalization";
 import {CreateAccountDialog} from "./account-management";
 import {loadAccounts} from "./account-list";
 import type {Preview} from "./import-client";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
 
-type Balance={status:string;reason:string;total:number;invalid:number;candidates:number;net:string;currency:string;runningMismatch:number;opening:string|null;closing:string|null;calculatedClosing:string|null};
+type Balance={status:string;reason:string;total:number;invalid:number;candidates:number;net:string;currency:string;runningMismatch:number;opening:string|null;closing:string|null;calculatedClosing:string|null;diagnosticCount?:number;diagnostics?:{locator:unknown;actual:string|null;expected:string|null;reason:string}[]};
 type Row={rawId:string;disposition:string;date:string|null;description:string|null;amount:string|null;balance:string|null;reason:string|null;transactionId:string|null;approvedType:string|null;source:{cells:string[]}};
 type Result={version:number;state:string;currency:string;balance:Balance|null;rows:Row[];next:number|null};
 type Saved={version:number;state:string;config:MappingConfig;balance:Balance|null};
@@ -28,12 +30,14 @@ const initial=(p:Preview):MappingConfig=>{
 };
 
 function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprove:(type:string,reason:string)=>Promise<void>}){
- const [type,setType]=useState(""),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const suggestion=suggestEconomicType(row.description,row.amount);
+ const [type,setType]=useState(suggestion?.type??""),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  if(row.transactionId)return <span className="status-badge" data-kind="verified">Approved · {row.approvedType?.replaceAll("_"," ")}</span>;
  if(row.approvedType==="pending reversal")return <span className="status-badge" data-kind="pending">Pending reversal — link original again.</span>;
  if(row.disposition!=="candidate")return <span className="status-badge" data-kind={row.disposition==="metadata"?"neutral":"blocked"}>{row.disposition==="metadata"?"Metadata":"Needs review"}</span>;
- return <form className="approval-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");try{await onApprove(type,reason)}catch(e){setError(e instanceof Error?e.message:"Approval failed")}finally{setBusy(false)}}}>
+ return <form className="approval-form" onSubmit={async e=>{e.preventDefault();if(disabled||busy||!type||reason.trim().length<3)return;setBusy(true);setError("");try{await onApprove(type,reason)}catch(e){setError(e instanceof Error?e.message:"Approval failed")}finally{setBusy(false)}}}>
   <label>Economic type<select value={type} required disabled={busy||disabled} onChange={e=>setType(e.target.value)}><option value="">Select type</option>{approvalTypeSchema.options.map(t=><option key={t} value={t}>{t.replaceAll("_"," ")}</option>)}</select></label>
+  {suggestion&&<small className="muted">Suggested: {suggestion.note}. Confirm before approving.</small>}
   <label>Review reason<input value={reason} minLength={3} maxLength={300} required disabled={busy||disabled} onChange={e=>setReason(e.target.value)} placeholder="Reason for approval"/></label>
   <div className="reason-presets" aria-label="Quick approval reason presets">
    {["Verified statement line","Confirmed business spend","Confirmed personal expense"].map(p=><button type="button" key={p} className="preset-chip" disabled={busy||disabled} onClick={()=>setReason(p)}>{p}</button>)}
@@ -42,10 +46,10 @@ function RowApproval({row,disabled,onApprove}:{row:Row;disabled:boolean;onApprov
  </form>;
 }
 
-export function NormalizationScreen({source,onChange}:{source:Preview;onChange:()=>Promise<void>}){
+export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(notice?:string)=>Promise<void>}){
  const path="/documents/"+source.document.id;
  const [accounts,setAccounts]=useState<VersionedAccount[]>([]),[config,setConfig]=useState<MappingConfig>(()=>initial(source)),[saved,setSaved]=useState<Saved|null>(null),[result,setResult]=useState<Result|null>(null),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[editing,setEditing]=useState(false);
- const [accountModalOpen,setAccountModalOpen]=useState(false),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState("");
+ const [accountModalOpen,setAccountModalOpen]=useState(false),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(""),[bulkBusy,setBulkBusy]=useState(false),[showReversals,setShowReversals]=useState(false);
 
  async function loadRows(at=0){const r=await api<Result>(path+"/normalized?offset="+at);setResult(r);setOffset(at)}
  async function load(){
@@ -67,6 +71,10 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  const manualCurrency=/^manual-entry-[0-9a-f-]{36}\.csv$/.test(source.document.filename)&&source.rows.length===2&&source.rows[1]?.cells[4]==="User-entered (not a bank statement)"?source.rows[1].cells[5]:undefined;
 
  const problems=mappingProblems(config,head,selectedAccount,manualCurrency);
+ const suggestions=head&&selectedAccount?suggestStatementSettings(source.rows,head,config,selectedAccount):null;
+ const approvalBlocked=!!result&&(!["passed","unavailable"].includes(result.balance?.status??"")||result.state!=="ready");
+ const columnName=(index:number|undefined)=>index===undefined?"Not supplied":columns[index]??"Column "+(index+1);
+ function applySettings(){if(!suggestions)return;setConfig(old=>({...old,...(suggestions.opening!==undefined&&suggestions.closing!==undefined?{opening:suggestions.opening,closing:suggestions.closing}:{}),...(suggestions.order?{order:suggestions.order}:{})}));setError("")}
  const samplePreview=useMemo(()=>{
   if(!head||!selectedAccount||mappingProblems(config,head,selectedAccount,manualCurrency).length)return [];
   const headerIdx=source.rows.findIndex(r=>r.id===head.id);
@@ -86,6 +94,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
  }
 
  async function run(newMapping:boolean){
+  if(busy||bulkBusy||loading)return;
   if(newMapping&&problems.length){setError(problems[0]!);return}
   setBusy(true);setError("");try{
    let version=saved?.version;
@@ -117,7 +126,7 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
     {suggestedHeader&&<div className="mapping-suggestion"><div><strong>Suggested header · {formatLocator(suggestedHeader.locator)}</strong><p>{suggestedHeader.cells.join(" · ")}</p></div><button type="button" className="secondary" disabled={busy} onClick={()=>selectHeader(suggestedHeader.id)}>Use suggested mapping</button></div>}
     {head&&suggestedHeader&&head.id!==suggestedHeader.id&&<p role="status" className="mapping-note">The selected row differs from the detected transaction header. Use the suggested mapping or verify your manual selection against the original.</p>}
     <div className="mapping-grid">
-     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>(!a.archived||a.id===saved?.config.accountId)&&(!manualCurrency||a.currency===manualCurrency)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
+     <label>Statement account<select aria-label="Statement account" value={config.accountId} required onChange={e=>change("accountId",e.target.value)}><option value="">Select account</option>{accounts.filter(a=>(!a.archived||a.id===saved?.config.accountId)&&(!manualCurrency||a.currency===manualCurrency)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.currency} · {a.type}{a.archived?" (archived; existing mapping only)":""}</option>)}</select></label>
      <label>Header row<select required value={config.headerId} aria-invalid={!!head&&head.cells.filter(c=>c.trim()).length<3} onChange={e=>selectHeader(e.target.value)}><option value="">Select actual statement header</option>{source.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}: {r.cells.join(" | ").slice(0,180)}{r.id===suggestedHeader?.id?" (Suggested)":""}</option>)}</select></label>
      {selectColumn("date","Date column")}{selectColumn("description","Description column")}
      <label>Amount layout<select value={config.mode} onChange={e=>change("mode",e.target.value as MappingConfig["mode"])}><option value="split">Separate debit and credit</option><option value="signed">Signed amount</option><option value="direction">Amount and DR/CR</option></select></label>
@@ -130,6 +139,8 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
      <label>Closing balance (optional)<input value={config.closing??""} onChange={e=>change("closing",e.target.value||undefined)}/></label>
     </div>
 
+    {suggestions?.accountHint&&<p role="status" className="mapping-note">{suggestions.accountHint}</p>}
+    {suggestions&&(suggestions.opening!==undefined||suggestions.order)&&<div className="mapping-suggestion"><div><strong>Suggested statement settings</strong>{suggestions.opening!==undefined&&<p>Source-reported balances: opening {suggestions.opening} · closing {suggestions.closing}</p>}{suggestions.order&&<p>Detected order: {suggestions.order.replaceAll("-"," ")} ({suggestions.sampleCount} sample transactions)</p>}<p>Compare these suggestions with the original before applying.</p></div><button type="button" className="secondary" disabled={busy} onClick={applySettings}>Use suggested balances and order</button></div>}
     {samplePreview.length>0&&<div className="live-parse-preview" aria-label="Live mapping preview">
      <strong>Live sample parse ({selectedAccount?.currency})</strong>
      <div className="table-scroll"><table><thead><tr><th>Parsed date</th><th>Description</th><th>Signed amount</th><th>Status</th></tr></thead><tbody>
@@ -144,19 +155,23 @@ export function NormalizationScreen({source,onChange}:{source:Preview;onChange:(
    </form>
   </div>}
 
-  {saved&&!editing&&<div className="panel"><div className="report-heading"><p>Mapping version {saved.version} · <span className="status-badge" data-kind={saved.state==="ready"?"verified":"pending"}>{saved.state}</span></p><div className="document-actions">{saved.state==="normalizing"&&<button className="secondary" disabled={busy} onClick={()=>void run(false)}>Resume normalization</button>}{!mappingLocked&&saved.version<5&&<button className="secondary" disabled={busy} onClick={()=>setEditing(true)}>Revise mapping</button>}</div></div></div>}
+  {saved&&!editing&&<div className="panel"><div className="report-heading"><p>Mapping version {saved.version} · <span className="status-badge" data-kind={saved.state==="ready"?"verified":"pending"}>{saved.state}</span></p><div className="document-actions">{saved.state==="normalizing"&&<button className="secondary" disabled={busy} onClick={()=>void run(false)}>Resume normalization</button>}{!mappingLocked&&saved.version<5&&<button className="secondary" disabled={busy||bulkBusy} onClick={()=>{setEditing(true);setProgress("")}}>Revise mapping</button>}</div></div></div>}
 
-  {result&&<section className="normalized-review" aria-label="Normalized transactions">
+  {saved&&!editing&&<div className="panel mapping-form" aria-label="Saved mapping settings"><h3>Saved mapping settings</h3><dl className="mapping-grid"><div><dt>Account and type</dt><dd>{selectedAccount?.name??"Unavailable"} · {selectedAccount?.type??"Unknown"} · {selectedAccount?.currency}</dd></div><div><dt>Source order</dt><dd>{config.order}</dd></div><div><dt>Date / description</dt><dd>{columnName(config.date)} / {columnName(config.description)} · {config.dateOrder}</dd></div><div><dt>Amount layout</dt><dd>{config.mode==="split"?columnName(config.debit)+" / "+columnName(config.credit):columnName(config.amount)+(config.mode==="direction"?" / "+columnName(config.direction):" · "+config.signedConvention)}</dd></div><div><dt>Running balance / reference</dt><dd>{columnName(config.balance)} / {columnName(config.reference)}</dd></div><div><dt>Opening / closing balance</dt><dd>{config.opening??"Not supplied"} / {config.closing??"Not supplied"}</dd></div><div><dt>Number grouping</dt><dd>{config.grouping}</dd></div></dl></div>}
+  {result&&!editing&&!loading&&!loadError&&<section className="normalized-review" aria-label="Normalized transactions">
    {result.balance&&<div className="panel balance-panel">
     <div className="report-heading"><h3>Statement balance: {result.balance.status}</h3><span className="status-badge" data-kind={result.balance.status==="passed"?"verified":result.balance.status==="unavailable"?"neutral":"blocked"}>{result.balance.status}</span></div>
     <p>{result.balance.reason}</p>
     <p>Source rows: {result.balance.total} · Candidates: {result.balance.candidates} · Invalid: {result.balance.invalid}</p>
     <p>Net account movement: {result.balance.currency} {result.balance.net}</p>
     {result.balance.opening!==null&&<p>Opening {result.balance.opening} · Expected closing {result.balance.calculatedClosing} · Reported closing {result.balance.closing}</p>}
+    {approvalBlocked&&<div role="alert" className="mapping-validation"><strong>Approval paused — fix the mapping first</strong><p>Check whether this is a bank asset or credit card liability, the transaction order, running balance column and reported opening/closing balances. Do not remove balance checks to force approval.</p>{suggestions?.accountHint&&<p>{suggestions.accountHint}</p>}{suggestions?.order&&suggestions.order!==config.order&&<p>The sample dates indicate {suggestions.order.replaceAll("-"," ")}, but the saved mapping uses {config.order.replaceAll("-"," ")}.</p>}<p>Running balance mismatches: {result.balance.runningMismatch}. {result.balance.invalid>0?"Some extracted rows also need correction.":""}</p>{!mappingLocked&&saved&&saved.version<5&&<button className="secondary" disabled={busy||bulkBusy} onClick={()=>{setEditing(true);setProgress("")}}>Review and correct mapping</button>}</div>}
+    {!!result.balance.diagnostics?.length&&<div className="table-scroll"><table><caption>Balance discrepancies ({result.balance.diagnostics.length} of {result.balance.diagnosticCount??result.balance.diagnostics.length})</caption><thead><tr><th>Source row</th><th>Check</th><th>Expected</th><th>Reported</th></tr></thead><tbody>{result.balance.diagnostics.map((d,i)=><tr key={i}><td>{formatLocator(d.locator)}</td><td>{d.reason}</td><td>{d.expected??"Unknown"}</td><td>{d.actual??"Missing"}</td></tr>)}</tbody></table></div>}
     <p className="muted">A passing balance check is not proof of perfect extraction.</p>
    </div>}
-   <div className="table-scroll" tabIndex={0} role="region" aria-label="Normalized transaction table"><table><thead><tr><th>Source evidence</th><th>Date / description</th><th>Amount</th><th>Review</th></tr></thead><tbody>{result.rows.map(r=><tr key={r.rawId}><td>{r.source.cells.join(" | ")}</td><td>{r.date??"—"}<br/>{r.description??r.reason??"—"}</td><td className="money">{r.amount===null?"—":result.currency+" "+r.amount}</td><td><RowApproval row={r} disabled={busy||result.state!=="ready"||!["passed","unavailable"].includes(result.balance?.status??"")} onApprove={async(type,reason)=>{await api(path+"/approve",{version:result.version,rawId:r.rawId,type,reason});await loadRows(offset);await onChange()}}/>{r.disposition==="candidate"&&!r.transactionId&&result.state==="ready"&&<><OverlapReview documentId={source.document.id} rawId={r.rawId} onChange={async()=>{await loadRows(offset);await onChange()}}/><ReversalReview documentId={source.document.id} rawId={r.rawId} onChange={async()=>{await loadRows(offset);await onChange()}}/></>}</td></tr>)}</tbody></table></div>
-   <div className="document-actions">{offset>0&&<button className="secondary" onClick={()=>void loadRows(Math.max(0,offset-25)).catch(e=>setError(e.message))}>Previous</button>}{result.next!==null&&<button className="secondary" onClick={()=>void loadRows(result.next!).catch(e=>setError(e.message))}>Next normalized page</button>}</div>
+   {!approvalBlocked&&<><BulkStatementReview key={result.version+":"+offset} rows={result.rows} currency={result.currency} disabled={busy} onBusy={setBulkBusy} approve={async(rawId,type,reason)=>{await api(path+"/approve",{version:result.version,rawId,type,reason})}} refresh={async notice=>{await loadRows(offset);await onChange(notice)}}/><label className="checkbox-label"><input type="checkbox" disabled={bulkBusy||busy} checked={showReversals} onChange={e=>setShowReversals(e.target.checked)}/> Show advanced reversal controls for all rows</label></>}
+   <div className="table-scroll" tabIndex={0} role="region" aria-label="Normalized transaction table"><table><thead><tr><th>Source evidence</th><th>Date / description</th><th>Amount</th><th>Review</th></tr></thead><tbody>{result.rows.map(r=><tr key={r.rawId}><td>{r.source.cells.join(" | ")}</td><td>{r.date??"—"}<br/>{r.description??r.reason??"—"}</td><td className="money">{r.amount===null?"—":result.currency+" "+r.amount}</td><td>{approvalBlocked&&r.disposition==="candidate"&&!r.transactionId?<span className="status-badge" data-kind="blocked">Approval paused — balance or mapping needs review</span>:<RowApproval key={result.version+":"+r.rawId} row={r} disabled={busy||bulkBusy||approvalBlocked} onApprove={async(type,reason)=>{await api(path+"/approve",{version:result.version,rawId:r.rawId,type,reason});await loadRows(offset);await onChange()}}/>}{!busy&&!bulkBusy&&!approvalBlocked&&r.disposition==="candidate"&&!r.transactionId&&result.state==="ready"&&<><OverlapReview documentId={source.document.id} rawId={r.rawId} onChange={async()=>{await loadRows(offset);await onChange()}}/>{(showReversals||reversalHint(r.description)||r.approvedType==="pending reversal")&&<ReversalReview documentId={source.document.id} rawId={r.rawId} onChange={async()=>{await loadRows(offset);await onChange()}}/>}</>}</td></tr>)}</tbody></table></div>
+   <div className="document-actions">{offset>0&&<button className="secondary" disabled={busy||bulkBusy} onClick={()=>void loadRows(Math.max(0,offset-25)).catch(e=>setError(e.message))}>Previous</button>}{result.next!==null&&<button className="secondary" disabled={busy||bulkBusy} onClick={()=>void loadRows(result.next!).catch(e=>setError(e.message))}>Next normalized page</button>}</div>
   </section>}
  </section>;
 }

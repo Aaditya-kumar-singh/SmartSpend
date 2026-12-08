@@ -41,7 +41,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
  const [moduleUnavailable,setModuleUnavailable]=useState(false);
  const [previewBusy,setPreviewBusy]=useState(false),[previewOffset,setPreviewOffset]=useState(0),[previewError,setPreviewError]=useState(""),[original,setOriginal]=useState<DocumentInfo|null>(null),[mappingSource,setMappingSource]=useState<Preview|null>(null),[discardTarget,setDiscardTarget]=useState<DocumentInfo|null>(null);
  const [workbenchTab,setWorkbenchTab]=useState<"raw"|"pdf">("raw");
- const [ledgerRefresh,setLedgerRefresh]=useState(0);
+ const [ledgerRefresh,setLedgerRefresh]=useState(0),[reviewNotice,setReviewNotice]=useState<{id:string;text:string}|null>(null);
  const [docCursors,setDocCursors]=useState<(string|null)[]>([null]),[docNext,setDocNext]=useState<string|null>(null),[docsLoading,setDocsLoading]=useState(true),[usage,setUsage]=useState<StorageUsage|null>(null),[documentsError,setDocumentsError]=useState(""),[downloading,setDownloading]=useState<string|null>(null);
  const docsRequest=useRef<AbortController|null>(null);
 
@@ -165,6 +165,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
     </div>
    </div>
 
+   {reviewNotice?.id===active.document.id&&<p role="status" className="mapping-note">{reviewNotice.text}</p>}
    <div className="workbench-grid">
     <div className="workbench-left">
      {workbenchTab==="pdf"&&isPdf?<OriginalPreview key={active.document.id} document={active.document} onClose={()=>setWorkbenchTab("raw")}/>:<>
@@ -180,7 +181,7 @@ export function ImportScreen({view,onUpdate}:{view:string;onUpdate:()=>void}){
     </div>
 
     <div className="workbench-right">
-     {["needs_mapping","processing","preview_ready","partially_committed","committed"].includes(active.document.status)&&<NormalizationScreen key={active.document.id+":"+active.document.revision} source={mappingSource?.document.id===active.document.id&&mappingSource.document.revision===active.document.revision?mappingSource:active} onChange={async()=>{await refresh();await show(active.document);setLedgerRefresh(n=>n+1);onUpdate()}}/>}
+     {["needs_mapping","processing","preview_ready","partially_committed","committed"].includes(active.document.status)&&<NormalizationScreen key={active.document.id+":"+active.document.revision} source={mappingSource?.document.id===active.document.id&&mappingSource.document.revision===active.document.revision?mappingSource:active} onChange={async notice=>{if(notice)setReviewNotice({id:active.document.id,text:notice});await refresh();await show(active.document);setLedgerRefresh(n=>n+1);onUpdate()}}/>}
     </div>
    </div>
   </section>}

@@ -27,6 +27,10 @@ export function mappingProblems(config:MappingConfig,header:RawRow|undefined,acc
  return problems;
 }
 const messages:Record<string,string>={
+ BALANCE_OR_MAPPING_BLOCKED:"Approval is paused until the saved mapping is ready and balance checks pass (or no balances were supplied). Review the original statement and revise the mapping.",
+ TYPE_DIRECTION_MISMATCH:"The economic type does not match the signed amount. Check the original credit or debit.",
+ APPROVAL_CONFLICT:"This row already has a different approval. Refresh the ledger and review its evidence.",
+ ROW_NOT_APPROVABLE:"This source row cannot be approved. Check its extraction and mapping.",
  INVALID_MAPPING:"The mapping is incomplete or contains conflicting columns. Check the suggested header, required fields and both balances.",
  INVALID_HEADER_COLUMNS:"One or more selected columns do not exist in the chosen header. Select the actual transaction headings.",
  ACCOUNT_OR_HEADER_NOT_FOUND:"The selected account or header is no longer available. Reopen the document preview and choose again.",

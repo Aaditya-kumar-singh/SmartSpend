@@ -1,5 +1,6 @@
 import {apiFetch} from "./auth-client";
 import {LoadingState} from "./workspace-guide";
+import {suggestEconomicType,reversalHint} from "./statement-guidance";
 import {useEffect,useMemo,useState} from "react";
 import {approvalTypeSchema} from "../shared/normalization";
 import {OverlapReview,ReversalReview} from "./reconciliation-screen";
@@ -27,9 +28,9 @@ function isRowReady(row:QueueRow,correct:boolean):boolean{
 }
 
 function ReviewItem({row,onChange}:{row:QueueRow;onChange:()=>Promise<void>}){
- const [date,setDate]=useState(row.transaction_date??""),[description,setDescription]=useState(row.description??""),[amount,setAmount]=useState(row.amount??""),[type,setType]=useState(""),[reason,setReason]=useState(""),[correct,setCorrect]=useState(row.disposition==="invalid"),[error,setError]=useState(""),[busy,setBusy]=useState(false);
- const permitted=isRowReady(row,correct);
- async function save(){setBusy(true);setError("");try{if(correct)await api("/review/sources/correct",{id:crypto.randomUUID(),documentId:row.document_id,rawId:row.raw_id,version:row.version,date,description,amount,type,reason});else await api("/ledger/documents/"+row.document_id+"/approve",{version:row.version,rawId:row.raw_id,type,reason});await onChange()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ const [date,setDate]=useState(row.transaction_date??""),[description,setDescription]=useState(row.description??""),[amount,setAmount]=useState(row.amount??""),[type,setType]=useState(suggestEconomicType(row.description,row.amount)?.type??""),[reason,setReason]=useState(""),[correct,setCorrect]=useState(row.disposition==="invalid"),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ const permitted=isRowReady(row,correct);const [advanced,setAdvanced]=useState(false);
+ async function save(){if(!permitted||busy||!type||reason.trim().length<3)return;setBusy(true);setError("");try{if(correct)await api("/review/sources/correct",{id:crypto.randomUUID(),documentId:row.document_id,rawId:row.raw_id,version:row.version,date,description,amount,type,reason});else await api("/ledger/documents/"+row.document_id+"/approve",{version:row.version,rawId:row.raw_id,type,reason});await onChange()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <article className="panel review-item">
   <div className="report-heading">
    <div>
@@ -42,13 +43,14 @@ function ReviewItem({row,onChange}:{row:QueueRow;onChange:()=>Promise<void>}){
    </div>
   </div>
   {row.reason&&<p className="report-error">{row.reason}</p>}
+  {suggestEconomicType(row.description,row.amount)&&<p className="muted">Suggested economic type: {suggestEconomicType(row.description,row.amount)?.type.replaceAll("_"," ")}. Verify against the original before approving.</p>}
   <div className="source-evidence-card">
    <div className="source-evidence-head"><strong>Original extracted cells</strong><span className="muted">{formatLocator(row.locator)}</span></div>
    <div className="cell-chip-list">{row.source.cells.map((c,i)=><span className="cell-chip" key={i}>{c||"—"}</span>)}</div>
   </div>
   {error&&<p role="alert" className="error">{error}</p>}
   {row.linked_type==="reversal"?<p>Pending reversal: select the original below.</p>:<><label className="checkbox-label"><input type="checkbox" checked={correct} disabled={row.disposition==="invalid"} onChange={e=>setCorrect(e.target.checked)}/> Correct extracted values from verified evidence</label>{!permitted&&<p className="muted">Approval is blocked for this mode. Check statement balances or revise the mapping in Documents.</p>}<form className="mapping-form" onSubmit={e=>{e.preventDefault();void save()}}><EditFields {...{date,setDate,description,setDescription,amount,setAmount,type,setType,reason,setReason,currency:row.currency,editable:correct}}/><button className="primary" disabled={!permitted||busy||!type||reason.trim().length<3}>{busy?"Saving review…":correct?"Correct and approve":"Approve reviewed row"}</button></form></>}
-  {row.disposition==="candidate"&&<><OverlapReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/><ReversalReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/></>}
+  {row.disposition==="candidate"&&["passed","unavailable"].includes(row.balance_status)&&<><OverlapReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/>{(advanced||reversalHint(row.description)||row.linked_type==="reversal")?<ReversalReview documentId={row.document_id} rawId={row.raw_id} onChange={onChange}/>:<button type="button" className="text-action" onClick={()=>setAdvanced(true)}>Show reversal option</button>}</>}
  </article>;
 }
 
